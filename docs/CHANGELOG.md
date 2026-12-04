@@ -1,5 +1,10 @@
 # Changelog V-com.id
 
+## Fase 2 — Design System, Layout User & Homepage
+- Design System di `src/components/ui/` (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Select`, `Label`, `Accordion`, `Skeleton`, `Separator`, `Sheet`) dengan token di `src/styles/tokens.css`, tipografi `Plus Jakarta Sans`, `prefers-reduced-motion`, dan halaman internal `/dev/ui` (khusus development).
+- Layout User di `src/components/user/` dan `src/app/(user)/layout.tsx`: sticky header responsif + mobile Sheet, bottom navigation 5 item (safe-area-inset-bottom), footer dengan accordion mobile, pemilih bahasa ID/EN, tombol WhatsApp mengambang, dan route placeholder "Segera hadir".
+- Homepage modular di `src/features/home/` & `src/app/(user)/page.tsx` dengan 9 section, data produk & area Jabodetabek langsung dari Supabase, konfigurasi klaim di `src/lib/site-config.ts`, metadata Open Graph, dan JSON-LD `Organization`.
+
 ## Fase 1 — Database & Auth
 - Project Supabase baru `v-com-id` (`ref: xxygmrowmxiutzynbojl`, region `ap-southeast-1`, Free tier).
 - 7 migration SQL berurutan di `supabase/migrations/` (`0001_profiles` hingga `0007_rls_policies`) mencakup 13 tabel, enum, nomor otomatis RFQ/Order/Ticket, trigger `handle_new_user`, trigger `prevent_role_escalation` (`SECURITY INVOKER`), fungsi `is_admin()`, RPC `check_warranty_by_serial()`, RLS di semua tabel, dan 3 storage bucket.
