@@ -73,7 +73,7 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION public.is_admin() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
 
 -- 5. Trigger otomatis membuat baris profiles saat user mendaftar
 --    Role SELALU dipaksa 'user' (mengabaikan metadata dari form register).
@@ -112,10 +112,11 @@ END
 $$;
 
 -- 6. Trigger pencegahan eskalasi privilege: user biasa tidak boleh mengubah kolom role
+--    PENTING: Gunakan SECURITY INVOKER agar current_user mencerminkan role pemanggil sebenarnya.
 CREATE OR REPLACE FUNCTION public.prevent_role_escalation()
 RETURNS trigger
 LANGUAGE plpgsql
-SECURITY DEFINER
+SECURITY INVOKER
 SET search_path = ''
 AS $$
 BEGIN
@@ -132,6 +133,9 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.prevent_role_escalation() FROM PUBLIC, anon, authenticated;
 
 DO $$
 BEGIN

@@ -58,9 +58,15 @@ $$;
 DO $$
 BEGIN
   -- categories
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'categories' AND policyname = 'categories_select_active_anon') THEN
+    CREATE POLICY categories_select_active_anon ON public.categories
+      FOR SELECT TO anon
+      USING (is_active = true);
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'categories' AND policyname = 'categories_select_active_or_admin') THEN
     CREATE POLICY categories_select_active_or_admin ON public.categories
-      FOR SELECT TO anon, authenticated
+      FOR SELECT TO authenticated
       USING (is_active = true OR public.is_admin());
   END IF;
 
@@ -84,9 +90,15 @@ BEGIN
   END IF;
 
   -- products
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'products' AND policyname = 'products_select_active_anon') THEN
+    CREATE POLICY products_select_active_anon ON public.products
+      FOR SELECT TO anon
+      USING (is_active = true);
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'products' AND policyname = 'products_select_active_or_admin') THEN
     CREATE POLICY products_select_active_or_admin ON public.products
-      FOR SELECT TO anon, authenticated
+      FOR SELECT TO authenticated
       USING (is_active = true OR public.is_admin());
   END IF;
 
@@ -110,9 +122,22 @@ BEGIN
   END IF;
 
   -- rental_items
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'rental_items' AND policyname = 'rental_items_select_active_anon') THEN
+    CREATE POLICY rental_items_select_active_anon ON public.rental_items
+      FOR SELECT TO anon
+      USING (
+        EXISTS (
+          SELECT 1
+          FROM public.products p
+          WHERE p.id = rental_items.product_id
+            AND p.is_active = true
+        )
+      );
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'rental_items' AND policyname = 'rental_items_select_active_or_admin') THEN
     CREATE POLICY rental_items_select_active_or_admin ON public.rental_items
-      FOR SELECT TO anon, authenticated
+      FOR SELECT TO authenticated
       USING (
         public.is_admin()
         OR EXISTS (
@@ -335,9 +360,15 @@ $$;
 -- -----------------------------------------------------------------------------
 DO $$
 BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'delivery_zones' AND policyname = 'delivery_zones_select_active_anon') THEN
+    CREATE POLICY delivery_zones_select_active_anon ON public.delivery_zones
+      FOR SELECT TO anon
+      USING (is_active = true);
+  END IF;
+
   IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'delivery_zones' AND policyname = 'delivery_zones_select_active_or_admin') THEN
     CREATE POLICY delivery_zones_select_active_or_admin ON public.delivery_zones
-      FOR SELECT TO anon, authenticated
+      FOR SELECT TO authenticated
       USING (is_active = true OR public.is_admin());
   END IF;
 
