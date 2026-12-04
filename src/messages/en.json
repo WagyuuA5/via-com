@@ -1,0 +1,23 @@
+{
+  "common": {
+    "brand": "V-com",
+    "brandAdmin": "V-com Admin",
+    "tagline": "Trusted Corporate Laptop Rental & Sales Partner"
+  },
+  "userLayout": {
+    "statusBadge": "Phase 0 · Foundation Ready",
+    "placeholderTitle": "V-com Foundation Is Ready",
+    "placeholderDescription": "Modular architecture, design tokens, i18n, and Supabase setup are ready for the next development phase.",
+    "adminLink": "Open V-com Admin",
+    "footerNote": "All rights reserved."
+  },
+  "adminLayout": {
+    "brand": "V-com Admin",
+    "sidebarTitle": "Admin Panel",
+    "dashboard": "Dashboard",
+    "statusBadge": "Phase 0 · Base Layout",
+    "placeholderTitle": "V-com Admin Shell Is Ready",
+    "placeholderDescription": "Base admin layout is isolated in the (admin) route group. Role protection and management modules will follow in upcoming phases.",
+    "backToUser": "Back to V-com Site"
+  }
+}

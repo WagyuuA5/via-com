@@ -1,0 +1,23 @@
+{
+  "common": {
+    "brand": "V-com",
+    "brandAdmin": "V-com Admin",
+    "tagline": "Solusi Sewa & Penjualan Laptop Korporat Terpercaya"
+  },
+  "userLayout": {
+    "statusBadge": "Fase 0 · Fondasi Siap",
+    "placeholderTitle": "Fondasi V-com Berhasil Disiapkan",
+    "placeholderDescription": "Struktur modular, design tokens, i18n, dan konfigurasi Supabase siap digunakan untuk tahap pengembangan berikutnya.",
+    "adminLink": "Buka V-com Admin",
+    "footerNote": "Hak cipta dilindungi."
+  },
+  "adminLayout": {
+    "brand": "V-com Admin",
+    "sidebarTitle": "Panel Admin",
+    "dashboard": "Dashboard",
+    "statusBadge": "Fase 0 · Layout Dasar",
+    "placeholderTitle": "Kerangka V-com Admin Siap",
+    "placeholderDescription": "Halaman admin dasar sudah terpisah melalui route group (admin). Proteksi role dan modul manajemen akan ditambahkan pada fase berikutnya.",
+    "backToUser": "Kembali ke Situs V-com"
+  }
+}

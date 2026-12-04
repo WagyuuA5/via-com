@@ -1,0 +1,78 @@
+/* ==========================================================================
+   V-com Design Tokens
+   Palet utama: #2563EB (Primary), #EFF6FF (Section BG), #FFFFFF, #0F172A (Text)
+   Radius kartu standar: rounded-2xl (1rem / 16px)
+   ========================================================================== */
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+
+  --surface: #ffffff;
+  --surface-subtle: #eff6ff;
+  --surface-muted: #f8fafc;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eff6ff;
+  --secondary-foreground: #1e3a8a;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+
+  --radius: 0.75rem;
+  --radius-card: 1rem;
+}
+
+.dark {
+  --background: #0b1120;
+  --foreground: #f8fafc;
+
+  --surface: #0f172a;
+  --surface-subtle: #172554;
+  --surface-muted: #1e293b;
+
+  --card: #0f172a;
+  --card-foreground: #f8fafc;
+
+  --popover: #0f172a;
+  --popover-foreground: #f8fafc;
+
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-foreground: #ffffff;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #e2e8f0;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #172554;
+  --accent-foreground: #bfdbfe;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #1e293b;
+  --input: #334155;
+  --ring: #3b82f6;
+}

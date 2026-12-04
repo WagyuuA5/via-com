@@ -1,0 +1,21 @@
+# Konfigurasi dasar Supabase CLI untuk V-com.id
+# Skema database dan migration SQL akan dibuat mulai Fase 1.
+project_id = "v-com-id"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
