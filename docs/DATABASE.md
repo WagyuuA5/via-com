@@ -102,3 +102,16 @@ WHERE id = (
    ```powershell
    npx supabase gen types typescript --project-id xxygmrowmxiutzynbojl --schema public > src/types/database.types.ts
    ```
+
+---
+
+## Catatan Keamanan Lanjutan
+
+1. **Perlindungan `check_warranty_by_serial(p_serial_number text)`:**
+   - Fungsi RPC ini sengaja dapat dipanggil secara publik oleh `anon` dan `authenticated` dengan `SECURITY DEFINER`, tetapi hanya mengembalikan `serial_number`, `status`, `end_date`, dan `is_valid` (tanpa data pelanggan).
+   - Pada **Fase 7 (Servis & Garansi)**, endpoint/action pengecekan garansi wajib menambahkan **rate limiting** (misal per IP/session) serta validasi format nomor seri untuk mencegah *serial enumeration* atau *scraping* massal.
+2. **Pengaturan Auth Manual di Supabase Dashboard (`v-com-id`):**
+   - **Authentication → URL Configuration → Site URL:** set ke URL aplikasi (misal `http://localhost:3000` saat development, dan domain produksi `https://v-com.id` saat rilis).
+   - **Authentication → URL Configuration → Redirect URLs:** daftarkan `http://localhost:3000/api/auth/callback` dan `https://v-com.id/api/auth/callback`.
+   - **Authentication → Providers → Email:** pastikan **Confirm email** aktif di produksi, serta konfigurasi **SMTP** kustom (atau Resend/Postmark) sebelum peluncuran agar pengiriman email verifikasi dan reset password tidak terkena batas rate-limit bawaan Supabase.
+
