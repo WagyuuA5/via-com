@@ -1,19 +1,67 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ClientsPlaceholderSection } from "@/features/home/components/clients-placeholder-section";
+import { CoverageSection } from "@/features/home/components/coverage-section";
+import { CtaSection } from "@/features/home/components/cta-section";
+import { FaqSection } from "@/features/home/components/faq-section";
+import {
+  FeaturedProductsSection,
+  FeaturedProductsSkeleton,
+} from "@/features/home/components/featured-products-section";
+import { HeroSection } from "@/features/home/components/hero-section";
+import { HowItWorksSection } from "@/features/home/components/how-it-works-section";
+import { ServicesSection } from "@/features/home/components/services-section";
+import { TrustMetricsSection } from "@/features/home/components/trust-metrics-section";
+import { env } from "@/lib/env";
+import { SITE_CONFIG } from "@/lib/site-config";
 
-export default async function UserHomePage() {
-  const t = await getTranslations();
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home");
+
+  return {
+    title: t("seoTitle"),
+    description: t("seoDescription"),
+    openGraph: {
+      title: t("seoTitle"),
+      description: t("seoDescription"),
+      type: "website",
+      siteName: "V-com",
+      url: env.appUrl,
+    },
+  };
+}
+
+export default function HomePage() {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "V-com",
+    legalName: SITE_CONFIG.companyLegalName,
+    url: env.appUrl,
+    email: SITE_CONFIG.email,
+    areaServed: "Jabodetabek, Indonesia",
+  };
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col items-start gap-4 px-4 py-16 sm:px-6 lg:px-8">
-      <span className="rounded-full bg-surface-subtle px-3 py-1 text-xs font-semibold text-primary">
-        {t("userLayout.statusBadge")}
-      </span>
-      <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        {t("userLayout.placeholderTitle")}
-      </h1>
-      <p className="text-base leading-relaxed text-muted-foreground">
-        {t("userLayout.placeholderDescription")}
-      </p>
-    </section>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationJsonLd),
+        }}
+      />
+      <HeroSection />
+      <TrustMetricsSection />
+      <ServicesSection />
+      <Suspense fallback={<FeaturedProductsSkeleton />}>
+        <FeaturedProductsSection />
+      </Suspense>
+      <HowItWorksSection />
+      <CoverageSection />
+      <ClientsPlaceholderSection />
+      <FaqSection />
+      <CtaSection />
+    </>
   );
 }

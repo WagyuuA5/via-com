@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none" role="img" aria-label="Ilustrasi perangkat laptop V-com">
+  <rect width="640" height="400" rx="24" fill="#EFF6FF"/>
+  <rect x="130" y="76" width="380" height="224" rx="16" fill="#0F172A"/>
+  <rect x="146" y="92" width="348" height="192" rx="8" fill="#1E293B"/>
+  <rect x="166" y="114" width="140" height="16" rx="6" fill="#2563EB"/>
+  <rect x="166" y="144" width="220" height="10" rx="5" fill="#475569"/>
+  <rect x="166" y="164" width="180" height="10" rx="5" fill="#334155"/>
+  <rect x="166" y="198" width="96" height="32" rx="8" fill="#2563EB"/>
+  <rect x="274" y="198" width="96" height="32" rx="8" fill="#334155"/>
+  <path d="M88 304C88 300.686 90.6863 298 94 298H546C549.314 298 552 300.686 552 304V312C552 318.627 546.627 324 540 324H100C93.3726 324 88 318.627 88 312V304Z" fill="#CBD5E1"/>
+  <rect x="272" y="302" width="96" height="5" rx="2.5" fill="#94A3B8"/>
+</svg>
