@@ -1,0 +1,280 @@
+import { hasSupabaseEnv } from "@/lib/env";
+import { createPublicClient } from "@/lib/supabase/public";
+import type {
+  CatalogCategory,
+  CatalogFilterOptions,
+  CatalogFilterParams,
+  CatalogListResult,
+  CatalogMode,
+  CatalogProduct,
+} from "./types";
+import { getStockStatus, normalizeSpecs } from "./utils";
+
+const PAGE_SIZE = 12;
+
+type RawProductRow = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  description: string | null;
+  specs: unknown;
+  images: string[] | null;
+  is_for_sale: boolean;
+  is_for_rent: boolean;
+  sale_price: number | null;
+  created_at: string;
+  categories: { id: string; slug: string; name: string } | null;
+  rental_items:
+    | {
+        price_per_day: number;
+        price_per_month: number;
+        min_qty: number;
+        min_duration_days: number;
+        stock_available: number;
+      }
+    | Array<{
+        price_per_day: number;
+        price_per_month: number;
+        min_qty: number;
+        min_duration_days: number;
+        stock_available: number;
+      }>
+    | null;
+};
+
+function mapProduct(row: RawProductRow, mode: CatalogMode): CatalogProduct {
+  const rentalRaw = Array.isArray(row.rental_items)
+    ? (row.rental_items[0] ?? null)
+    : row.rental_items;
+
+  const rental = rentalRaw
+    ? {
+        pricePerDay: Number(rentalRaw.price_per_day),
+        pricePerMonth: Number(rentalRaw.price_per_month),
+        minQty: rentalRaw.min_qty,
+        minDurationDays: rentalRaw.min_duration_days,
+        stockAvailable: rentalRaw.stock_available,
+      }
+    : null;
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    brand: row.brand,
+    description: row.description,
+    specs: normalizeSpecs(row.specs),
+    images: row.images ?? [],
+    isForSale: row.is_for_sale,
+    isForRent: row.is_for_rent,
+    salePrice: row.sale_price !== null ? Number(row.sale_price) : null,
+    category: row.categories,
+    rental,
+    stockStatus: getStockStatus(
+      mode,
+      row.is_for_sale,
+      row.is_for_rent,
+      rental?.stockAvailable
+    ),
+    createdAt: row.created_at,
+  };
+}
+
+const PRODUCT_SELECT =
+  "id, slug, name, brand, description, specs, images, is_for_sale, is_for_rent, sale_price, created_at, categories(id, slug, name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_available)";
+
+export async function getCatalogFilterOptions(
+  mode: CatalogMode
+): Promise<CatalogFilterOptions> {
+  if (!hasSupabaseEnv()) return { categories: [], brands: [] };
+
+  const supabase = createPublicClient();
+  const modeColumn = mode === "rent" ? "is_for_rent" : "is_for_sale";
+
+  const [catRes, brandRes] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("id, slug, name")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("products")
+      .select("brand")
+      .eq("is_active", true)
+      .eq(modeColumn, true),
+  ]);
+
+  const categories = (catRes.data ?? []) as CatalogCategory[];
+  const brandRows = (brandRes.data ?? []) as Array<{ brand: string }>;
+  const brands = Array.from(new Set(brandRows.map((b) => b.brand))).sort(
+    (a, b) => a.localeCompare(b, "id")
+  );
+
+  return { categories, brands };
+}
+
+export async function getCatalogProducts(
+  mode: CatalogMode,
+  filters: CatalogFilterParams
+): Promise<CatalogListResult> {
+  if (!hasSupabaseEnv()) {
+    return {
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: PAGE_SIZE,
+      totalPages: 1,
+    };
+  }
+
+  const supabase = createPublicClient();
+  const modeColumn = mode === "rent" ? "is_for_rent" : "is_for_sale";
+
+  let query = supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("is_active", true)
+    .eq(modeColumn, true);
+
+  if (filters.q) {
+    const safeQ = filters.q.replace(/[%_,]/g, " ").trim();
+    if (safeQ) {
+      query = query.or(`name.ilike.%${safeQ}%,brand.ilike.%${safeQ}%`);
+    }
+  }
+
+  if (filters.brand) {
+    query = query.ilike("brand", filters.brand);
+  }
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return {
+      items: [],
+      totalCount: 0,
+      page: 1,
+      pageSize: PAGE_SIZE,
+      totalPages: 1,
+    };
+  }
+
+  let items = (data as unknown as RawProductRow[]).map((row) =>
+    mapProduct(row, mode)
+  );
+
+  if (filters.kategori) {
+    items = items.filter((item) => item.category?.slug === filters.kategori);
+  }
+
+  if (filters.stok === "tersedia") {
+    items = items.filter((item) => item.stockStatus !== "out_of_stock");
+  }
+
+  const getPrice = (item: CatalogProduct): number => {
+    if (mode === "rent") return item.rental?.pricePerMonth ?? 0;
+    return item.salePrice ?? 0;
+  };
+
+  if (filters.hargaMin !== undefined) {
+    items = items.filter((item) => getPrice(item) >= filters.hargaMin!);
+  }
+
+  if (filters.hargaMaks !== undefined) {
+    items = items.filter((item) => getPrice(item) <= filters.hargaMaks!);
+  }
+
+  items.sort((a, b) => {
+    switch (filters.urut) {
+      case "harga-terendah":
+        return getPrice(a) - getPrice(b);
+      case "harga-tertinggi":
+        return getPrice(b) - getPrice(a);
+      case "nama":
+        return a.name.localeCompare(b.name, "id");
+      case "terbaru":
+      default:
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+    }
+  });
+
+  const totalCount = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, filters.halaman), totalPages);
+  const start = (safePage - 1) * PAGE_SIZE;
+
+  return {
+    items: items.slice(start, start + PAGE_SIZE),
+    totalCount,
+    page: safePage,
+    pageSize: PAGE_SIZE,
+    totalPages,
+  };
+}
+
+export async function getProductDetailBySlug(
+  mode: CatalogMode,
+  slug: string
+): Promise<CatalogProduct | null> {
+  if (!hasSupabaseEnv()) return null;
+
+  const supabase = createPublicClient();
+  const modeColumn = mode === "rent" ? "is_for_rent" : "is_for_sale";
+
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .eq(modeColumn, true)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return mapProduct(data as unknown as RawProductRow, mode);
+}
+
+export async function getSimilarProducts(
+  mode: CatalogMode,
+  categoryId: string | null,
+  excludeProductId: string,
+  limit = 4
+): Promise<CatalogProduct[]> {
+  if (!hasSupabaseEnv() || !categoryId) return [];
+
+  const supabase = createPublicClient();
+  const modeColumn = mode === "rent" ? "is_for_rent" : "is_for_sale";
+
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("is_active", true)
+    .eq(modeColumn, true)
+    .eq("category_id", categoryId)
+    .neq("id", excludeProductId)
+    .limit(limit);
+
+  if (error || !data) return [];
+  return (data as unknown as RawProductRow[]).map((row) =>
+    mapProduct(row, mode)
+  );
+}
+
+export async function getActiveProductSlugs(
+  mode: CatalogMode
+): Promise<string[]> {
+  if (!hasSupabaseEnv()) return [];
+
+  const supabase = createPublicClient();
+  const modeColumn = mode === "rent" ? "is_for_rent" : "is_for_sale";
+
+  const { data, error } = await supabase
+    .from("products")
+    .select("slug")
+    .eq("is_active", true)
+    .eq(modeColumn, true);
+
+  if (error || !data) return [];
+  return (data as Array<{ slug: string }>).map((row) => row.slug);
+}
