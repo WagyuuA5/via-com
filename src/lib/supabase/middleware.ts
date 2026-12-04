@@ -9,9 +9,18 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
+const PROTECTED_USER_PATHS = ["/akun"];
+
+function isProtectedUserPath(pathname: string): boolean {
+  return PROTECTED_USER_PATHS.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   const requestHeaders = new Headers(request.headers);
-  const isAdminPath = request.nextUrl.pathname.startsWith("/admin");
+  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   requestHeaders.set("x-vcom-area", isAdminPath ? "admin" : "user");
 
   let response = NextResponse.next({
@@ -49,9 +58,34 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresh auth session token secara aman di server.
-  // Proteksi role admin/user untuk /admin akan diterapkan di Fase 1.
-  await supabase.auth.getUser();
+  // Selalu gunakan getUser() (bukan getSession()) untuk verifikasi sesi di server.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (isAdminPath) {
+    if (!user) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profile?.role !== "admin") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
+  if (isProtectedUserPath(pathname) && !user) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
 
   return response;
 }

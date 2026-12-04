@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { LayoutDashboard, ShieldCheck } from "lucide-react";
+import { LogoutButton } from "@/features/auth/components/logout-button";
 import { BRAND } from "@/lib/constants";
 import idMessages from "@/messages/id.json";
 
@@ -68,6 +69,7 @@ export default function AdminLayout({
             <span className="rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-primary">
               {idMessages.adminLayout.statusBadge}
             </span>
+            <LogoutButton className="py-1.5 text-xs" />
           </header>
 
           <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>

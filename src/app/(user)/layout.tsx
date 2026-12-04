@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Laptop } from "lucide-react";
+import { getCurrentUserProfile } from "@/features/auth/queries";
 
 export default async function UserLayout({
   children,
@@ -8,6 +9,7 @@ export default async function UserLayout({
   children: React.ReactNode;
 }>) {
   const t = await getTranslations();
+  const { user } = await getCurrentUserProfile();
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -23,9 +25,17 @@ export default async function UserLayout({
             <span>{t("common.brand")}</span>
           </Link>
 
-          <span className="rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-primary">
-            {t("userLayout.statusBadge")}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden rounded-full bg-surface-subtle px-3 py-1 text-xs font-medium text-primary sm:inline-flex">
+              {t("userLayout.statusBadge")}
+            </span>
+            <Link
+              href={user ? "/akun" : "/login"}
+              className="rounded-xl border border-border px-3.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              {user ? t("userLayout.accountLink") : t("userLayout.loginLink")}
+            </Link>
+          </div>
         </div>
       </header>
 
