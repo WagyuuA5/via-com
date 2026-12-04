@@ -1,0 +1,34 @@
+# Checklist Pra-Peluncuran (Pre-Launch Checklist) V-com.id
+
+Semua item di bawah ini menggunakan nilai sementara (`PLACEHOLDER`) selama masa pengembangan. **Wajib** diganti dengan data resmi perusahaan sebelum situs dipublikasikan.
+
+## 1. Identitas Perusahaan & Klaim Layanan
+Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari kata kunci `PLACEHOLDER`)
+
+- [ ] `companyLegalName`: Ganti dengan nama badan usaha resmi (saat ini `"PT V-com Solusi Teknologi"`).
+- [ ] `email`: Ganti dengan email resmi perusahaan (saat ini `"halo@v-com.id"`).
+- [ ] `phoneDisplay`: Ganti dengan nomor telepon kantor resmi.
+- [ ] `officeAddress`: Ganti dengan alamat kantor lengkap & kode pos.
+- [ ] `operatingHours`: Sesuaikan jam operasional layanan pelanggan.
+- [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
+
+## 2. Logo Klien & Aset Visual
+- [ ] Ganti 4 slot placeholder mitra di [clients-placeholder-section.tsx](file:///d:/V-com.id/src/features/home/components/clients-placeholder-section.tsx) dengan logo klien resmi yang telah memberi izin publikasi.
+- [ ] Unggah foto asli unit laptop/PC ke Supabase Storage bucket `product-images` dan perbarui kolom `images` pada tabel `public.products`.
+
+## 3. Environment Variables Produksi (Vercel)
+Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env.local`
+
+- [ ] `NEXT_PUBLIC_APP_URL`: Set ke domain produksi (`https://v-com.id`).
+- [ ] `NEXT_PUBLIC_WHATSAPP_NUMBER`: Set ke nomor WhatsApp Business resmi V-com (format `628...`).
+- [ ] `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Pastikan mengarah ke project `v-com-id` (`xxygmrowmxiutzynbojl`).
+- [ ] `SUPABASE_SERVICE_ROLE_KEY`: Isi hanya di server environment Vercel (JANGAN beri prefix `NEXT_PUBLIC_`).
+
+## 4. Pengaturan Auth di Supabase Dashboard (`v-com-id`)
+- [ ] **Authentication → URL Configuration → Site URL:** set ke `https://v-com.id`.
+- [ ] **Authentication → URL Configuration → Redirect URLs:** daftarkan `https://v-com.id/api/auth/callback`.
+- [ ] **Authentication → Providers → Email:** pastikan **Confirm email** aktif dan SMTP kustom terkonfigurasi agar tidak terkena batas rate-limit email bawaan.
+
+## 5. Halaman Legal & Kebijakan
+- [ ] Lengkapi isi resmi [kebijakan-privasi/page.tsx](file:///d:/V-com.id/src/app/(user)/kebijakan-privasi/page.tsx) (ditargetkan selesai di Fase 8).
+- [ ] Lengkapi isi resmi [syarat-ketentuan/page.tsx](file:///d:/V-com.id/src/app/(user)/syarat-ketentuan/page.tsx) (ditargetkan selesai di Fase 8).

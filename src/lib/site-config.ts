@@ -1,34 +1,42 @@
 /**
  * Konfigurasi klaim, angka kepercayaan, dan kontak V-com.
- * Catatan: item bertanda TODO harus diisi dengan data perusahaan nyata sebelum launch.
+ * Catatan: semua nilai bertanda PLACEHOLDER wajib diganti data nyata sebelum launch.
  */
 export const SITE_CONFIG = {
-  companyLegalName: "PT V-com Solusi Teknologi", // TODO: sesuaikan nama badan usaha resmi
-  email: "halo@v-com.id", // TODO: sesuaikan email resmi perusahaan
-  phoneDisplay: "+62 812-0000-0000", // TODO: sesuaikan nomor telepon kantor resmi
-  officeAddress: "Jakarta Selatan, DKI Jakarta", // TODO: lengkapi alamat kantor lengkap
-  operatingHours: "Senin – Jumat, 08.30 – 17.30 WIB", // TODO: sesuaikan jam operasional
+  // PLACEHOLDER: ganti dengan nama badan usaha resmi
+  companyLegalName: "PT V-com Solusi Teknologi",
+  // PLACEHOLDER: ganti dengan email resmi perusahaan
+  email: "halo@v-com.id",
+  // PLACEHOLDER: ganti dengan nomor telepon kantor resmi
+  phoneDisplay: "+62 812-0000-0000",
+  // PLACEHOLDER: ganti dengan alamat kantor lengkap
+  officeAddress: "Jakarta Selatan, DKI Jakarta",
+  // PLACEHOLDER: sesuaikan jam operasional resmi
+  operatingHours: "Senin – Jumat, 08.30 – 17.30 WIB",
 
-  // Angka kepercayaan & jaminan layanan (TODO: verifikasi angka aktual sebelum launch)
+  // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {
       id: "slaResponse",
-      value: "1 Hari", // TODO: konfirmasi target SLA Jabodetabek
+      // PLACEHOLDER: konfirmasi target SLA Jabodetabek
+      value: "1 Hari",
       isPlaceholder: true,
     },
     {
       id: "unitCapacity",
-      value: "500+", // TODO: sesuaikan total kapasitas stok unit siap sewa
+      // PLACEHOLDER: sesuaikan total kapasitas stok unit siap sewa
+      value: "500+",
       isPlaceholder: true,
     },
     {
       id: "minRental",
-      value: "1 Bulan", // TODO: sesuaikan minimal kontrak sewa korporat
+      // PLACEHOLDER: sesuaikan minimal kontrak sewa korporat
+      value: "1 Bulan",
       isPlaceholder: true,
     },
     {
       id: "invoiceSupport",
-      value: "PO & Faktur", // Dukungan dokumen B2B resmi
+      value: "PO & Faktur",
       isPlaceholder: false,
     },
   ],
