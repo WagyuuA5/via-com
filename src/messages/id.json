@@ -2,12 +2,167 @@
   "common": {
     "brand": "V-com",
     "brandAdmin": "V-com Admin",
-    "tagline": "Solusi Sewa & Penjualan Laptop Korporat Terpercaya"
+    "tagline": "Solusi Sewa & Penjualan Laptop Korporat Terpercaya",
+    "comingSoonBadge": "Segera Hadir",
+    "comingSoonTitle": "Halaman Sedang Disiapkan",
+    "comingSoonDesc": "Fitur ini sedang kami siapkan pada tahap pengembangan berikutnya. Untuk kebutuhan mendesak, silakan ajukan penawaran atau hubungi tim kami via WhatsApp.",
+    "backHome": "Kembali ke Beranda",
+    "requestQuote": "Minta Penawaran"
+  },
+  "nav": {
+    "home": "Beranda",
+    "catalog": "Katalog",
+    "rent": "Sewa",
+    "buy": "Beli",
+    "delivery": "Pengantaran",
+    "service": "Servis",
+    "warranty": "Garansi",
+    "contact": "Kontak",
+    "rfq": "Penawaran",
+    "account": "Akun",
+    "login": "Masuk",
+    "openMenu": "Buka menu navigasi",
+    "closeMenu": "Tutup menu",
+    "switchLanguage": "Pilih bahasa"
+  },
+  "footer": {
+    "servicesTitle": "Layanan",
+    "companyTitle": "Perusahaan",
+    "helpTitle": "Bantuan & Legal",
+    "about": "Tentang V-com",
+    "blog": "Artikel & Panduan",
+    "privacy": "Kebijakan Privasi",
+    "terms": "Syarat & Ketentuan Sewa",
+    "coverageTitle": "Area Layanan Utama",
+    "coverageText": "Jakarta (Pusat, Selatan, Barat, Timur, Utara), Bogor, Depok, Tangerang, Tangerang Selatan, dan Bekasi.",
+    "rights": "Hak cipta dilindungi."
+  },
+  "whatsapp": {
+    "label": "Chat WhatsApp",
+    "ariaLabel": "Hubungi tim V-com melalui WhatsApp",
+    "prefill": "Halo tim V-com, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan."
+  },
+  "home": {
+    "seoTitle": "V-com — Sewa Laptop & PC Korporat Terpercaya di Indonesia",
+    "seoDescription": "Penyewaan laptop, PC desktop, dan workstation volume besar untuk perusahaan (B2B), plus penjualan perangkat IT, pengantaran Jabodetabek, servis, dan garansi resmi.",
+    "heroBadge": "Solusi Perangkat IT Korporat · B2B & B2C",
+    "heroTitle": "Sewa Laptop & PC Skala Perusahaan Tanpa Repot Pengadaan",
+    "heroSubtitle": "Penuhi kebutuhan perangkat tim Anda dengan unit siap pakai, dukungan SLA, unit pengganti, dan penawaran harga transparan dalam satu hari kerja.",
+    "heroPrimaryCta": "Minta Penawaran Sewa",
+    "heroSecondaryCta": "Belanja Laptop",
+    "heroVisualTitle": "Kesiapan Unit Korporat",
+    "heroVisualItems": {
+      "qc": "Lolos inspeksi & QC sebelum kirim",
+      "sla": "Unit pengganti saat terjadi kendala",
+      "b2b": "Mendukung PO, kontrak, & faktur pajak"
+    },
+    "metrics": {
+      "slaResponseLabel": "Estimasi respon & kirim Jabodetabek",
+      "unitCapacityLabel": "Kapasitas unit siap deployment",
+      "minRentalLabel": "Kontrak sewa korporat fleksibel",
+      "invoiceSupportLabel": "Administrasi B2B resmi & terstruktur"
+    },
+    "guarantees": {
+      "title": "Jaminan Layanan Korporat",
+      "sla": "Dukungan SLA responsif",
+      "replacement": "Unit pengganti tersedia",
+      "warranty": "Garansi perangkat jelas",
+      "invoice": "Pembayaran invoice & PO"
+    },
+    "services": {
+      "eyebrow": "Layanan Kami",
+      "title": "Satu Mitra untuk Pengadaan, Perawatan, hingga Pengantaran",
+      "subtitle": "Dirancang untuk tim IT, HR, dan procurement perusahaan nasional maupun multinasional.",
+      "items": {
+        "rentTitle": "Sewa Korporat (B2B)",
+        "rentDesc": "Penyewaan laptop bisnis, workstation, dan mini PC dalam jumlah besar dengan skema kontrak fleksibel.",
+        "buyTitle": "Penjualan Laptop & PC",
+        "buyDesc": "Pembelian unit baru maupun korporat siap pakai dengan harga kompetitif dan garansi jelas.",
+        "deliveryTitle": "Pengantaran Jabodetabek",
+        "deliveryDesc": "Pengiriman terjadwal langsung ke kantor Anda di Jakarta, Bogor, Depok, Tangerang, dan Bekasi.",
+        "serviceTitle": "Servis & Pemeliharaan",
+        "serviceDesc": "Penanganan tiket servis terpantau untuk perbaikan perangkat keras maupun optimasi sistem.",
+        "warrantyTitle": "Garansi Terverifikasi",
+        "warrantyDesc": "Pengecekan status garansi cepat melalui nomor seri perangkat tanpa prosedur rumit."
+      }
+    },
+    "featured": {
+      "eyebrow": "Produk Unggulan",
+      "title": "Perangkat Pilihan untuk Kebutuhan Bisnis",
+      "subtitle": "Unit teruji dari merek enterprise terkemuka, tersedia untuk sewa korporat maupun pembelian.",
+      "viewAllRent": "Lihat Katalog Sewa",
+      "viewAllBuy": "Lihat Katalog Beli",
+      "rentFrom": "Sewa mulai dari",
+      "perMonth": "/bulan",
+      "buyPrice": "Harga beli",
+      "requestQuoteBtn": "Ajukan Sewa",
+      "availableTag": "Tersedia",
+      "emptyTitle": "Katalog Produk Sedang Diperbarui",
+      "emptyDesc": "Hubungi tim kami untuk mendapatkan daftar spesifikasi dan ketersediaan unit terbaru."
+    },
+    "howItWorks": {
+      "eyebrow": "Cara Kerja Sewa",
+      "title": "Tiga Langkah Mudah Mulai Sewa di V-com",
+      "step1Title": "1. Pilih Unit & Jumlah",
+      "step1Desc": "Tentukan spesifikasi laptop/PC, jumlah unit, dan durasi sewa sesuai kebutuhan proyek atau tim Anda.",
+      "step2Title": "2. Terima Penawaran Resmi",
+      "step2Desc": "Tim kami mengirimkan penawaran harga (RFQ) lengkap dengan jadwal kirim dan opsi pembayaran.",
+      "step3Title": "3. Unit Diantar & Didukung SLA",
+      "step3Desc": "Perangkat dikirim ke lokasi Anda dalam kondisi siap kerja, lengkap dengan garansi dan unit pengganti."
+    },
+    "coverage": {
+      "eyebrow": "Area Layanan",
+      "title": "Cakupan Pengantaran Jabodetabek",
+      "subtitle": "Layanan antar terjadwal dengan armada terkelola di seluruh wilayah Jabodetabek.",
+      "checkCoverage": "Cek Jangkauan & Ongkir",
+      "etaUnit": "hari kerja"
+    },
+    "clients": {
+      "eyebrow": "Kepercayaan Perusahaan",
+      "title": "Siap Mendukung Operasional Perusahaan Anda",
+      "subtitle": "Ruang ini disiapkan untuk daftar mitra dan klien korporat V-com yang telah terverifikasi.",
+      "placeholderNote": "TODO: Slot logo klien resmi akan ditambahkan setelah persetujuan publikasi dari mitra.",
+      "slotLabel": "Slot Mitra Korporat"
+    },
+    "faq": {
+      "eyebrow": "Pertanyaan Umum",
+      "title": "Hal yang Sering Ditanyakan",
+      "items": [
+        {
+          "q": "Berapa minimal durasi dan jumlah unit untuk sewa korporat?",
+          "a": "Minimal jumlah unit dan durasi sewa menyesuaikan tipe perangkat (umumnya mulai 2–5 unit dengan kontrak 30 hari). Untuk kebutuhan event atau jangka pendek, silakan ajukan melalui formulir penawaran."
+        },
+        {
+          "q": "Dokumen apa saja yang dibutuhkan perusahaan untuk pengajuan sewa?",
+          "a": "Umumnya cukup melampirkan identitas PIC, NPWP perusahaan, dan Purchase Order (PO) atau dokumen legalitas dasar perusahaan saat penawaran disetujui."
+        },
+        {
+          "q": "Wilayah mana saja yang dijangkau pengantaran V-com?",
+          "a": "Kami melayani pengantaran langsung di seluruh area Jabodetabek: Jakarta Pusat, Jakarta Selatan, Jakarta Barat, Jakarta Timur, Jakarta Utara, Bogor, Depok, Tangerang, Tangerang Selatan, dan Bekasi."
+        },
+        {
+          "q": "Bagaimana mekanisme garansi jika terjadi kerusakan selama masa sewa?",
+          "a": "Seluruh unit sewa dilindungi garansi operasional dan dukungan unit pengganti sesuai SLA apabila terjadi kendala teknis yang bukan disebabkan kelalaian pemakaian."
+        },
+        {
+          "q": "Apakah V-com melayani servis perangkat di luar unit sewa?",
+          "a": "Ya, kami menyediakan layanan servis laptop dan PC melalui sistem tiket servis agar progres diagnosa dan perbaikan dapat dipantau."
+        },
+        {
+          "q": "Bagaimana sistem pembayaran dan penerbitan invoice?",
+          "a": "Untuk klien korporat (B2B), kami mendukung pembayaran melalui invoice perusahaan, Purchase Order (PO), dan transfer bank resmi. Pembelian B2C dapat dilakukan melalui alur checkout."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Butuh Penawaran Sewa Laptop untuk Tim Anda?",
+      "subtitle": "Kirimkan kebutuhan spesifikasi dan jumlah unit Anda. Tim V-com siap membantu menghitung penawaran terbaik.",
+      "primaryBtn": "Minta Penawaran Sekarang",
+      "secondaryBtn": "Konsultasi via WhatsApp"
+    }
   },
   "userLayout": {
-    "statusBadge": "Fase 1 · Database & Auth Siap",
-    "placeholderTitle": "Fondasi & Autentikasi V-com Siap",
-    "placeholderDescription": "Skema database, Row Level Security (RLS), dan sistem autentikasi berbasis role telah aktif.",
+    "statusBadge": "Fase 2 · Design System & Homepage",
     "adminLink": "Buka V-com Admin",
     "loginLink": "Masuk",
     "accountLink": "Akun Saya",
@@ -17,9 +172,9 @@
     "brand": "V-com Admin",
     "sidebarTitle": "Panel Admin",
     "dashboard": "Dashboard",
-    "statusBadge": "Fase 1 · Dilindungi Role Admin",
+    "statusBadge": "Dilindungi Role Admin",
     "placeholderTitle": "Kerangka V-com Admin Siap",
-    "placeholderDescription": "Akses ke /admin kini dilindungi middleware dan verifikasi role admin dari tabel profiles.",
+    "placeholderDescription": "Akses ke /admin dilindungi middleware dan verifikasi role admin dari tabel profiles.",
     "backToUser": "Kembali ke Situs V-com"
   },
   "auth": {

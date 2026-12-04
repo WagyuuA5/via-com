@@ -2,12 +2,167 @@
   "common": {
     "brand": "V-com",
     "brandAdmin": "V-com Admin",
-    "tagline": "Trusted Corporate Laptop Rental & Sales Partner"
+    "tagline": "Trusted Corporate Laptop Rental & Sales Partner",
+    "comingSoonBadge": "Coming Soon",
+    "comingSoonTitle": "Page Under Preparation",
+    "comingSoonDesc": "This feature is scheduled for an upcoming development phase. For urgent corporate inquiries, please request a quote or contact us via WhatsApp.",
+    "backHome": "Back to Home",
+    "requestQuote": "Request Quote"
+  },
+  "nav": {
+    "home": "Home",
+    "catalog": "Catalog",
+    "rent": "Rent",
+    "buy": "Buy",
+    "delivery": "Delivery",
+    "service": "Service",
+    "warranty": "Warranty",
+    "contact": "Contact",
+    "rfq": "Quote",
+    "account": "Account",
+    "login": "Sign In",
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close menu",
+    "switchLanguage": "Select language"
+  },
+  "footer": {
+    "servicesTitle": "Services",
+    "companyTitle": "Company",
+    "helpTitle": "Support & Legal",
+    "about": "About V-com",
+    "blog": "Articles & Guides",
+    "privacy": "Privacy Policy",
+    "terms": "Rental Terms & Conditions",
+    "coverageTitle": "Primary Service Area",
+    "coverageText": "Jakarta (Central, South, West, East, North), Bogor, Depok, Tangerang, South Tangerang, and Bekasi.",
+    "rights": "All rights reserved."
+  },
+  "whatsapp": {
+    "label": "WhatsApp Chat",
+    "ariaLabel": "Contact V-com team via WhatsApp",
+    "prefill": "Hello V-com team, I would like to inquire about corporate laptop rental or purchase."
+  },
+  "home": {
+    "seoTitle": "V-com — Trusted Corporate Laptop & PC Rental in Indonesia",
+    "seoDescription": "High-volume B2B laptop, desktop PC, and workstation rental for companies, plus IT hardware sales, Greater Jakarta delivery, service, and verified warranty.",
+    "heroBadge": "Corporate IT Hardware Solutions · B2B & B2C",
+    "heroTitle": "Scale Your Company Laptops & PCs Without Procurement Hassle",
+    "heroSubtitle": "Equip your teams with ready-to-deploy devices, SLA support, replacement units, and transparent quotes within one business day.",
+    "heroPrimaryCta": "Request Rental Quote",
+    "heroSecondaryCta": "Shop Laptops",
+    "heroVisualTitle": "Enterprise Readiness",
+    "heroVisualItems": {
+      "qc": "Multi-point QC inspected before dispatch",
+      "sla": "Replacement unit support for active contracts",
+      "b2b": "Supports PO, contracts, and official invoices"
+    },
+    "metrics": {
+      "slaResponseLabel": "Estimated Greater Jakarta dispatch",
+      "unitCapacityLabel": "Ready-to-deploy fleet capacity",
+      "minRentalLabel": "Flexible corporate rental terms",
+      "invoiceSupportLabel": "Structured B2B administration"
+    },
+    "guarantees": {
+      "title": "Corporate Service Guarantees",
+      "sla": "Responsive SLA support",
+      "replacement": "Backup replacement units",
+      "warranty": "Clear hardware warranty",
+      "invoice": "Official invoice & PO"
+    },
+    "services": {
+      "eyebrow": "Our Services",
+      "title": "One Partner for Procurement, Maintenance, and Delivery",
+      "subtitle": "Built for IT, HR, and procurement teams across national and multinational companies.",
+      "items": {
+        "rentTitle": "Corporate Rental (B2B)",
+        "rentDesc": "High-volume rental of business laptops, workstations, and mini PCs with flexible contract terms.",
+        "buyTitle": "Laptop & PC Sales",
+        "buyDesc": "Direct purchase of new and enterprise-grade laptops with competitive pricing and clear warranty.",
+        "deliveryTitle": "Greater Jakarta Delivery",
+        "deliveryDesc": "Scheduled delivery straight to your office across Jakarta, Bogor, Depok, Tangerang, and Bekasi.",
+        "serviceTitle": "Repair & Maintenance",
+        "serviceDesc": "Trackable service ticket workflow for hardware diagnostics, parts replacement, and system care.",
+        "warrantyTitle": "Verified Warranty",
+        "warrantyDesc": "Quick warranty status check by device serial number with transparent coverage dates."
+      }
+    },
+    "featured": {
+      "eyebrow": "Featured Hardware",
+      "title": "Reliable Devices for Business Operations",
+      "subtitle": "Enterprise-tested models available for corporate rental and direct purchase.",
+      "viewAllRent": "Browse Rental Catalog",
+      "viewAllBuy": "Browse Sales Catalog",
+      "rentFrom": "Rent from",
+      "perMonth": "/month",
+      "buyPrice": "Purchase price",
+      "requestQuoteBtn": "Request Quote",
+      "availableTag": "Available",
+      "emptyTitle": "Catalog Is Being Updated",
+      "emptyDesc": "Contact our team for the latest specifications and unit availability."
+    },
+    "howItWorks": {
+      "eyebrow": "How Rental Works",
+      "title": "Three Simple Steps to Rent with V-com",
+      "step1Title": "1. Select Units & Quantity",
+      "step1Desc": "Choose laptop/PC specifications, unit count, and rental duration tailored to your team or project.",
+      "step2Title": "2. Receive Official Quote",
+      "step2Desc": "Our team sends a formal RFQ quotation with delivery schedule and payment options.",
+      "step3Title": "3. Delivered with SLA Support",
+      "step3Desc": "Devices arrive ready to work, backed by warranty coverage and replacement unit support."
+    },
+    "coverage": {
+      "eyebrow": "Service Area",
+      "title": "Greater Jakarta Delivery Coverage",
+      "subtitle": "Managed scheduled delivery across Jabodetabek business districts.",
+      "checkCoverage": "Check Coverage & Fee",
+      "etaUnit": "business days"
+    },
+    "clients": {
+      "eyebrow": "Enterprise Trust",
+      "title": "Built to Support Your Company Operations",
+      "subtitle": "This section is reserved for verified V-com corporate partners and client logos.",
+      "placeholderNote": "TODO: Official client logos will be added upon partner publication approval.",
+      "slotLabel": "Corporate Partner Slot"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently Asked Questions",
+      "items": [
+        {
+          "q": "What is the minimum rental duration and unit quantity?",
+          "a": "Minimum quantity and duration depend on the device class (typically starting at 2–5 units for 30 days). For short-term events, please submit an inquiry via our quote form."
+        },
+        {
+          "q": "What documents are required for corporate rental?",
+          "a": "Typically we only require PIC identification, company tax ID (NPWP), and an approved Purchase Order (PO) or basic company legality documents."
+        },
+        {
+          "q": "Which areas does V-com deliver to?",
+          "a": "We deliver directly across Greater Jakarta: Central, South, West, East, and North Jakarta, Bogor, Depok, Tangerang, South Tangerang, and Bekasi."
+        },
+        {
+          "q": "How does warranty and replacement work during rental?",
+          "a": "All rental units include operational warranty and SLA-backed replacement support for hardware issues not caused by misuse."
+        },
+        {
+          "q": "Does V-com service devices outside rental contracts?",
+          "a": "Yes, we provide laptop and PC repair services through our trackable service ticket portal."
+        },
+        {
+          "q": "What payment and invoicing methods are supported?",
+          "a": "For B2B clients we support official company invoices, Purchase Orders (PO), and bank transfers. B2C purchases are supported via our checkout flow."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Need a Corporate Laptop Quote for Your Team?",
+      "subtitle": "Share your required specs and unit count. Our team will prepare a tailored quotation.",
+      "primaryBtn": "Request Quote Now",
+      "secondaryBtn": "Consult on WhatsApp"
+    }
   },
   "userLayout": {
-    "statusBadge": "Phase 1 · Database & Auth Ready",
-    "placeholderTitle": "V-com Foundation & Authentication Ready",
-    "placeholderDescription": "Database schema, Row Level Security (RLS), and role-based authentication are now active.",
+    "statusBadge": "Phase 2 · Design System & Homepage",
     "adminLink": "Open V-com Admin",
     "loginLink": "Sign In",
     "accountLink": "My Account",
@@ -17,9 +172,9 @@
     "brand": "V-com Admin",
     "sidebarTitle": "Admin Panel",
     "dashboard": "Dashboard",
-    "statusBadge": "Phase 1 · Admin Role Protected",
+    "statusBadge": "Admin Role Protected",
     "placeholderTitle": "V-com Admin Shell Is Ready",
-    "placeholderDescription": "Access to /admin is now protected by middleware and admin role verification from profiles.",
+    "placeholderDescription": "Access to /admin is protected by middleware and admin role verification from profiles.",
     "backToUser": "Back to V-com Site"
   },
   "auth": {
