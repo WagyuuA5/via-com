@@ -105,11 +105,17 @@ export async function FeaturedProductsSection() {
               const imageSrc =
                 product.images[0] || "/images/laptop-placeholder.svg";
               const specSummary = summarizeSpecs(product.specs);
+              const detailHref = product.is_for_rent
+                ? `/sewa/${product.slug}`
+                : `/beli/${product.slug}`;
 
               return (
                 <Card key={product.id} className="flex flex-col">
                   <CardHeader className="space-y-3 pb-3">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-subtle">
+                    <Link
+                      href={detailHref}
+                      className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    >
                       <Image
                         src={imageSrc}
                         alt={product.name}
@@ -117,7 +123,7 @@ export async function FeaturedProductsSection() {
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover"
                       />
-                    </div>
+                    </Link>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-muted-foreground uppercase">
                         {product.brand}
@@ -125,7 +131,12 @@ export async function FeaturedProductsSection() {
                       <Badge variant="success">{t("availableTag")}</Badge>
                     </div>
                     <CardTitle className="line-clamp-2 text-base sm:text-lg">
-                      {product.name}
+                      <Link
+                        href={detailHref}
+                        className="transition-colors hover:text-primary"
+                      >
+                        {product.name}
+                      </Link>
                     </CardTitle>
                   </CardHeader>
 
@@ -162,7 +173,7 @@ export async function FeaturedProductsSection() {
 
                   <CardFooter className="pt-2">
                     <Button variant="secondary" size="sm" asChild className="w-full">
-                      <Link href={product.is_for_rent ? "/penawaran" : "/beli"}>
+                      <Link href={detailHref}>
                         {t("requestQuoteBtn")}
                       </Link>
                     </Button>

@@ -1,5 +1,10 @@
 # Changelog V-com.id
 
+## Fase 3 — Katalog & Detail Produk (Sewa dan Jual)
+- Katalog `/sewa` dan `/beli` berbasis URL `searchParams` dengan validasi Zod aman (`parseCatalogSearchParams`), filter kategori, merek, rentang harga, ketersediaan stok, pencarian dengan debounce, pengurutan, paginasi 12 item/halaman, dan mobile bottom `FilterSheet` + chip filter aktif.
+- Halaman detail `/sewa/[slug]` dan `/beli/[slug]` dengan ISR (`revalidate = 60`), `generateStaticParams`, galeri gambar `next/image`, tabel spesifikasi `specs`, status ketersediaan tanpa angka stok persis, produk serupa (maks 4), breadcrumbs, metadata Open Graph, dan JSON-LD `Product`.
+- Migration `0009_catalog_indexes.sql`, perluasan seed hingga 24 produk bervariasi, konfigurasi `images.remotePatterns` Supabase Storage, dan unit test Vitest (`npm run test`).
+
 ## Fase 2 — Design System, Layout User & Homepage
 - Design System di `src/components/ui/` (`Button`, `Card`, `Badge`, `Input`, `Textarea`, `Select`, `Label`, `Accordion`, `Skeleton`, `Separator`, `Sheet`) dengan token di `src/styles/tokens.css`, tipografi `Plus Jakarta Sans`, `prefers-reduced-motion`, dan halaman internal `/dev/ui` (khusus development).
 - Layout User di `src/components/user/` dan `src/app/(user)/layout.tsx`: sticky header responsif + mobile Sheet, bottom navigation 5 item (safe-area-inset-bottom), footer dengan accordion mobile, pemilih bahasa ID/EN, tombol WhatsApp mengambang, dan route placeholder "Segera hadir".

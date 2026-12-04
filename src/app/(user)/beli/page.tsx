@@ -1,7 +1,55 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ComingSoonPage } from "@/components/user/coming-soon-page";
+import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
+import { ProductGridSkeleton } from "@/features/catalog/components/product-grid-skeleton";
+import {
+  getCatalogFilterOptions,
+  getCatalogProducts,
+} from "@/features/catalog/queries";
+import { parseCatalogSearchParams } from "@/features/catalog/schemas";
 
-export default async function BeliPlaceholderPage() {
-  const t = await getTranslations("nav");
-  return <ComingSoonPage title={t("buy")} />;
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalog");
+  return {
+    title: t("buyTitle"),
+    description: t("buySubtitle"),
+  };
+}
+
+async function BuyCatalogContent({ searchParams }: PageProps) {
+  const rawParams = await searchParams;
+  const filters = parseCatalogSearchParams(rawParams);
+
+  const [options, result] = await Promise.all([
+    getCatalogFilterOptions("buy"),
+    getCatalogProducts("buy", filters),
+  ]);
+
+  return (
+    <CatalogBrowser
+      mode="buy"
+      filters={filters}
+      options={options}
+      result={result}
+    />
+  );
+}
+
+export default function BeliCatalogPage({ searchParams }: PageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div className="vcom-container py-10 md:py-14">
+          <ProductGridSkeleton count={6} />
+        </div>
+      }
+    >
+      <BuyCatalogContent searchParams={searchParams} />
+    </Suspense>
+  );
 }
