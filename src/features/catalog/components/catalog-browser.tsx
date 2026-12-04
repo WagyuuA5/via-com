@@ -27,7 +27,7 @@ export async function CatalogBrowser({
   options,
   result,
 }: CatalogBrowserProps) {
-  const t = useTranslations("catalog");
+  const t = await getTranslations("catalog");
   const basePath = mode === "rent" ? "/sewa" : "/beli";
 
   const activeFilterCount = [
