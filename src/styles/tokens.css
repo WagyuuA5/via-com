@@ -1,7 +1,8 @@
 /* ==========================================================================
    V-com Design Tokens
-   Palet utama: #2563EB (Primary), #EFF6FF (Section BG), #FFFFFF, #0F172A (Text)
-   Radius kartu standar: rounded-2xl (1rem / 16px)
+   Palet utama: #2563EB (Primary), #1D4ED8 (Hover), #EFF6FF (Section BG),
+   #FFFFFF (Surface), #0F172A (Text), #475569 (Secondary Text), #E2E8F0 (Border)
+   Status: success, warning, destructive (satu set)
    ========================================================================== */
 
 :root {
@@ -31,7 +32,16 @@
   --accent: #eff6ff;
   --accent-foreground: #1d4ed8;
 
+  --success: #16a34a;
+  --success-subtle: #dcfce7;
+  --success-foreground: #14532d;
+
+  --warning: #d97706;
+  --warning-subtle: #fef3c7;
+  --warning-foreground: #78350f;
+
   --destructive: #dc2626;
+  --destructive-subtle: #fee2e2;
   --destructive-foreground: #ffffff;
 
   --border: #e2e8f0;
@@ -40,6 +50,7 @@
 
   --radius: 0.75rem;
   --radius-card: 1rem;
+  --container-max: 1200px;
 }
 
 .dark {
@@ -69,7 +80,16 @@
   --accent: #172554;
   --accent-foreground: #bfdbfe;
 
+  --success: #22c55e;
+  --success-subtle: #14532d;
+  --success-foreground: #dcfce7;
+
+  --warning: #f59e0b;
+  --warning-subtle: #78350f;
+  --warning-foreground: #fef3c7;
+
   --destructive: #ef4444;
+  --destructive-subtle: #7f1d1d;
   --destructive-foreground: #ffffff;
 
   --border: #1e293b;
