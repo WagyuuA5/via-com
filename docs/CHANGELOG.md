@@ -1,5 +1,14 @@
 # Changelog V-com.id
 
+## Fase 1 — Database & Auth
+- Project Supabase baru `v-com-id` (`ref: xxygmrowmxiutzynbojl`, region `ap-southeast-1`, Free tier).
+- 7 migration SQL berurutan di `supabase/migrations/` (`0001_profiles` hingga `0007_rls_policies`) mencakup 13 tabel, enum, nomor otomatis RFQ/Order/Ticket, trigger `handle_new_user`, trigger `prevent_role_escalation` (`SECURITY INVOKER`), fungsi `is_admin()`, RPC `check_warranty_by_serial()`, RLS di semua tabel, dan 3 storage bucket.
+- Seed data contoh di `supabase/seed/` (5 kategori, 10 produk sewa/jual, 9 `rental_items`, 20 zona pengantaran Jabodetabek).
+- Tipe database digenerate ke `src/types/database.types.ts`.
+- Modul Auth di `src/features/auth/` dan route group `(auth)` (`/login`, `/register`, `/lupa-password`, `/reset-password`), `/api/auth/callback`, serta `/akun`.
+- Middleware `src/lib/supabase/middleware.ts` memakai `getUser()` untuk melindungi `/admin` (khusus `role = 'admin'`) dan `/akun`.
+- Verifikasi RLS & Supabase Security/Performance Advisors lulus.
+
 ## Fase 0 — Fondasi
 - Inisialisasi Next.js (App Router, TypeScript strict), Tailwind CSS v4, dan konfigurasi `shadcn/ui`.
 - Struktur modular berbasis fitur di bawah `src/` serta direktori `supabase/`, `public/`, dan `docs/`.

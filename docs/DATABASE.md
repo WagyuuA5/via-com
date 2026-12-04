@@ -1,3 +1,104 @@
 # Skema Database V-com.id
 
-Dokumentasi skema tabel, relasi, dan kebijakan Row Level Security (RLS) akan diisi pada **Fase 1 (Database & Auth)** bersamaan dengan pembuatan file migration di `supabase/migrations/`.
+- **Project Name:** `v-com-id`
+- **Project Ref:** `xxygmrowmxiutzynbojl`
+- **Region:** `ap-southeast-1`
+- **Database Engine:** PostgreSQL 17
+
+> [!IMPORTANT]
+> Sebelum menjalankan operasi database atau migration apa pun, pastikan target project ref adalah `xxygmrowmxiutzynbojl` (bukan project lain).
+
+---
+
+## Diagram Relasi (ERD)
+
+```mermaid
+erDiagram
+  auth_users ||--|| profiles : "1:1 (on delete cascade)"
+  categories ||--o{ categories : "parent_id"
+  categories ||--o{ products : "category_id"
+  products ||--o| rental_items : "1:1 sewa"
+  profiles ||--o{ rfq : "user_id"
+  rfq ||--o{ rfq_items : "rfq_id"
+  products ||--o{ rfq_items : "product_id"
+  profiles ||--o{ addresses : "user_id"
+  profiles ||--o{ orders : "user_id"
+  addresses ||--o{ orders : "address_id"
+  orders ||--o{ order_items : "order_id"
+  products ||--o{ order_items : "product_id"
+  profiles ||--o{ service_tickets : "user_id"
+  service_tickets ||--o{ ticket_events : "ticket_id"
+  profiles ||--o{ ticket_events : "created_by"
+  products ||--o{ warranties : "product_id"
+  orders ||--o{ warranties : "order_id"
+  profiles ||--o{ warranties : "user_id"
+```
+
+---
+
+## Daftar Tabel & Fungsi
+
+| Tabel | Deskripsi | Nomor Otomatis / Trigger |
+| --- | --- | --- |
+| `public.profiles` | Profil user & role (`'user'` \| `'admin'`), terhubung ke `auth.users`. | `on_auth_user_created` (paksa role `'user'`), `prevent_profiles_role_escalation`, `set_profiles_updated_at` |
+| `public.categories` | Kategori perangkat (hierarki `parent_id`, slug unik). | `set_categories_updated_at` |
+| `public.products` | Katalog produk sewa (B2B) dan jual (B2C), spesifikasi JSONB, index `pg_trgm` pada `name`. | `set_products_updated_at` |
+| `public.rental_items` | Stok total/tersedia, harga harian/bulanan, minimal qty & durasi sewa. | `set_rental_items_updated_at` |
+| `public.rfq` | Permintaan penawaran sewa korporat. | `rfq_number` (`RFQ-YYYY-000001`), `set_rfq_updated_at` |
+| `public.rfq_items` | Daftar item produk dalam satu RFQ. | `set_rfq_items_updated_at` |
+| `public.addresses` | Alamat pengiriman tersimpan milik user. | `set_addresses_updated_at` |
+| `public.orders` | Pesanan pembelian laptop/PC (B2C). | `order_number` (`ORD-YYYY-000001`), `set_orders_updated_at` |
+| `public.order_items` | Snapshot nama & harga item saat checkout. | — |
+| `public.delivery_zones` | Zona pengantaran Jabodetabek (`city`, `district`, tarif dasar, per-km, ETA). | `set_delivery_zones_updated_at` |
+| `public.service_tickets` | Tiket permintaan servis perangkat. | `ticket_number` (`SRV-YYYY-000001`), `set_service_tickets_updated_at` |
+| `public.ticket_events` | Log progres dan catatan penanganan tiket servis. | — |
+| `public.warranties` | Data garansi perangkat per `serial_number` unik. | `set_warranties_updated_at` |
+
+### Fungsi Utama
+- `public.is_admin()`: `SECURITY DEFINER`, `SET search_path = ''`, memeriksa apakah `(SELECT auth.uid())` memiliki `role = 'admin'`.
+- `public.check_warranty_by_serial(p_serial_number text)`: RPC publik terbatas yang hanya mengembalikan `serial_number`, `status`, `end_date`, dan `is_valid` tanpa data pelanggan.
+
+---
+
+## Ringkasan Kebijakan Row Level Security (RLS)
+
+RLS aktif di **semua 13 tabel** `public` dan `storage.objects`:
+- **`profiles`**: `authenticated` hanya membaca/mengubah baris miliknya (kolom `role` dilindungi trigger `prevent_role_escalation()`); `admin` akses penuh.
+- **`categories`, `products`, `rental_items`, `delivery_zones`**: `anon` hanya membaca baris aktif (`is_active = true`); `authenticated` membaca aktif atau semua jika `is_admin()`; tulis hanya `admin`.
+- **`rfq`, `rfq_items`, `addresses`, `orders`, `order_items`, `service_tickets`, `ticket_events`**: `authenticated` hanya membaca/mengelola data miliknya; `admin` akses penuh.
+- **`warranties`**: `authenticated` membaca garansi miliknya; cek publik lewat RPC `check_warranty_by_serial(...)`; tulis hanya `admin`.
+- **Storage Buckets**:
+  - `product-images`: publik baca, tulis hanya `admin`.
+  - `rfq-documents` & `service-photos`: privat, akses per folder `${auth.uid()}/...` atau `admin`.
+
+---
+
+## Cara Membuat Admin Pertama (Manual SQL)
+
+Role `'admin'` **tidak pernah** bisa dibuat melalui form registrasi. Setelah mendaftarkan akun biasa lewat `/register`, promosikan akun tersebut melalui SQL Editor Supabase (role `postgres`):
+
+```sql
+UPDATE public.profiles
+SET role = 'admin'
+WHERE id = (
+  SELECT id FROM auth.users WHERE email = 'admin@v-com.id' LIMIT 1
+);
+```
+
+---
+
+## Cara Menjalankan Migration & Seed
+
+1. Pastikan CLI Supabase tertaut ke project `xxygmrowmxiutzynbojl`:
+   ```powershell
+   npx supabase link --project-ref xxygmrowmxiutzynbojl
+   ```
+2. Jalankan seluruh migration berurutan dari `supabase/migrations/`:
+   ```powershell
+   npx supabase db push
+   ```
+3. Jalankan seed data contoh dari `supabase/seed/01_catalog.sql` dan `supabase/seed/02_delivery_zones.sql` melalui SQL Editor atau `psql`.
+4. Regenerasi tipe TypeScript jika skema berubah:
+   ```powershell
+   npx supabase gen types typescript --project-id xxygmrowmxiutzynbojl --schema public > src/types/database.types.ts
+   ```
