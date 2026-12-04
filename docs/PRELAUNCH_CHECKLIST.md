@@ -15,6 +15,7 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 ## 2. Logo Klien & Aset Visual
 - [ ] Ganti 4 slot placeholder mitra di [clients-placeholder-section.tsx](file:///d:/V-com.id/src/features/home/components/clients-placeholder-section.tsx) dengan logo klien resmi yang telah memberi izin publikasi.
 - [ ] Unggah foto asli unit laptop/PC ke Supabase Storage bucket `product-images` dan perbarui kolom `images` pada tabel `public.products`.
+- [ ] Hapus seluruh data demo di `supabase/seed/dev/01_catalog.sql` (sebelumnya `supabase/seed/01_catalog.sql`) dari database produksi, ganti dengan produk, harga, spesifikasi, dan foto asli. Seed hanya untuk development.
 
 ## 3. Environment Variables Produksi (Vercel)
 Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env.local`

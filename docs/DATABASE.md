@@ -97,7 +97,9 @@ WHERE id = (
    ```powershell
    npx supabase db push
    ```
-3. Jalankan seed data contoh dari `supabase/seed/01_catalog.sql` dan `supabase/seed/02_delivery_zones.sql` melalui SQL Editor atau `psql`.
+3. Jalankan seed data sesuai lingkungan:
+   - **Data wilayah produksi/staging:** `supabase/seed/02_delivery_zones.sql`.
+   - **Data demo katalog (KHUSUS development):** `supabase/seed/dev/01_catalog.sql` — jangan gunakan di produksi.
 4. Regenerasi tipe TypeScript jika skema berubah:
    ```powershell
    npx supabase gen types typescript --project-id xxygmrowmxiutzynbojl --schema public > src/types/database.types.ts
