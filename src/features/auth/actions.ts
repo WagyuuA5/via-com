@@ -55,7 +55,7 @@ export async function loginAction(
     .from("profiles")
     .select("role")
     .eq("id", data.user.id)
-    .maybeSingle();
+    .maybeSingle<{ role: "user" | "admin" }>();
 
   const safeNext = sanitizeNextPath(nextPath);
   const destination =

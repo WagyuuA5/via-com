@@ -18,7 +18,7 @@ export async function getCurrentUserProfile(): Promise<{
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .maybeSingle();
+    .maybeSingle<ProfileRow>();
 
   return {
     user: { id: user.id, email: user.email },

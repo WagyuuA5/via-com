@@ -74,7 +74,7 @@ export async function updateSession(request: NextRequest) {
       .from("profiles")
       .select("role")
       .eq("id", user.id)
-      .maybeSingle();
+      .maybeSingle<{ role: "user" | "admin" }>();
 
     if (profile?.role !== "admin") {
       return NextResponse.redirect(new URL("/", request.url));
