@@ -13,6 +13,8 @@ export const SITE_CONFIG = {
   officeAddress: "Jakarta Selatan, DKI Jakarta",
   // PLACEHOLDER: sesuaikan jam operasional resmi
   operatingHours: "Senin – Jumat, 08.30 – 17.30 WIB",
+  // PLACEHOLDER: sesuaikan estimasi waktu respons penawaran RFQ korporat
+  rfqResponseEta: "1×24 jam kerja",
 
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
