@@ -412,13 +412,17 @@ export type Database = {
         Row: {
           city: string
           company_name: string
+          company_npwp: string | null
           contact_email: string
           contact_name: string
           contact_phone: string
+          contact_role: string | null
           created_at: string
           delivery_address: string
+          documents: NonNullable<Json>
           duration_days: number
           id: string
+          is_outside_jabodetabek: boolean
           notes: string | null
           quote_valid_until: string | null
           quoted_total: number | null
@@ -432,13 +436,17 @@ export type Database = {
         Insert: {
           city: string
           company_name: string
+          company_npwp?: string | null
           contact_email: string
           contact_name: string
           contact_phone: string
+          contact_role?: string | null
           created_at?: string
           delivery_address: string
+          documents?: NonNullable<Json>
           duration_days?: number
           id?: string
+          is_outside_jabodetabek?: boolean
           notes?: string | null
           quote_valid_until?: string | null
           quoted_total?: number | null
@@ -451,13 +459,17 @@ export type Database = {
         Update: {
           city?: string
           company_name?: string
+          company_npwp?: string | null
           contact_email?: string
           contact_name?: string
           contact_phone?: string
+          contact_role?: string | null
           created_at?: string
           delivery_address?: string
+          documents?: NonNullable<Json>
           duration_days?: number
           id?: string
+          is_outside_jabodetabek?: boolean
           notes?: string | null
           quote_valid_until?: string | null
           quoted_total?: number | null
@@ -473,6 +485,52 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rfq_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          from_status: Database["public"]["Enums"]["rfq_status"] | null
+          id: string
+          note: string | null
+          rfq_id: string
+          to_status: Database["public"]["Enums"]["rfq_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          from_status?: Database["public"]["Enums"]["rfq_status"] | null
+          id?: string
+          note?: string | null
+          rfq_id: string
+          to_status: Database["public"]["Enums"]["rfq_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          from_status?: Database["public"]["Enums"]["rfq_status"] | null
+          id?: string
+          note?: string | null
+          rfq_id?: string
+          to_status?: Database["public"]["Enums"]["rfq_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rfq_events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rfq_events_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq"
             referencedColumns: ["id"]
           },
         ]
@@ -684,6 +742,38 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_rfq: {
+        Args: { p_note?: string; p_rfq_id: string }
+        Returns: {
+          city: string
+          company_name: string
+          company_npwp: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string
+          contact_role: string | null
+          created_at: string
+          delivery_address: string
+          documents: NonNullable<Json>
+          duration_days: number
+          id: string
+          is_outside_jabodetabek: boolean
+          notes: string | null
+          quote_valid_until: string | null
+          quoted_total: number | null
+          rfq_number: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["rfq_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       check_warranty_by_serial: {
         Args: { p_serial_number: string }
         Returns: {
@@ -703,6 +793,38 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      respond_to_quote: {
+        Args: { p_accept: boolean; p_note?: string; p_rfq_id: string }
+        Returns: {
+          city: string
+          company_name: string
+          company_npwp: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string
+          contact_role: string | null
+          created_at: string
+          delivery_address: string
+          documents: NonNullable<Json>
+          duration_days: number
+          id: string
+          is_outside_jabodetabek: boolean
+          notes: string | null
+          quote_valid_until: string | null
+          quoted_total: number | null
+          rfq_number: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["rfq_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       order_status:
