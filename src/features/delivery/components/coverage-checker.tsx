@@ -25,9 +25,10 @@ const OTHER_DISTRICT = "__other_district__";
 
 type Props = {
   zones: DeliveryZoneGeo[];
+  whatsappNumber?: string;
 };
 
-export function CoverageChecker({ zones }: Props) {
+export function CoverageChecker({ zones, whatsappNumber }: Props) {
   const t = useTranslations("delivery");
 
   const provinces = useMemo(() => {
@@ -121,7 +122,8 @@ export function CoverageChecker({ zones }: Props) {
   }, [selectedProvince, selectedCity, selectedDistrict, customLocation]);
 
   const waUrl = buildDeliveryWhatsAppUrl(
-    t("waConfirmMessage", { location: locationDisplay || "Jabodetabek" })
+    t("waConfirmMessage", { location: locationDisplay || "Jabodetabek" }),
+    whatsappNumber
   );
 
   return (

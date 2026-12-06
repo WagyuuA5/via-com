@@ -31,7 +31,13 @@ function formatRemaining(ms: number): string {
   return `${h}:${m}:${s}`;
 }
 
-export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
+export function PaymentInstructionsView({
+  order,
+  whatsappNumber,
+}: {
+  order: OrderDetailData;
+  whatsappNumber?: string;
+}) {
   const t = useTranslations("orders");
   const instructions = manualTransferProvider.getInstructions({
     total: order.total,
@@ -65,7 +71,8 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
       order.paymentStatus === "proof_submitted") &&
     !isExpired;
 
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = rawPhone.replace(/\D/g, "");
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
         t("waOrderPrefill", { orderNumber: order.orderNumber })

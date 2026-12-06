@@ -19,7 +19,7 @@ import { formatOrderDate } from "@/features/orders/utils";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { env } from "@/lib/env";
 import { Link } from "@/lib/i18n/navigation";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export const revalidate = 300;
 
@@ -64,7 +64,10 @@ export default async function BlogDetailPage({
   const post = await getPublishedPostBySlug(safeLocale, slug);
   if (!post) notFound();
 
-  const related = await getRelatedPosts(safeLocale, post.id);
+  const [related, settings] = await Promise.all([
+    getRelatedPosts(safeLocale, post.id),
+    getPublicSiteSettings(),
+  ]);
   const headings = extractMarkdownHeadings(post.contentMd);
   const readingMinutes = estimateReadingMinutes(post.contentMd);
 
@@ -81,7 +84,7 @@ export default async function BlogDetailPage({
     mainEntityOfPage: canonicalUrl,
     publisher: {
       "@type": "Organization",
-      name: SITE_CONFIG.companyLegalName,
+      name: settings.companyLegalName,
       url: env.siteUrl,
     },
   };

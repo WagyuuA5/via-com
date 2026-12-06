@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { PaymentInstructionsView } from "@/features/orders/components/payment-instructions-view";
 import { getUserOrderDetail } from "@/features/orders/queries";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -18,7 +19,10 @@ export default async function AccountOrderPayPage({ params }: PageProps) {
     redirect(`/login?next=/akun/pesanan/${id}/bayar`);
   }
 
-  const order = await getUserOrderDetail(id);
+  const [order, settings] = await Promise.all([
+    getUserOrderDetail(id),
+    getPublicSiteSettings(),
+  ]);
   if (!order) {
     notFound();
   }
@@ -26,7 +30,10 @@ export default async function AccountOrderPayPage({ params }: PageProps) {
   return (
     <section className="vcom-container py-10 md:py-14">
       <div className="mx-auto max-w-3xl">
-        <PaymentInstructionsView order={order} />
+        <PaymentInstructionsView
+          order={order}
+          whatsappNumber={settings.whatsappNumber}
+        />
       </div>
     </section>
   );

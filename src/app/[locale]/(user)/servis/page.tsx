@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getActiveDeliveryZonesGeo } from "@/features/delivery/queries";
 import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { env } from "@/lib/env";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export const revalidate = 300;
@@ -39,16 +40,20 @@ export const metadata: Metadata = {
 };
 
 export default async function ServisPage() {
-  const [t, zones] = await Promise.all([
+  const [t, zones, settings] = await Promise.all([
     getTranslations("service"),
     getActiveDeliveryZonesGeo(),
+    getPublicSiteSettings(),
   ]);
 
   const distinctCities = Array.from(new Set(zones.map((z) => z.city))).sort(
     (a, b) => a.localeCompare(b, "id")
   );
 
-  const waUrl = buildDeliveryWhatsAppUrl(t("waMessage"));
+  const waUrl = buildDeliveryWhatsAppUrl(
+    t("waMessage"),
+    settings.whatsappNumber
+  );
 
   const faqItems = [
     { id: "faq-1", q: t("faq1Q"), a: t("faq1A") },

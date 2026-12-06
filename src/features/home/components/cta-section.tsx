@@ -2,12 +2,15 @@ import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { env } from "@/lib/env";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function CtaSection() {
-  const t = await getTranslations("home.cta");
-  const tWa = await getTranslations("whatsapp");
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const [t, tWa, settings] = await Promise.all([
+    getTranslations("home.cta"),
+    getTranslations("whatsapp"),
+    getPublicSiteSettings(),
+  ]);
+  const cleanPhone = settings.whatsappNumber.replace(/\D/g, "");
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(tWa("prefill"))}`
     : "/kontak";

@@ -10,8 +10,23 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import type { OrderDetailData } from "../types";
 import { formatOrderDate } from "../utils";
 
-export function InvoiceView({ order }: { order: OrderDetailData }) {
+export type InvoiceSellerInfo = {
+  legalName: string;
+  npwp: string | null;
+  address: string;
+  email: string;
+  phone: string;
+};
+
+export function InvoiceView({
+  order,
+  seller,
+}: {
+  order: OrderDetailData;
+  seller?: InvoiceSellerInfo;
+}) {
   const t = useTranslations("orders");
+  const sellerInfo: InvoiceSellerInfo = seller ?? SITE_CONFIG.invoiceSeller;
 
   return (
     <div className="space-y-6">
@@ -39,20 +54,13 @@ export function InvoiceView({ order }: { order: OrderDetailData }) {
             <p className="text-xl font-bold tracking-tight text-blue-600">
               V-com
             </p>
-            <p className="text-sm font-semibold">
-              {SITE_CONFIG.invoiceSeller.legalName}
-            </p>
+            <p className="text-sm font-semibold">{sellerInfo.legalName}</p>
+            <p className="text-xs text-slate-600">{sellerInfo.address}</p>
             <p className="text-xs text-slate-600">
-              {SITE_CONFIG.invoiceSeller.address}
+              {sellerInfo.email} · {sellerInfo.phone}
             </p>
-            <p className="text-xs text-slate-600">
-              {SITE_CONFIG.invoiceSeller.email} ·{" "}
-              {SITE_CONFIG.invoiceSeller.phone}
-            </p>
-            {SITE_CONFIG.invoiceSeller.npwp ? (
-              <p className="text-xs text-slate-600">
-                NPWP: {SITE_CONFIG.invoiceSeller.npwp}
-              </p>
+            {sellerInfo.npwp ? (
+              <p className="text-xs text-slate-600">NPWP: {sellerInfo.npwp}</p>
             ) : null}
           </div>
 

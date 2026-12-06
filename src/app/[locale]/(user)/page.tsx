@@ -14,7 +14,7 @@ import { HowItWorksSection } from "@/features/home/components/how-it-works-secti
 import { ServicesSection } from "@/features/home/components/services-section";
 import { TrustMetricsSection } from "@/features/home/components/trust-metrics-section";
 import { env } from "@/lib/env";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("home");
@@ -32,14 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const settings = await getPublicSiteSettings();
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "V-com",
-    legalName: SITE_CONFIG.companyLegalName,
+    legalName: settings.companyLegalName,
     url: env.appUrl,
-    email: SITE_CONFIG.email,
+    email: settings.email,
     areaServed: "Jabodetabek, Indonesia",
   };
 

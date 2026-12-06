@@ -7,6 +7,7 @@ import {
   getActiveDeliveryZones,
   getUserAddresses,
 } from "@/features/orders/queries";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("orders");
@@ -20,9 +21,10 @@ export default async function CheckoutPage() {
   }
 
   const t = await getTranslations("orders");
-  const [addresses, zones] = await Promise.all([
+  const [addresses, zones, settings] = await Promise.all([
     getUserAddresses(),
     getActiveDeliveryZones(),
+    getPublicSiteSettings(),
   ]);
 
   return (
@@ -33,7 +35,11 @@ export default async function CheckoutPage() {
         </h1>
         <p className="text-sm text-muted-foreground">{t("checkoutSubtitle")}</p>
       </header>
-      <CheckoutClient addresses={addresses} zones={zones} />
+      <CheckoutClient
+        addresses={addresses}
+        zones={zones}
+        whatsappNumber={settings.whatsappNumber}
+      />
     </section>
   );
 }

@@ -6,6 +6,7 @@ import {
   getDeliveryCitiesForRfq,
   getRentableProductsForRfq,
 } from "@/features/rfq/queries";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 type PenawaranPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -28,10 +29,11 @@ export default async function PenawaranPage({
     ? params.produk[0]
     : params.produk;
 
-  const [products, cities, { user, profile }] = await Promise.all([
+  const [products, cities, { user, profile }, settings] = await Promise.all([
     getRentableProductsForRfq(),
     getDeliveryCitiesForRfq(),
     getCurrentUserProfile(),
+    getPublicSiteSettings(),
   ]);
 
   return (
@@ -51,6 +53,7 @@ export default async function PenawaranPage({
           cities={cities}
           initialProductSlug={initialProductSlug}
           isAuthenticated={Boolean(user)}
+          whatsappNumber={settings.whatsappNumber}
           prefill={
             user
               ? {

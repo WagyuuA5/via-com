@@ -116,8 +116,12 @@ export function buildOpenStreetMapUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=16/${latStr}/${lngStr}`;
 }
 
-export function buildDeliveryWhatsAppUrl(message: string): string | null {
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+export function buildDeliveryWhatsAppUrl(
+  message: string,
+  whatsappNumber?: string
+): string | null {
+  const raw = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = raw.replace(/\D/g, "");
   if (!cleanPhone) return null;
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

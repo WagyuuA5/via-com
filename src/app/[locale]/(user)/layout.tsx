@@ -4,13 +4,17 @@ import { UserBottomNav } from "@/components/user/user-bottom-nav";
 import { UserFooter } from "@/components/user/user-footer";
 import { UserHeader } from "@/components/user/user-header";
 import { WhatsAppFab } from "@/components/user/whatsapp-fab";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export default async function UserLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { user } = await getCurrentUserProfile();
+  const [{ user }, siteSettings] = await Promise.all([
+    getCurrentUserProfile(),
+    getPublicSiteSettings(),
+  ]);
   const isAuthenticated = Boolean(user);
 
   return (
@@ -22,7 +26,7 @@ export default async function UserLayout({
         </main>
         <UserFooter />
         <UserBottomNav isAuthenticated={isAuthenticated} />
-        <WhatsAppFab />
+        <WhatsAppFab whatsappNumber={siteSettings.whatsappNumber} />
       </div>
     </CartProvider>
   );

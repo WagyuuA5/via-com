@@ -24,6 +24,7 @@ import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-laz
 import { getActiveDeliveryZonesGeo } from "@/features/delivery/queries";
 import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { env } from "@/lib/env";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export const revalidate = 300;
@@ -42,9 +43,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PengantaranPage() {
-  const [t, zones] = await Promise.all([
+  const [t, zones, settings] = await Promise.all([
     getTranslations("delivery"),
     getActiveDeliveryZonesGeo(),
+    getPublicSiteSettings(),
   ]);
 
   const distinctCities = Array.from(new Set(zones.map((z) => z.city))).sort(
@@ -52,7 +54,8 @@ export default async function PengantaranPage() {
   );
 
   const waUrl = buildDeliveryWhatsAppUrl(
-    t("waConfirmMessage", { location: "Jabodetabek" })
+    t("waConfirmMessage", { location: "Jabodetabek" }),
+    settings.whatsappNumber
   );
 
   // JSON-LD Service dengan areaServed murni dari tabel delivery_zones
@@ -63,7 +66,7 @@ export default async function PengantaranPage() {
     serviceType: "IT Equipment Delivery",
     provider: {
       "@type": "Organization",
-      name: SITE_CONFIG.companyLegalName,
+      name: settings.companyLegalName,
       url: env.appUrl,
     },
     areaServed: distinctCities.map((city) => ({
@@ -120,7 +123,10 @@ export default async function PengantaranPage() {
         <h2 id="coverage-checker-heading" className="sr-only">
           {t("checkerTitle")}
         </h2>
-        <CoverageChecker zones={zones} />
+        <CoverageChecker
+          zones={zones}
+          whatsappNumber={settings.whatsappNumber}
+        />
       </section>
 
       {/* Interactive Lazy Map */}

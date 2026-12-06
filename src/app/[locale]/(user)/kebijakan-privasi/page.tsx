@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { LegalDocumentLayout } from "@/features/content/components/legal-document-layout";
 import { buildPageAlternates } from "@/features/seo/alternates";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KebijakanPrivasiPage() {
-  const c = SITE_CONFIG;
+  const settings = await getPublicSiteSettings();
+  const c = { ...SITE_CONFIG, ...settings };
 
   return (
     <LegalDocumentLayout

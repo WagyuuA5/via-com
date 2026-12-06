@@ -40,9 +40,14 @@ import { AddressForm } from "./address-form";
 type CheckoutClientProps = {
   addresses: AddressRow[];
   zones: DeliveryZoneOption[];
+  whatsappNumber?: string;
 };
 
-export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
+export function CheckoutClient({
+  addresses,
+  zones,
+  whatsappNumber,
+}: CheckoutClientProps) {
   const t = useTranslations("orders");
   const tCart = useTranslations("cart");
   const tDel = useTranslations("delivery");
@@ -139,7 +144,8 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
   const shippingFee = shippingQuote?.supported ? shippingQuote.fee : 0;
   const estimatedTotal = subtotal + shippingFee;
 
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = rawPhone.replace(/\D/g, "");
   const waOutsideHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
         "Halo tim V-com, saya ingin membeli laptop untuk pengiriman di luar area Jabodetabek."

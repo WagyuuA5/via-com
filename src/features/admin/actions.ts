@@ -19,15 +19,22 @@ import type { AdminActionResult } from "./types";
 
 function revalidateCatalogPages(slug?: string) {
   revalidatePath("/");
+  revalidatePath("/[locale]", "page");
   revalidatePath("/sewa");
+  revalidatePath("/[locale]/sewa", "page");
   revalidatePath("/beli");
+  revalidatePath("/[locale]/beli", "page");
   revalidatePath("/sitemap.xml");
   revalidatePath("/admin");
   revalidatePath("/admin/produk");
   revalidatePath("/admin/kategori");
   if (slug) {
     revalidatePath(`/sewa/${slug}`);
+    revalidatePath(`/id/sewa/${slug}`);
+    revalidatePath(`/en/sewa/${slug}`);
     revalidatePath(`/beli/${slug}`);
+    revalidatePath(`/id/beli/${slug}`);
+    revalidatePath(`/en/beli/${slug}`);
   }
 }
 
@@ -373,6 +380,7 @@ export async function adminSetSettingAction(input: {
   }
 
   revalidateTag("app-settings");
+  revalidatePath("/[locale]", "layout");
   revalidatePath("/admin/pengaturan");
   revalidatePath("/admin");
   revalidatePath("/");
