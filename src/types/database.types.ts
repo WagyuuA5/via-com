@@ -725,6 +725,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          anonymized_at: string | null
           company_name: string | null
           created_at: string
           full_name: string
@@ -736,6 +737,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          anonymized_at?: string | null
           company_name?: string | null
           created_at?: string
           full_name?: string
@@ -746,6 +748,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          anonymized_at?: string | null
           company_name?: string | null
           created_at?: string
           full_name?: string
@@ -993,6 +996,11 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
           id: string
           images: string[]
           issue_description: string
@@ -1019,6 +1027,11 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           device_type: string
+          diagnosis_summary?: string | null
+          estimate_note?: string | null
+          estimate_status?: string
+          estimate_valid_until?: string | null
+          estimated_cost?: number | null
           id?: string
           images?: string[]
           issue_description: string
@@ -1044,6 +1057,11 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           device_type?: string
+          diagnosis_summary?: string | null
+          estimate_note?: string | null
+          estimate_status?: string
+          estimate_valid_until?: string | null
+          estimated_cost?: number | null
           id?: string
           images?: string[]
           issue_description?: string
@@ -1144,6 +1162,7 @@ export type Database = {
           created_by: string | null
           event_type: string
           id: string
+          is_internal: boolean
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_id: string
@@ -1154,6 +1173,7 @@ export type Database = {
           created_by?: string | null
           event_type?: string
           id?: string
+          is_internal?: boolean
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_id: string
@@ -1163,6 +1183,7 @@ export type Database = {
           created_by?: string | null
           event_type?: string
           id?: string
+          is_internal?: boolean
           note?: string
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_id?: string
@@ -1277,6 +1298,7 @@ export type Database = {
           created_by: string | null
           event_type: string
           id: string
+          is_internal: boolean
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_id: string
@@ -1298,6 +1320,11 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
           id: string
           images: string[]
           issue_description: string
@@ -1345,6 +1372,14 @@ export type Database = {
           p_kind: string
           p_product_id: string
           p_reason: string
+        }
+        Returns: Json
+      }
+      admin_anonymize_user: {
+        Args: {
+          p_confirm_phrase: string
+          p_dry_run?: boolean
+          p_request_id: string
         }
         Returns: Json
       }
@@ -1435,6 +1470,74 @@ export type Database = {
       }
       admin_delete_category: { Args: { p_id: string }; Returns: undefined }
       admin_delete_product: { Args: { p_id: string }; Returns: undefined }
+      admin_export_user_data: { Args: { p_request_id: string }; Returns: Json }
+      admin_extend_warranty: {
+        Args: {
+          p_new_end_date: string
+          p_reason: string
+          p_warranty_id: string
+        }
+        Returns: {
+          created_at: string
+          end_date: string
+          id: string
+          order_id: string | null
+          product_id: string | null
+          serial_number: string
+          start_date: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "warranties"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_handle_privacy_request: {
+        Args: { p_id: string; p_note?: string; p_status: string }
+        Returns: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "privacy_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_list_users: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_role?: string
+          p_search?: string
+        }
+        Returns: {
+          anonymized_at: string
+          company_name: string
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          full_name: string
+          has_verified_mfa: boolean
+          id: string
+          job_title: string
+          last_sign_in_at: string
+          phone: string
+          role: Database["public"]["Enums"]["user_role"]
+          total_count: number
+        }[]
+      }
       admin_mark_refunded: {
         Args: { p_amount: number; p_note: string; p_order_id: string }
         Returns: {
@@ -1475,6 +1578,50 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_propose_estimate: {
+        Args: {
+          p_amount: number
+          p_note?: string
+          p_ticket_id: string
+          p_valid_until?: string
+        }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_quote_rfq: {
         Args: {
           p_adjustments?: Json
@@ -1510,6 +1657,102 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_register_order_warranties: {
+        Args: { p_order_id: string; p_units: Json }
+        Returns: {
+          created_at: string
+          end_date: string
+          id: string
+          order_id: string | null
+          product_id: string | null
+          serial_number: string
+          start_date: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "warranties"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      admin_remove_post: { Args: { p_id: string }; Returns: boolean }
+      admin_reply_ticket: {
+        Args: {
+          p_is_internal?: boolean
+          p_message: string
+          p_ticket_id: string
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          event_type: string
+          id: string
+          is_internal: boolean
+          note: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ticket_events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_report_overview: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      admin_report_service: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      admin_report_timeseries: {
+        Args: {
+          p_bucket?: string
+          p_from: string
+          p_metric: string
+          p_to: string
+        }
+        Returns: {
+          bucket_date: string
+          value: number
+        }[]
+      }
+      admin_report_top_products: {
+        Args: { p_from: string; p_limit?: number; p_to: string }
+        Returns: {
+          name: string
+          product_id: string
+          revenue: number
+          units_sold: number
+        }[]
+      }
+      admin_set_message_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: {
+          client_hash: string
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          locale: string
+          message: string
+          name: string
+          phone: string | null
+          status: string
+          subject: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "contact_messages"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1564,6 +1807,94 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "app_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_ticket_status: {
+        Args: {
+          p_note?: string
+          p_ticket_id: string
+          p_to_status: Database["public"]["Enums"]["ticket_status"]
+        }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_user_role: {
+        Args: {
+          p_reason: string
+          p_role: Database["public"]["Enums"]["user_role"]
+          p_user_id: string
+        }
+        Returns: {
+          anonymized_at: string | null
+          company_name: string | null
+          created_at: string
+          full_name: string
+          id: string
+          job_title: string | null
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_warranty_status: {
+        Args: { p_reason: string; p_status: string; p_warranty_id: string }
+        Returns: {
+          created_at: string
+          end_date: string
+          id: string
+          order_id: string | null
+          product_id: string | null
+          serial_number: string
+          start_date: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "warranties"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1686,6 +2017,32 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "delivery_zones"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_upsert_post: {
+        Args: { p: Json }
+        Returns: {
+          author_id: string | null
+          content_md: string
+          cover_image_path: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          locale: string
+          published_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "posts"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1844,6 +2201,11 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
           id: string
           images: string[]
           issue_description: string
@@ -1967,6 +2329,11 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
           id: string
           images: string[]
           issue_description: string
@@ -2033,6 +2400,45 @@ export type Database = {
           slug: string
           stock_sale: number
         }[]
+      }
+      respond_service_estimate: {
+        Args: { p_approve: boolean; p_ticket_id: string }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          diagnosis_summary: string | null
+          estimate_note: string | null
+          estimate_status: string
+          estimate_valid_until: string | null
+          estimated_cost: number | null
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       respond_to_quote: {
         Args: { p_accept: boolean; p_note?: string; p_rfq_id: string }
