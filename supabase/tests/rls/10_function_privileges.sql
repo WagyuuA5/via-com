@@ -57,7 +57,13 @@ BEGIN
       'log_admin_action',
       'cleanup_old_warranty_lookups',
       'generate_order_number',
-      'generate_ticket_number'
+      'generate_ticket_number',
+      'enqueue_email',
+      'enqueue_user_email',
+      'enqueue_staff_emails',
+      'claim_email_batch',
+      'mark_email_sent',
+      'mark_email_failed'
     )
     AND (
       has_function_privilege('anon', p.oid, 'EXECUTE')
