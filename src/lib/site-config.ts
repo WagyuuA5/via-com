@@ -92,6 +92,21 @@ export const SITE_CONFIG = {
     ],
   },
 
+  // PLACEHOLDER: konfigurasi halaman Tentang & Legal (wajib tinjauan hukum sebelum launch)
+  legalConfig: {
+    // PLACEHOLDER: tanggal pembaruan dokumen legal terakhir
+    lastUpdated: "Desember 2026",
+    // PLACEHOLDER: kontak pengendali data pribadi (UU PDP)
+    dataControllerEmail: "privasi@v-com.id",
+    // PLACEHOLDER: besaran deposit & denda keterlambatan sewa korporat
+    rentalDepositPlaceholder: "[PLACEHOLDER: sesuai kesepakatan kontrak/PO, mis. 0%–30%]",
+    rentalLateFeePlaceholder: "[PLACEHOLDER: sesuai klausul perjanjian sewa resmi]",
+    governingLaw: "Hukum Negara Republik Indonesia",
+  },
+
+  // PLACEHOLDER: set ke true HANYA setelah officeAddress & operatingHours diisi data nyata
+  localBusinessSchemaReady: false,
+
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {
