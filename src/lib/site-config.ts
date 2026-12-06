@@ -39,6 +39,59 @@ export const SITE_CONFIG = {
   returnPolicySummary:
     "Pengajuan pengembalian/tukar unit cacat pabrik maksimal 7 hari sejak unit diterima dengan bukti video unboxing.",
 
+  // PLACEHOLDER: lokasi gudang / titik kirim utama V-com untuk peta pengantaran Jabodetabek
+  warehouseLocation: {
+    name: "Gudang & Operasional V-com",
+    address: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    lat: -6.2442,
+    lng: 106.7981,
+  },
+
+  // PLACEHOLDER: klaim & jam operasional pengantaran Jabodetabek
+  deliveryPromise:
+    "Pengantaran aman oleh armada internal V-com dengan pengecekan unit saat serah terima.",
+  deliveryOperatingHours: "Senin – Sabtu, 09.00 – 18.00 WIB (Minggu libur)",
+  // Hari libur pengantaran (0 = Minggu, cocok dengan validasi DB EXTRACT(DOW) = 0)
+  deliveryClosedDays: [0] as readonly number[],
+  // PLACEHOLDER: slot preferensi waktu pengantaran (bersifat preferensi, menunggu konfirmasi tim)
+  deliveryWindows: [
+    { id: "pagi" as const, labelId: "Pagi", labelEn: "Morning", hours: "09.00 – 12.00 WIB" },
+    { id: "siang" as const, labelId: "Siang", labelEn: "Midday", hours: "12.00 – 15.00 WIB" },
+    { id: "sore" as const, labelId: "Sore", labelEn: "Afternoon", hours: "15.00 – 18.00 WIB" },
+  ] as const,
+
+  // PLACEHOLDER: ganti tile OSM publik dengan penyedia tile berbayar/self-host sebelum trafik produksi
+  osmTileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  osmAttribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+
+  // PLACEHOLDER: konfigurasi layanan servis & garansi (wajib verifikasi tim operasional & legal sebelum launch)
+  serviceConfig: {
+    // PLACEHOLDER: estimasi waktu diagnosis & perbaikan
+    diagnosisEta: "1–2 hari kerja",
+    repairEta: "3–7 hari kerja (tergantung ketersediaan suku cadang)",
+    // PLACEHOLDER: null = tampilkan "Biaya dikonfirmasi setelah diagnosis"
+    diagnosisFeeDisplay: null as string | null,
+    costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi V-com.",
+    dropoffAddress: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    dropoffHours: "Senin – Sabtu, 09.00 – 17.30 WIB",
+  },
+
+  // PLACEHOLDER: kebijakan & cakupan garansi (wajib verifikasi legal & vendor sebelum launch)
+  warrantyConfig: {
+    defaultDurationNote: "Masa garansi mengikuti ketentuan resmi unit (umumnya 1 tahun sejak tanggal pembelian/serah terima).",
+    coverageItems: [
+      "Kerusakan komponen perangkat keras akibat cacat produksi dalam pemakaian normal.",
+      "Kegagalan fungsi motherboard, layar, penyimpanan, atau modul daya bukan akibat kelalaian.",
+      "Dukungan diagnosis awal dan penanganan klaim oleh tim teknisi V-com.",
+    ],
+    exclusionItems: [
+      "Kerusakan fisik akibat jatuh, benturan, tekanan berlebih, atau cairan.",
+      "Kerusakan akibat modifikasi tidak resmi, perbaikan pihak ketiga, atau segel garansi rusak.",
+      "Keausan alami komponen habis pakai (seperti degradasi kapasitas baterai) dan kehilangan data.",
+    ],
+  },
+
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {

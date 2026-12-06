@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { FileText, MapPin, Package } from "lucide-react";
+import { FileText, MapPin, Package, ShieldCheck, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { LogoutButton } from "@/features/auth/components/logout-button";
@@ -85,6 +85,20 @@ export default async function AccountPage() {
             <Link href="/akun/alamat">
               <MapPin className="h-4 w-4" aria-hidden="true" />
               <span>{tOrders("menuAddressesLink")}</span>
+            </Link>
+          </Button>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/akun/servis">
+              <Wrench className="h-4 w-4" aria-hidden="true" />
+              <span>Servis Saya</span>
+            </Link>
+          </Button>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/akun/garansi">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Garansi Saya</span>
             </Link>
           </Button>
 

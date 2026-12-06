@@ -36,8 +36,18 @@ export const addressSchema = z.object({
     .string()
     .trim()
     .regex(/^\d{5}$/, "Kode pos harus 5 digit angka."),
+  latitude: z.number().finite().min(-90).max(90).nullable().optional(),
+  longitude: z.number().finite().min(-180).max(180).nullable().optional(),
   isDefault: z.boolean().optional().default(false),
-});
+}).refine(
+  (data) =>
+    (data.latitude == null && data.longitude == null) ||
+    (data.latitude != null && data.longitude != null),
+  {
+    message: "Koordinat pin peta harus lengkap (latitude dan longitude).",
+    path: ["latitude"],
+  }
+);
 
 export type AddressInput = z.infer<typeof addressSchema>;
 

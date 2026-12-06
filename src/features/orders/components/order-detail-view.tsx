@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, Clock, CreditCard, Download, Printer } from "lucide-react";
+import { ArrowLeft, Clock, CreditCard, Download, ExternalLink, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
+import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
+import { buildOpenStreetMapUrl } from "@/features/delivery/utils";
 import type { OrderDetailData } from "../types";
 import { formatOrderDateTime } from "../utils";
 import { CancelOrderDialog } from "./cancel-order-dialog";
@@ -153,6 +155,23 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
                     Catatan: {order.customerNote}
                   </p>
                 ) : null}
+                {order.addressCoordinates ? (
+                  <div className="pt-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <a
+                        href={buildOpenStreetMapUrl(
+                          order.addressCoordinates.latitude,
+                          order.addressCoordinates.longitude
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Buka titik di peta</span>
+                      </a>
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ) : null}
@@ -178,6 +197,14 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
           ) : null}
         </div>
       </div>
+
+      {/* Preferensi Jadwal Pengantaran */}
+      <DeliveryPreferenceForm
+        orderId={order.id}
+        orderStatus={order.status}
+        initialDate={order.preferredDeliveryDate}
+        initialWindow={order.preferredDeliveryWindow}
+      />
 
       {/* Garis Waktu orders_events */}
       <Card>
