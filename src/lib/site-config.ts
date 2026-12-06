@@ -65,6 +65,33 @@ export const SITE_CONFIG = {
   osmAttribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
 
+  // PLACEHOLDER: konfigurasi layanan servis & garansi (wajib verifikasi tim operasional & legal sebelum launch)
+  serviceConfig: {
+    // PLACEHOLDER: estimasi waktu diagnosis & perbaikan
+    diagnosisEta: "1–2 hari kerja",
+    repairEta: "3–7 hari kerja (tergantung ketersediaan suku cadang)",
+    // PLACEHOLDER: null = tampilkan "Biaya dikonfirmasi setelah diagnosis"
+    diagnosisFeeDisplay: null as string | null,
+    costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi V-com.",
+    dropoffAddress: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    dropoffHours: "Senin – Sabtu, 09.00 – 17.30 WIB",
+  },
+
+  // PLACEHOLDER: kebijakan & cakupan garansi (wajib verifikasi legal & vendor sebelum launch)
+  warrantyConfig: {
+    defaultDurationNote: "Masa garansi mengikuti ketentuan resmi unit (umumnya 1 tahun sejak tanggal pembelian/serah terima).",
+    coverageItems: [
+      "Kerusakan komponen perangkat keras akibat cacat produksi dalam pemakaian normal.",
+      "Kegagalan fungsi motherboard, layar, penyimpanan, atau modul daya bukan akibat kelalaian.",
+      "Dukungan diagnosis awal dan penanganan klaim oleh tim teknisi V-com.",
+    ],
+    exclusionItems: [
+      "Kerusakan fisik akibat jatuh, benturan, tekanan berlebih, atau cairan.",
+      "Kerusakan akibat modifikasi tidak resmi, perbaikan pihak ketiga, atau segel garansi rusak.",
+      "Keausan alami komponen habis pakai (seperti degradasi kapasitas baterai) dan kehilangan data.",
+    ],
+  },
+
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {
