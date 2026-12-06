@@ -3,8 +3,9 @@
 // Tidak mencatat isi email atau API key ke log.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { verifyCronSecret } from "../_shared/guards.ts";
 import { ResendEmailProvider } from "./provider.ts";
-import { constantTimeEqual, renderEmailTemplate } from "./templates/render.ts";
+import { renderEmailTemplate } from "./templates/render.ts";
 
 interface OutboxRow {
   id: string;
@@ -18,16 +19,17 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method Not Allowed" }), {
       status: 405,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Allow: "POST" },
     });
   }
 
-  const expectedSecret = (Deno.env.get("EMAIL_CRON_SECRET") ?? "").trim();
-  const providedSecret = (req.headers.get("x-cron-secret") ?? "").trim();
-
-  if (!expectedSecret || !providedSecret || !constantTimeEqual(providedSecret, expectedSecret)) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
+  const guard = verifyCronSecret(
+    req.headers.get("x-cron-secret"),
+    Deno.env.get("EMAIL_CRON_SECRET")
+  );
+  if (!guard.ok) {
+    return new Response(JSON.stringify({ error: guard.reason ?? "Unauthorized" }), {
+      status: guard.status,
       headers: { "Content-Type": "application/json" },
     });
   }
