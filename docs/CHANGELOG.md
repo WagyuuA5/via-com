@@ -68,3 +68,10 @@
 - Konfigurasi `next-intl` tanpa prefix URL (default `id`, cookie-based untuk user, admin tetap `id`).
 - Design tokens (`#2563EB`, `#EFF6FF`, `#FFFFFF`, `#0F172A`, `Plus Jakarta Sans`, `rounded-2xl`, dark mode opsional).
 - Layout dasar kosong untuk `(user)` (**V-com**) dan `(admin)/admin` (**V-com Admin**).
+
+
+## Fase 9C — Admin Operasional & Koreksi Audit 9B
+- Menambahkan pemeriksa otomatis `scripts/check-admin-guards.mjs` (`npm run check:admin`, ikut di `npm run lint`) + unit test.
+- Menambahkan konfigurasi & suite E2E Playwright (`tests/e2e/admin-access.spec.ts`, `revalidation.spec.ts`, `service-warranty-9c.spec.ts`).
+- Memperketat hak `EXECUTE` seluruh fungsi `public` (`0022b_function_privileges.sql` + `10_function_privileges.sql`) dan menambah 2 indeks FK (`0022c_fk_indexes.sql`).
+- Membangun modul admin 9C lengkap: Servis (`/admin/servis` + estimasi biaya + tanda terima), Garansi (`/admin/garansi` + registrasi atomik pada pesanan `delivered`), Pesan Kontak (`/admin/pesan`), Privasi UU PDP (`/admin/privasi`), Blog CMS (`/admin/blog` dengan `rehype-sanitize` & bucket `blog-images`), Pengguna & Peran (`/admin/pengguna`, wajib `aal2`), dan Laporan (`/admin/laporan` dengan grafik SVG ringan + `docs/REPORTS.md`).

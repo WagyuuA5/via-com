@@ -176,3 +176,13 @@ WHERE id = (
      - Pembatalan admin (`admin_cancel_order`): hanya sebelum `shipped`, mengembalikan stok + catat `stock_movements`; bila sudah `paid`, penandaan `refunded` wajib melalui langkah terpisah `admin_mark_refunded(p_order_id, p_amount, p_note)`.
    - **Daftar RPC Admin 9B (`SECURITY DEFINER`, `is_admin()`, audit log):** `admin_add_internal_note`, `admin_upsert_delivery_zone`, `admin_set_zone_active`, `admin_quote_rfq`, `admin_set_rfq_status`, `admin_verify_payment`, `admin_update_order_status`, `admin_cancel_order`, `admin_mark_refunded`, `admin_confirm_delivery`.
 
+
+
+---
+
+## Fase 9C — Operasional Admin (Servis, Garansi, Pesan, Privasi, Blog, Pengguna, Laporan)
+
+- **Migration:** `0023_admin_operations_core.sql`, `0024_admin_service_warranty_msg_rpcs.sql`, `0025_admin_blog_users_reports.sql`, `0026_admin_privacy_and_post_remove.sql`, `0026b_fix_9c_column_names.sql`.
+- **Peran:** Tetap hanya `'user'` dan `'admin'`. Peran staf terbatas (mis. teknisi, keuangan) dicatat sebagai pengembangan masa depan.
+- **Keterbatasan Anonimisasi Tanpa `SUPABASE_SERVICE_ROLE_KEY`:** `admin_anonymize_user` membersihkan PII pada `profiles`, `addresses`, `orders.address_snapshot` (disisakan tingkat kota/provinsi agar catatan keuangan tetap sah), `service_tickets`, `rfq`, dan mengembalikan path storage untuk dihapus oleh Server Action. Pencabutan login / pengubahan email pada `auth.users` **tidak** dilakukan dari kode aplikasi agar tidak memerlukan `service_role` key; untuk pra-launch perlu keputusan apakah dijalankan lewat prosedur manual Supabase Auth Dashboard atau Edge Function terisolasi (Fase 10).
+- **Penjadwalan Blog:** Policy publik `posts` memfilter `status = 'published' AND published_at <= now()`. Setiap penyimpanan/hapus lewat CMS memanggil `revalidatePath` untuk `/id/blog`, `/en/blog`, halaman detail, dan `/sitemap.xml`. Untuk artikel terjadwal di masa depan, halaman daftar/detail blog dapat direvalidasi otomatis melalui ISR `revalidate` periodik atau klik simpan ulang saat waktu terbit tiba.
