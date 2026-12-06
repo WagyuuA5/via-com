@@ -10,6 +10,7 @@
     "check:admin": "node scripts/check-admin-guards.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^22.15.29",
