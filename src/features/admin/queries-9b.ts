@@ -568,7 +568,23 @@ export async function getAdminDeliveryZones(): Promise<AdminDeliveryZoneRow[]> {
     .order("city", { ascending: true })
     .order("district", { ascending: true });
 
-  return (data ?? []).map((z) => ({
+  return (
+    (data ?? []) as unknown as Array<{
+      id: string;
+      city: string;
+      district: string;
+      province: string;
+      display_label: string | null;
+      base_fee: number;
+      per_km_fee: number;
+      eta_days_min: number;
+      eta_days_max: number;
+      latitude: number | null;
+      longitude: number | null;
+      is_active: boolean;
+      updated_at: string;
+    }>
+  ).map((z) => ({
     id: z.id,
     city: z.city,
     district: z.district,
@@ -791,7 +807,12 @@ export async function getAdminAuditLogs(params: {
     createdAt: l.created_at,
   }));
 
-  const actors = (adminProfiles ?? []).map((p) => ({
+  const actors = (
+    (adminProfiles ?? []) as unknown as Array<{
+      id: string;
+      full_name: string | null;
+    }>
+  ).map((p) => ({
     id: p.id,
     name: p.full_name || "Admin",
   }));

@@ -82,7 +82,12 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
             Pembayaran ditolak oleh tim verifikasi. Periksa catatan pada garis
             waktu lalu unggah ulang bukti transfer yang sesuai.
           </span>
-          <Button variant="destructive" size="sm" asChild>
+          <Button
+            variant="outline"
+            className="border-destructive text-destructive hover:bg-destructive/10"
+            size="sm"
+            asChild
+          >
             <Link href={`/akun/pesanan/${order.id}/bayar`}>
               Unggah Ulang Bukti
             </Link>

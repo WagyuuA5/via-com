@@ -10,8 +10,12 @@ type Props = {
   confirmLabel?: string;
   cancelLabel?: string;
   loading?: boolean;
+  isLoading?: boolean;
+  variant?: "primary" | "destructive";
+  children?: React.ReactNode;
   onConfirm: () => void;
-  onCancel: () => void;
+  onCancel?: () => void;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export function ConfirmDialog({
@@ -21,10 +25,19 @@ export function ConfirmDialog({
   confirmLabel = "Ya, Lanjutkan",
   cancelLabel = "Batal",
   loading = false,
+  isLoading = false,
+  variant = "destructive",
+  children,
   onConfirm,
   onCancel,
+  onOpenChange,
 }: Props) {
   if (!open) return null;
+  const busy = loading || isLoading;
+  const handleClose = () => {
+    onCancel?.();
+    onOpenChange?.(false);
+  };
 
   return (
     <div
@@ -46,13 +59,14 @@ export function ConfirmDialog({
               {description}
             </p>
           </div>
+          {children}
           <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              onClick={onCancel}
-              disabled={loading}
+              onClick={handleClose}
+              disabled={busy}
             >
               {cancelLabel}
             </Button>
@@ -60,8 +74,12 @@ export function ConfirmDialog({
               type="button"
               variant="primary"
               size="sm"
-              className="bg-destructive text-white hover:bg-destructive/90"
-              isLoading={loading}
+              className={
+                variant === "destructive"
+                  ? "bg-destructive text-white hover:bg-destructive/90"
+                  : undefined
+              }
+              isLoading={busy}
               onClick={onConfirm}
             >
               {confirmLabel}

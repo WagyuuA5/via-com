@@ -404,7 +404,8 @@ export function OrderDetailClient({ order, schedule }: Props) {
                 </div>
                 <Button
                   type="button"
-                  variant="destructive"
+                  variant="outline"
+                  className="border-destructive text-destructive hover:bg-destructive/10"
                   size="sm"
                   isLoading={isPending}
                   onClick={() =>
@@ -597,7 +598,8 @@ export function OrderDetailClient({ order, schedule }: Props) {
             {canCancel ? (
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
+                className="border-destructive text-destructive hover:bg-destructive/10"
                 size="sm"
                 onClick={() => setCancelOpen(true)}
               >

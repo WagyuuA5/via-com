@@ -501,10 +501,11 @@ export function RfqDetailClient({ rfq, defaultValidUntil }: Props) {
               <Button
                 key={nextSt}
                 type="button"
-                variant={
+                variant="outline"
+                className={
                   nextSt === "rejected" || nextSt === "cancelled"
-                    ? "destructive"
-                    : "outline"
+                    ? "border-destructive text-destructive hover:bg-destructive/10"
+                    : undefined
                 }
                 size="sm"
                 onClick={() => {
