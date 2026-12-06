@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   AlertCircle,
@@ -57,6 +57,7 @@ type RfqWizardProps = {
   cities: string[];
   initialProductSlug?: string;
   isAuthenticated: boolean;
+  whatsappNumber?: string;
   prefill?: {
     companyName?: string | null;
     contactName?: string | null;
@@ -90,6 +91,7 @@ export function RfqWizard({
   cities,
   initialProductSlug,
   isAuthenticated,
+  whatsappNumber,
   prefill,
 }: RfqWizardProps) {
   const t = useTranslations("rfq");
@@ -418,6 +420,7 @@ export function RfqWizard({
       <RfqConfirmation
         rfqId={submittedResult.rfqId}
         rfqNumber={submittedResult.rfqNumber}
+        whatsappNumber={whatsappNumber}
       />
     );
   }

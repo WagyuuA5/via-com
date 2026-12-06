@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import type {
   CatalogFilterOptions,
   CatalogFilterParams,
@@ -27,7 +28,10 @@ export async function CatalogBrowser({
   options,
   result,
 }: CatalogBrowserProps) {
-  const t = await getTranslations("catalog");
+  const [t, settings] = await Promise.all([
+    getTranslations("catalog"),
+    getPublicSiteSettings(),
+  ]);
   const basePath = mode === "rent" ? "/sewa" : "/beli";
 
   const activeFilterCount = [
@@ -101,7 +105,11 @@ export async function CatalogBrowser({
             })}
           </p>
 
-          <ProductGrid items={result.items} mode={mode} />
+          <ProductGrid
+            items={result.items}
+            mode={mode}
+            whatsappNumber={settings.whatsappNumber}
+          />
 
           <Pagination
             basePath={basePath}

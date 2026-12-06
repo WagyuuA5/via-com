@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { MessageCircle, RotateCcw, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,12 +7,14 @@ import { env } from "@/lib/env";
 
 type EmptyStateProps = {
   basePath: "/sewa" | "/beli";
+  whatsappNumber?: string;
 };
 
-export function EmptyState({ basePath }: EmptyStateProps) {
+export function EmptyState({ basePath, whatsappNumber }: EmptyStateProps) {
   const t = useTranslations("catalog");
   const tWa = useTranslations("whatsapp");
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const raw = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = raw.replace(/\D/g, "");
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(tWa("prefill"))}`
     : "/kontak";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import type { CatalogFilterOptions, CatalogFilterParams } from "../types";

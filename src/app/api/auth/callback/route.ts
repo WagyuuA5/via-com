@@ -21,5 +21,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  const isEn = nextPath === "/en" || nextPath.startsWith("/en/");
+  return NextResponse.redirect(`${origin}${isEn ? "/en/login" : "/login"}`);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, FileText, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,17 @@ import { SITE_CONFIG } from "@/lib/site-config";
 type RfqConfirmationProps = {
   rfqId: string;
   rfqNumber: string;
+  whatsappNumber?: string;
 };
 
-export function RfqConfirmation({ rfqId, rfqNumber }: RfqConfirmationProps) {
+export function RfqConfirmation({
+  rfqId,
+  rfqNumber,
+  whatsappNumber,
+}: RfqConfirmationProps) {
   const t = useTranslations("rfq.wizard");
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = rawPhone.replace(/\D/g, "");
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
         t("waRefPrefill", { ref: rfqNumber })
