@@ -101,8 +101,8 @@ BEGIN
   v_public_reply_enqueues := (v_cnt = 1);
 
   -- 4. Privacy request & Warranty triggers
-  INSERT INTO public.privacy_requests (user_id, type, status, note)
-  VALUES (v_ua, 'export', 'pending', 'Uji 12') RETURNING id INTO v_pr_id;
+  INSERT INTO public.privacy_requests (user_id, type, note)
+  VALUES (v_ua, 'export', 'Uji 12') RETURNING id INTO v_pr_id;
   SELECT to_email INTO v_to_email FROM public.email_outbox WHERE idempotency_key = 'privacy_request_received:' || v_pr_id::text;
   v_privacy_email_ok := (v_to_email = 'owner12@vcom.local');
 
