@@ -116,3 +116,78 @@ Tambahkan record DNS berikut pada penyedia DNS domain `v-com.id` sesuai panel ve
 
 - Saat admin menjalankan `admin_anonymize_user` di `/admin/privasi`, PII di tabel `public.*` dan berkas pribadi dihapus, sedangkan baris transaksi keuangan (`orders`, `rfq`) tetap dipertahankan secara anonim untuk integritas pembukuan.
 - Selanjutnya admin menekan **"Selesaikan anonimisasi akun"** yang memanggil Edge Function `admin-user-actions` (wajib JWT admin `aal2`) untuk mengubah email di `auth.users` menjadi `deleted+<uuid>@invalid.local`, melepas MFA, dan memblokir login jangka panjang **tanpa** memanggil `deleteUser` (mencegah penghapusan berantai FK).
+
+---
+
+## 7. Cadangan & Pemulihan (Backup & Restore)
+
+### 7.1 Fakta Paket Supabase Free vs Pro (per 2026-12-07)
+
+- **Supabase Free Plan:** tidak menyertakan cadangan otomatis harian (Daily Backups) maupun Point-in-Time Recovery (PITR), dan proyek yang tidak menerima trafik selama sekitar 7 hari dapat dijeda (*paused*) otomatis oleh Supabase.
+- **Supabase Pro Plan:** menyertakan cadangan otomatis harian (retensi 7 hari), tidak dijeda karena inaktivitas, dan menyediakan add-on PITR.
+- **Rekomendasi produksi:** gunakan minimal **Supabase Pro** saat situs sudah menerima transaksi pelanggan nyata, atau aktifkan cadangan terenkripsi mingguan di bawah ini sebagai pengaman tambahan (hanya pada repositori **private**).
+
+### 7.2 Mengaktifkan Workflow Cadangan Terenkripsi (`.github/workflows/backup.yml`)
+
+Workflow cadangan **nonaktif secara default** dan menolak berjalan bila repositori bersifat publik (`github.event.repository.private == true`).
+
+1. **Buat pasangan kunci enkripsi `age` secara lokal (jangan pernah simpan kunci privat di Git):**
+   ```bash
+   age-keygen -o vcom-backup-identity.txt
+   # Simpan file vcom-backup-identity.txt di password manager / brankas offline.
+   # Salin baris "public key: age1..." ke GitHub Secret BACKUP_AGE_PUBLIC_KEY.
+   ```
+2. **Buat peran Postgres baca-saja (read-only) untuk `pg_dump`:**
+   Jalankan di SQL Editor Supabase (ganti `<STRONG_PASSWORD>`):
+   ```sql
+   CREATE ROLE vcom_backup_ro LOGIN PASSWORD '<STRONG_PASSWORD>';
+   GRANT USAGE ON SCHEMA public TO vcom_backup_ro;
+   GRANT SELECT ON ALL TABLES IN SCHEMA public TO vcom_backup_ro;
+   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO vcom_backup_ro;
+   ```
+   Simpan connection string session pooler peran `vcom_backup_ro` ke GitHub Secret `BACKUP_DATABASE_URL`.
+3. **Aktifkan variabel repositori:**
+   Di **GitHub Repository -> Settings -> Secrets and variables -> Actions -> Variables**, buat `BACKUP_ENABLED` = `true`.
+4. **Cakupan cadangan:**
+   - Workflow mencadangkan skema + data `public` dalam format custom terenkripsi `age` (`.dump.age`) dengan retensi artefak 30 hari.
+   - **Catatan Supabase Storage:** `pg_dump` hanya mencadangkan metadata objek di Postgres, **bukan** berkas biner di bucket Storage (`product-images`, `blog-images`, `payment-proofs`, `service-photos`). Untuk mencadangkan berkas Storage, sinkronkan bucket secara berkala ke penyimpanan objek terpisah (mis. S3/R2 terenkripsi) menggunakan CLI/skrip operator dengan kredensial terisolasi, atau aktifkan fitur cadangan/replikasi tingkat paket Supabase Pro.
+
+### 7.3 Prosedur Pemulihan (Restore Runbook) & Latihan Pemulihan
+
+1. Unduh artefak `.dump.age` terbaru dari GitHub Actions (atau salinan offline).
+2. Dekripsi secara lokal menggunakan kunci privat `age`:
+   ```bash
+   age -d -i vcom-backup-identity.txt -o vcom-backup.dump vcom-backup-YYYYMMDDTHHMMSSZ.dump.age
+   ```
+3. Uji pemulihan **terlebih dahulu** ke database staging/kosong (bukan langsung menimpa produksi):
+   ```bash
+   pg_restore --clean --if-exists --no-owner --no-privileges --dbname="$STAGING_DATABASE_URL" vcom-backup.dump
+   ```
+4. Verifikasi jumlah baris tabel inti (`products`, `orders`, `rfq`, `service_tickets`, `warranties`) dan jalankan `npm run db:test` terhadap lingkungan staging.
+5. **Target RPO / RTO (dengan cadangan mingguan + Supabase Pro harian):**
+   - Cadangan mingguan GitHub Actions: RPO <= 7 hari, RTO <= 60 menit.
+   - Supabase Pro Daily Backups: RPO <= 24 jam, RTO <= 30 menit (dengan PITR: RPO hitungan menit).
+   - Jadwalkan latihan pemulihan (*restore drill*) minimal sekali per kuartal.
+
+---
+
+## 8. Pemantauan, Log & Uptime
+
+### 8.1 Endpoint Kesehatan (`GET /api/health`)
+
+- Endpoint `GET /api/health` bersifat dinamis (`force-dynamic`), tanpa cookie, dengan header `Cache-Control: no-store`.
+- Melakukan pemeriksaan baca ringan ke Postgres (timeout 3 detik) menggunakan klien anon publik.
+- Mengembalikan HTTP `200` (`{"status":"ok","db":"ok","time":"..."}`) saat sehat, atau HTTP `503` (`{"status":"degraded","db":"error","time":"..."}`) saat basis data gagal dihubungi, tanpa membocorkan detail error internal maupun versi perangkat lunak.
+- Dikecualikan dari `robots.txt` (`/api/`) dan `sitemap.xml`.
+
+### 8.2 Pemantauan Uptime Eksternal (Opsi Gratis)
+
+Arahkan monitor HTTP eksternal (interval 5 menit, verifikasi status `200` dan substring `"status":"ok"`) ke `https://v-com.id/api/health`:
+1. **UptimeRobot (Free):** mendukung hingga 50 monitor interval 5 menit dengan notifikasi email/webhook.
+2. **Better Stack Uptime / Cronitor (Free tier):** mendukung pemeriksaan multi-wilayah dan halaman status sederhana.
+
+### 8.3 Log Aplikasi & Basis Data
+
+- **Vercel Runtime Logs:** periksa error server Next.js melalui **Vercel Dashboard -> Project -> Logs**. Helper terstruktur `src/lib/logging.ts` mencatat hanya `timestamp`, `level`, `route`, `code`, dan `digest` (tanpa PII, cookie, atau isi body request).
+- **Supabase Logs & Advisors:** periksa **Supabase Dashboard -> Logs (Postgres, Auth, Edge Functions)** serta **Advisors (Security & Performance)** secara berkala setiap bulan.
+- **Pelacakan Error Lanjutan (Opsional):** jika trafik produksi meningkat, integrasikan `@sentry/nextjs` (Free Developer tier) dengan konfigurasi `sendDefaultPii: false` dan `beforeSend` penyaring header/email.
