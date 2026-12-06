@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import {
   rfqSubmitSchema,
@@ -238,6 +239,9 @@ export async function submitRfqAction(
 
       const storagePath = `${user.id}/${createdRfq.id}/${randomUUID()}${check.extension}`;
       const buffer = Buffer.from(await file.arrayBuffer());
+      if (!verifyFileMagicBytes(buffer, file.type)) {
+        continue;
+      }
 
       const { error: uploadError } = await supabase.storage
         .from("rfq-documents")

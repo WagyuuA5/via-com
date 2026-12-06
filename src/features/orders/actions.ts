@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import {
   addressSchema,
@@ -213,6 +214,12 @@ export async function uploadPaymentProofAction(
 
   const storagePath = `${user.id}/${orderId}/${randomUUID()}${check.extension}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (!verifyFileMagicBytes(buffer, file.type)) {
+    return {
+      success: false,
+      message: "Isi berkas tidak sesuai dengan format gambar/PDF yang diizinkan.",
+    };
+  }
 
   const { error: uploadError } = await supabase.storage
     .from("payment-proofs")

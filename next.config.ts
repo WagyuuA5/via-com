@@ -13,8 +13,45 @@ if (process.env.NODE_ENV === "production") {
 
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
+const isProd = process.env.NODE_ENV === "production";
+
+const cspDirectives = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://xxygmrowmxiutzynbojl.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://xxygmrowmxiutzynbojl.supabase.co wss://xxygmrowmxiutzynbojl.supabase.co https://challenges.cloudflare.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+const allowedActionOrigins = Array.from(
+  new Set(
+    [
+      "v-com.id",
+      "www.v-com.id",
+      "localhost:3000",
+      "127.0.0.1:3000",
+      "localhost:3005",
+      "127.0.0.1:3005",
+      ...(process.env.NEXT_PUBLIC_SITE_URL
+        ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).host]
+        : []),
+    ].filter(Boolean)
+  )
+);
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    serverActions: {
+      allowedOrigins: allowedActionOrigins,
+    },
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -26,7 +63,30 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    const globalSecurityHeaders = [
+      { key: "Content-Security-Policy", value: cspDirectives },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(), payment=()",
+      },
+      { key: "X-Frame-Options", value: "DENY" },
+      ...(isProd
+        ? [
+            {
+              key: "Strict-Transport-Security",
+              value: "max-age=63072000; includeSubDomains; preload",
+            },
+          ]
+        : []),
+    ];
+
     return [
+      {
+        source: "/:path*",
+        headers: globalSecurityHeaders,
+      },
       {
         source: "/admin/:path*",
         headers: [

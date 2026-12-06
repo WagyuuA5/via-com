@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import {
   createTicketSchema,
@@ -119,6 +120,12 @@ export async function uploadTicketPhotosAction(
 
     const storagePath = `${user.id}/${ticketId}/${randomUUID()}${check.extension}`;
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!verifyFileMagicBytes(buffer, file.type)) {
+      return {
+        success: false,
+        message: "Isi foto perangkat tidak sesuai dengan format gambar yang diizinkan.",
+      };
+    }
 
     const { error: uploadErr } = await supabase.storage
       .from("service-photos")

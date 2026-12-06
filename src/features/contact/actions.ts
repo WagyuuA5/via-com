@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { getWarrantyHashSalt } from "@/lib/env";
 import { computeClientIpHash } from "@/lib/security/hash";
+import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
   contactMessageSchema,
@@ -13,7 +14,7 @@ import {
 } from "./schemas";
 
 export async function submitContactAction(
-  input: ContactMessageInput
+  input: ContactMessageInput & { turnstileToken?: string }
 ): Promise<ContactSubmitResult> {
   const locale = (await getLocale()) === "en" ? "en" : "id";
   const parsed = contactMessageSchema.safeParse(input);
@@ -51,6 +52,19 @@ export async function submitContactAction(
 
   const hdrs = await headers();
   const ip = hdrs.get("x-forwarded-for") ?? hdrs.get("x-real-ip") ?? "unknown";
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken, ip);
+  if (!turnstile.ok) {
+    return {
+      success: false,
+      message:
+        turnstile.error ??
+        (locale === "en"
+          ? "Security verification failed. Please try again."
+          : "Verifikasi keamanan gagal. Silakan coba lagi."),
+    };
+  }
+
   const clientHash = computeClientIpHash(ip, getWarrantyHashSalt());
 
   const supabase = createPublicClient();

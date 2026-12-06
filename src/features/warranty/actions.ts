@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getWarrantyHashSalt } from "@/lib/env";
+import { verifyTurnstileToken } from "@/lib/security/turnstile";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { computeClientIpHash } from "./hash";
@@ -16,6 +17,7 @@ import type { LinkWarrantyResult, WarrantyCheckState } from "./types";
 export async function checkWarrantyAction(input: {
   serialNumber: string;
   website?: string;
+  turnstileToken?: string;
 }): Promise<WarrantyCheckState> {
   const parsed = warrantyLookupSchema.safeParse(input);
   if (!parsed.success) {
@@ -30,6 +32,12 @@ export async function checkWarrantyAction(input: {
   const hdrs = await headers();
   const forwarded =
     hdrs.get("x-forwarded-for") ?? hdrs.get("x-real-ip") ?? "unknown";
+
+  const turnstile = await verifyTurnstileToken(input.turnstileToken, forwarded);
+  if (!turnstile.ok) {
+    return { state: "rate_limited" };
+  }
+
   const serverSalt = getWarrantyHashSalt();
   const clientHash = computeClientIpHash(forwarded, serverSalt);
 

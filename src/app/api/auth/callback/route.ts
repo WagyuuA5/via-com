@@ -1,17 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
-
-function sanitizeRedirectPath(nextParam: string | null): string {
-  if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
-    return "/akun";
-  }
-  return nextParam;
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const nextPath = sanitizeRedirectPath(searchParams.get("next"));
+  const nextPath = sanitizeRedirectPath(searchParams.get("next"), "/akun");
 
   if (code) {
     const supabase = await createClient();

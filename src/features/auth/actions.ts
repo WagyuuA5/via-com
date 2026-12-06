@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { env } from "@/lib/env";
+import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 import {
   forgotPasswordSchema,
@@ -25,15 +26,13 @@ function localizePath(path: string, locale: string): string {
 }
 
 function sanitizeNextPath(nextPath: string | undefined, locale: string): string {
-  if (!nextPath || !nextPath.startsWith("/") || nextPath.startsWith("//")) {
-    return localizePath("/akun", locale);
-  }
-  return nextPath;
+  return sanitizeRedirectPath(nextPath, localizePath("/akun", locale));
 }
 
 export async function loginAction(
   input: LoginInput,
-  nextPath?: string
+  nextPath?: string,
+  captchaToken?: string
 ): Promise<AuthActionResult> {
   const t = await getTranslations("auth");
   const parsed = loginSchema.safeParse(input);
@@ -49,6 +48,7 @@ export async function loginAction(
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
+    options: captchaToken ? { captchaToken } : undefined,
   });
 
   if (error || !data.user) {
@@ -80,7 +80,8 @@ export async function loginAction(
 }
 
 export async function registerAction(
-  input: RegisterInput
+  input: RegisterInput,
+  captchaToken?: string
 ): Promise<AuthActionResult> {
   const t = await getTranslations("auth");
   const parsed = registerSchema.safeParse(input);
@@ -98,6 +99,7 @@ export async function registerAction(
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken: captchaToken || undefined,
       emailRedirectTo: `${env.siteUrl}/api/auth/callback?next=${encodeURIComponent(localizePath("/akun", locale))}`,
       data: {
         full_name: parsed.data.fullName,

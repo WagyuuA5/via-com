@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import { mapAdminDbError } from "./errors";
 import { AdminAuthError, requireAdmin } from "./guard";
@@ -251,6 +252,12 @@ export async function adminUploadProductImagesAction(
 
     const storagePath = `products/${productId}/${randomUUID()}${check.extension}`;
     const buffer = Buffer.from(await file.arrayBuffer());
+    if (!verifyFileMagicBytes(buffer, file.type)) {
+      return {
+        ok: false,
+        error: "Isi berkas tidak cocok dengan format gambar yang diizinkan.",
+      };
+    }
 
     const { error: uploadErr } = await supabase.storage
       .from("product-images")

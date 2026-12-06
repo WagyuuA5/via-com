@@ -2,6 +2,9 @@
   "name": "v-com-id",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0 <25.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,6 +14,8 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:public": "node -e \"process.env.E2E_READ_ONLY='1'; require('child_process').execSync('npx playwright test tests/e2e/public-flows.spec.ts tests/e2e/a11y.spec.ts', { stdio: 'inherit' })\"",
+    "db:test": "node scripts/print-rls-tests.mjs",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

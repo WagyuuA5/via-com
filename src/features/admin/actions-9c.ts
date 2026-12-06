@@ -2,6 +2,7 @@
 
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import { AdminAuthError, requireAdmin } from "./guard";
 import { buildCsvDocument } from "./csv";
@@ -388,12 +389,19 @@ export async function adminUploadBlogImageAction(
     if (file.size <= 0 || file.size > MAX_BLOG_IMAGE_BYTES) {
       return { ok: false, error: "Ukuran gambar maksimal 5 MB." };
     }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    if (!verifyFileMagicBytes(buffer, file.type)) {
+      return {
+        ok: false,
+        error: "Isi berkas tidak cocok dengan format gambar yang diizinkan.",
+      };
+    }
     const ext = file.type.split("/")[1]?.replace("jpeg", "jpg") || "webp";
     const filePath = `posts/${crypto.randomUUID()}.${ext}`;
     const supabase = await createClient();
     const { error } = await supabase.storage
       .from("blog-images")
-      .upload(filePath, file, { contentType: file.type, upsert: false });
+      .upload(filePath, buffer, { contentType: file.type, upsert: false });
     if (error) return fail(error);
 
     const { data: pub } = supabase.storage
