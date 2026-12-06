@@ -21,6 +21,7 @@ export type Database = {
           district: string
           id: string
           is_default: boolean
+          is_pin_outside_jabodetabek: boolean
           label: string
           latitude: number | null
           longitude: number | null
@@ -39,6 +40,7 @@ export type Database = {
           district: string
           id?: string
           is_default?: boolean
+          is_pin_outside_jabodetabek?: boolean
           label: string
           latitude?: number | null
           longitude?: number | null
@@ -56,6 +58,7 @@ export type Database = {
           district?: string
           id?: string
           is_default?: boolean
+          is_pin_outside_jabodetabek?: boolean
           label?: string
           latitude?: number | null
           longitude?: number | null
@@ -124,11 +127,14 @@ export type Database = {
           base_fee: number
           city: string
           created_at: string
+          display_label: string | null
           district: string
           eta_days_max: number
           eta_days_min: number
           id: string
           is_active: boolean
+          latitude: number | null
+          longitude: number | null
           per_km_fee: number | null
           province: string
           updated_at: string
@@ -138,11 +144,14 @@ export type Database = {
           base_fee?: number
           city: string
           created_at?: string
+          display_label?: string | null
           district: string
           eta_days_max?: number
           eta_days_min?: number
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           per_km_fee?: number | null
           province: string
           updated_at?: string
@@ -151,11 +160,14 @@ export type Database = {
           base_fee?: number
           city?: string
           created_at?: string
+          display_label?: string | null
           district?: string
           eta_days_max?: number
           eta_days_min?: number
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           per_km_fee?: number | null
           province?: string
           updated_at?: string
@@ -221,6 +233,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -241,6 +255,8 @@ export type Database = {
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
+          preferred_delivery_date?: string | null
+          preferred_delivery_window?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -260,6 +276,8 @@ export type Database = {
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
+          preferred_delivery_date?: string | null
+          preferred_delivery_window?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -820,6 +838,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -889,6 +909,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -950,6 +972,36 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_delivery_preference: {
+        Args: { p_date: string; p_order_id: string; p_window: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          created_at: string
+          customer_note: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       submit_payment_proof: {
         Args: { p_order_id: string; p_path: string }
         Returns: {
@@ -964,6 +1016,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
