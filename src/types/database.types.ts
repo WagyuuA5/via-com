@@ -298,6 +298,42 @@ export type Database = {
         }
         Relationships: []
       }
+      internal_notes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          note: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "internal_notes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string
@@ -348,66 +384,96 @@ export type Database = {
         Row: {
           address_id: string | null
           address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
           created_at: string
           customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
           expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          paid_amount: number | null
+          paid_at: string | null
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
           preferred_delivery_date: string | null
           preferred_delivery_window: string | null
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
           updated_at: string
           user_id: string
+          verified_by: string | null
         }
         ComputedFields: never
         Insert: {
           address_id?: string | null
           address_snapshot?: Json | null
+          confirmed_delivery_date?: string | null
+          confirmed_delivery_window?: string | null
+          courier_name?: string | null
           created_at?: string
           customer_note?: string | null
+          delivered_at?: string | null
+          delivery_confirmed_at?: string | null
           expires_at?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          paid_amount?: number | null
+          paid_at?: string | null
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
           preferred_delivery_date?: string | null
           preferred_delivery_window?: string | null
+          shipped_at?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          tracking_number?: string | null
           updated_at?: string
           user_id: string
+          verified_by?: string | null
         }
         Update: {
           address_id?: string | null
           address_snapshot?: Json | null
+          confirmed_delivery_date?: string | null
+          confirmed_delivery_window?: string | null
+          courier_name?: string | null
           created_at?: string
           customer_note?: string | null
+          delivered_at?: string | null
+          delivery_confirmed_at?: string | null
           expires_at?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          paid_amount?: number | null
+          paid_at?: string | null
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
           preferred_delivery_date?: string | null
           preferred_delivery_window?: string | null
+          shipped_at?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
           total?: number
+          tracking_number?: string | null
           updated_at?: string
           user_id?: string
+          verified_by?: string | null
         }
         Relationships: [
           {
@@ -424,6 +490,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "orders_verified_by_fkey"
+            columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       orders_events: {
@@ -432,6 +505,7 @@ export type Database = {
           created_by: string | null
           from_status: Database["public"]["Enums"]["order_status"] | null
           id: string
+          metadata: Json | null
           note: string | null
           order_id: string
           to_status: Database["public"]["Enums"]["order_status"]
@@ -442,6 +516,7 @@ export type Database = {
           created_by?: string | null
           from_status?: Database["public"]["Enums"]["order_status"] | null
           id?: string
+          metadata?: Json | null
           note?: string | null
           order_id: string
           to_status: Database["public"]["Enums"]["order_status"]
@@ -451,6 +526,7 @@ export type Database = {
           created_by?: string | null
           from_status?: Database["public"]["Enums"]["order_status"] | null
           id?: string
+          metadata?: Json | null
           note?: string | null
           order_id?: string
           to_status?: Database["public"]["Enums"]["order_status"]
@@ -746,6 +822,7 @@ export type Database = {
           is_outside_jabodetabek: boolean
           notes: string | null
           quote_valid_until: string | null
+          quote_version: number
           quoted_total: number | null
           rfq_number: string
           start_date: string | null
@@ -770,6 +847,7 @@ export type Database = {
           is_outside_jabodetabek?: boolean
           notes?: string | null
           quote_valid_until?: string | null
+          quote_version?: number
           quoted_total?: number | null
           rfq_number?: string
           start_date?: string | null
@@ -793,6 +871,7 @@ export type Database = {
           is_outside_jabodetabek?: boolean
           notes?: string | null
           quote_valid_until?: string | null
+          quote_version?: number
           quoted_total?: number | null
           rfq_number?: string
           start_date?: string | null
@@ -816,6 +895,7 @@ export type Database = {
           created_by: string | null
           from_status: Database["public"]["Enums"]["rfq_status"] | null
           id: string
+          metadata: Json | null
           note: string | null
           rfq_id: string
           to_status: Database["public"]["Enums"]["rfq_status"]
@@ -826,6 +906,7 @@ export type Database = {
           created_by?: string | null
           from_status?: Database["public"]["Enums"]["rfq_status"] | null
           id?: string
+          metadata?: Json | null
           note?: string | null
           rfq_id: string
           to_status: Database["public"]["Enums"]["rfq_status"]
@@ -835,6 +916,7 @@ export type Database = {
           created_by?: string | null
           from_status?: Database["public"]["Enums"]["rfq_status"] | null
           id?: string
+          metadata?: Json | null
           note?: string | null
           rfq_id?: string
           to_status?: Database["public"]["Enums"]["rfq_status"]
@@ -1240,6 +1322,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_add_internal_note: {
+        Args: { p_entity_id: string; p_entity_type: string; p_note: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          note: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "internal_notes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_adjust_stock: {
         Args: {
           p_delta: number
@@ -1249,8 +1348,209 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_cancel_order: {
+        Args: { p_order_id: string; p_reason: string; p_refund?: boolean }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
+          created_at: string
+          customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          paid_amount: number | null
+          paid_at: string | null
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipped_at: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_confirm_delivery: {
+        Args: {
+          p_date: string
+          p_note?: string
+          p_order_id: string
+          p_window: string
+        }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
+          created_at: string
+          customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          paid_amount: number | null
+          paid_at: string | null
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipped_at: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_delete_category: { Args: { p_id: string }; Returns: undefined }
       admin_delete_product: { Args: { p_id: string }; Returns: undefined }
+      admin_mark_refunded: {
+        Args: { p_amount: number; p_note: string; p_order_id: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
+          created_at: string
+          customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          paid_amount: number | null
+          paid_at: string | null
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipped_at: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_quote_rfq: {
+        Args: {
+          p_adjustments?: Json
+          p_items: Json
+          p_note?: string
+          p_rfq_id: string
+          p_valid_until?: string
+        }
+        Returns: {
+          city: string
+          company_name: string
+          company_npwp: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string
+          contact_role: string | null
+          created_at: string
+          delivery_address: string
+          documents: NonNullable<Json>
+          duration_days: number
+          id: string
+          is_outside_jabodetabek: boolean
+          notes: string | null
+          quote_valid_until: string | null
+          quote_version: number
+          quoted_total: number | null
+          rfq_number: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["rfq_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_rfq_status: {
+        Args: {
+          p_note?: string
+          p_rfq_id: string
+          p_to_status: Database["public"]["Enums"]["rfq_status"]
+        }
+        Returns: {
+          city: string
+          company_name: string
+          company_npwp: string | null
+          contact_email: string
+          contact_name: string
+          contact_phone: string
+          contact_role: string | null
+          created_at: string
+          delivery_address: string
+          documents: NonNullable<Json>
+          duration_days: number
+          id: string
+          is_outside_jabodetabek: boolean
+          notes: string | null
+          quote_valid_until: string | null
+          quote_version: number
+          quoted_total: number | null
+          rfq_number: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["rfq_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_set_setting: {
         Args: { p_key: string; p_value: Json }
         Returns: {
@@ -1264,6 +1564,77 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "app_settings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_set_zone_active: {
+        Args: { p_active: boolean; p_id: string }
+        Returns: {
+          base_fee: number
+          city: string
+          created_at: string
+          display_label: string | null
+          district: string
+          eta_days_max: number
+          eta_days_min: number
+          id: string
+          is_active: boolean
+          latitude: number | null
+          longitude: number | null
+          per_km_fee: number | null
+          province: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "delivery_zones"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      admin_update_order_status: {
+        Args: {
+          p_courier?: string
+          p_note?: string
+          p_order_id: string
+          p_to_status: Database["public"]["Enums"]["order_status"]
+          p_tracking?: string
+        }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
+          created_at: string
+          customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          paid_amount: number | null
+          paid_at: string | null
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipped_at: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1294,6 +1665,31 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      admin_upsert_delivery_zone: {
+        Args: { p: Json }
+        Returns: {
+          base_fee: number
+          city: string
+          created_at: string
+          display_label: string | null
+          district: string
+          eta_days_max: number
+          eta_days_min: number
+          id: string
+          is_active: boolean
+          latitude: number | null
+          longitude: number | null
+          per_km_fee: number | null
+          province: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "delivery_zones"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       admin_upsert_product: {
         Args: { p: Json }
         Returns: {
@@ -1320,28 +1716,83 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      cancel_order: {
-        Args: { p_note?: string; p_order_id: string }
+      admin_verify_payment: {
+        Args: {
+          p_approve: boolean
+          p_note?: string
+          p_order_id: string
+          p_received_amount?: number
+        }
         Returns: {
           address_id: string | null
           address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
           created_at: string
           customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
           expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          paid_amount: number | null
+          paid_at: string | null
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
           preferred_delivery_date: string | null
           preferred_delivery_window: string | null
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
           updated_at: string
           user_id: string
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      cancel_order: {
+        Args: { p_note?: string; p_order_id: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
+          created_at: string
+          customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          paid_amount: number | null
+          paid_at: string | null
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipped_at: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          tracking_number: string | null
+          updated_at: string
+          user_id: string
+          verified_by: string | null
         }
         SetofOptions: {
           from: "*"
@@ -1368,6 +1819,7 @@ export type Database = {
           is_outside_jabodetabek: boolean
           notes: string | null
           quote_valid_until: string | null
+          quote_version: number
           quoted_total: number | null
           rfq_number: string
           start_date: string | null
@@ -1436,23 +1888,33 @@ export type Database = {
         Returns: {
           address_id: string | null
           address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
           created_at: string
           customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
           expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          paid_amount: number | null
+          paid_at: string | null
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
           preferred_delivery_date: string | null
           preferred_delivery_window: string | null
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
           updated_at: string
           user_id: string
+          verified_by: string | null
         }
         SetofOptions: {
           from: "*"
@@ -1534,6 +1996,7 @@ export type Database = {
         Returns: number
       }
       expire_stale_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      expire_stale_quotes: { Args: Record<PropertyKey, never>; Returns: number }
       generate_order_number: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1543,6 +2006,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_commerce_public: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_payment_instructions: { Args: { p_order_id: string }; Returns: Json }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       link_warranty_to_account: {
         Args: { p_order_number: string; p_serial: string }
@@ -1558,6 +2023,16 @@ export type Database = {
           p_summary: string
         }
         Returns: undefined
+      }
+      reconcile_sale_stock: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          diff: number
+          ledger_total: number
+          product_id: string
+          slug: string
+          stock_sale: number
+        }[]
       }
       respond_to_quote: {
         Args: { p_accept: boolean; p_note?: string; p_rfq_id: string }
@@ -1577,6 +2052,7 @@ export type Database = {
           is_outside_jabodetabek: boolean
           notes: string | null
           quote_valid_until: string | null
+          quote_version: number
           quoted_total: number | null
           rfq_number: string
           start_date: string | null
@@ -1596,23 +2072,33 @@ export type Database = {
         Returns: {
           address_id: string | null
           address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
           created_at: string
           customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
           expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          paid_amount: number | null
+          paid_at: string | null
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
           preferred_delivery_date: string | null
           preferred_delivery_window: string | null
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
           updated_at: string
           user_id: string
+          verified_by: string | null
         }
         SetofOptions: {
           from: "*"
@@ -1639,23 +2125,33 @@ export type Database = {
         Returns: {
           address_id: string | null
           address_snapshot: Json | null
+          confirmed_delivery_date: string | null
+          confirmed_delivery_window: string | null
+          courier_name: string | null
           created_at: string
           customer_note: string | null
+          delivered_at: string | null
+          delivery_confirmed_at: string | null
           expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          paid_amount: number | null
+          paid_at: string | null
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
           preferred_delivery_date: string | null
           preferred_delivery_window: string | null
+          shipped_at: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
           total: number
+          tracking_number: string | null
           updated_at: string
           user_id: string
+          verified_by: string | null
         }
         SetofOptions: {
           from: "*"
