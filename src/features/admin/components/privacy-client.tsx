@@ -249,7 +249,8 @@ export function PrivacyClient({ rows }: { rows: PrivacyRow[] }) {
                         Boolean(r.profiles?.anonymized_at) && (
                           <Button
                             size="sm"
-                            variant="destructive"
+                            variant="outline"
+                            className="border-destructive text-destructive hover:bg-destructive/10"
                             disabled={isPending}
                             onClick={() => {
                               if (

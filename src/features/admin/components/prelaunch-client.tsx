@@ -174,7 +174,8 @@ export function PrelaunchClient({ initial }: { initial: PrelaunchStatusData }) {
             />
             <Button
               type="button"
-              variant="destructive"
+              variant="outline"
+              className="border-destructive text-destructive hover:bg-destructive/10"
               disabled={isPending || confirmPhrase.trim() !== "HAPUS DATA DEMO"}
               onClick={handleRealPurge}
             >

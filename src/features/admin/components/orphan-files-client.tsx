@@ -166,7 +166,8 @@ export function OrphanFilesClient() {
             {selectedPaths.size > 0 ? (
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
+                className="border-destructive text-destructive hover:bg-destructive/10"
                 size="sm"
                 disabled={isPending}
                 onClick={handleDelete}
