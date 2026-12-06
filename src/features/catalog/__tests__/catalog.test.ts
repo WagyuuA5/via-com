@@ -60,7 +60,8 @@ describe("catalog utils", () => {
     expect(getStockStatus("rent", false, true, 10)).toBe("available");
     expect(getStockStatus("rent", false, true, 4)).toBe("limited");
     expect(getStockStatus("rent", false, true, 0)).toBe("out_of_stock");
-    expect(getStockStatus("buy", true, false, 0)).toBe("available");
+    expect(getStockStatus("buy", true, false, 0)).toBe("out_of_stock");
+    expect(getStockStatus("buy", true, false, 10)).toBe("available");
   });
 
   it("membangun URL katalog bersih tanpa parameter default", () => {
