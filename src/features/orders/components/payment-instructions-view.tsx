@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
+import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
 import { env } from "@/lib/env";
 import { uploadPaymentProofAction } from "../actions";
 import { manualTransferProvider } from "../payment/manual-transfer";
@@ -252,6 +253,14 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Preferensi Jadwal Pengantaran */}
+      <DeliveryPreferenceForm
+        orderId={order.id}
+        orderStatus={order.status}
+        initialDate={order.preferredDeliveryDate}
+        initialWindow={order.preferredDeliveryWindow}
+      />
     </div>
   );
 }

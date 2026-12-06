@@ -1,5 +1,11 @@
 # Changelog V-com.id
 
+## Fase 6 — Pengantaran Jabodetabek, Peta, Jangkauan & Jadwal
+- Migration `0012_delivery_geo_schedule.sql`: koordinat perkiraan pada `delivery_zones`, validasi rentang koordinat & trigger `is_pin_outside_jabodetabek` pada `addresses`, kolom `preferred_delivery_date`/`preferred_delivery_window` pada `orders`, dan RPC `set_delivery_preference()` (`SECURITY DEFINER`, `SET search_path = ''`, validasi kepemilikan/status/rentang tanggal/hari Minggu + log `orders_events`).
+- Modul Pengantaran (`src/features/delivery/`): pengecek jangkauan 3 status (`Tercakup`, `Perlu konfirmasi`, `Di luar area`) yang memakai `getShippingQuote` sebagai single source of truth, peta Leaflet + OpenStreetMap lazy-loaded (`ssr: false` + `IntersectionObserver`, pasif default, custom `L.divIcon`, daftar teks alternatif aksesibel), pin picker opsional (`PinPickerMapLazy`), form preferensi jadwal (`DeliveryPreferenceForm`), dan 5 unit test Vitest.
+- Halaman publik `/pengantaran` dengan Hero, Coverage Checker, Peta Jangkauan, Cara Kerja, Syarat Serah Terima & Jam Operasional, 5 FAQ Accordion, CTA WhatsApp, metadata Open Graph, dan JSON-LD `Service` (`areaServed` dari `delivery_zones`).
+- Integrasi minimal pada `src/features/orders/`: pin picker opsional di `AddressForm`, preferensi jadwal opsional di `CheckoutClient` (dipanggil via `set_delivery_preference` setelah `create_order`), manajemen preferensi di halaman pembayaran & detail pesanan, serta tautan `"Buka titik di peta"` di detail pesanan.
+
 ## Fase 5 — Keranjang, Checkout, & Riwayat Pesanan (B2C)
 - Migration `0011_orders_workflow.sql`: `products.stock_sale`, kolom pembayaran & snapshot alamat pada `orders`, tabel `orders_events` + trigger otomatis, trigger guard `trg_guard_order_mutation`, hardening RLS `orders`/`order_items`, RPC `create_order`, `cancel_order`, `submit_payment_proof`, `expire_stale_orders`, `expire_own_stale_orders`, serta bucket privat `payment-proofs` (maks 5 MB, JPG/PNG/PDF).
 - Modul Keranjang (`src/features/cart/`): `CartProvider` sinkron antar tab (`localStorage` tahan data rusak), mini-cart `Sheet` + badge header, tombol "Tambah ke Keranjang" di `/beli/[slug]`, dan halaman `/keranjang` dengan validasi harga/stok server.
