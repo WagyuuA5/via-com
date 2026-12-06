@@ -1,0 +1,122 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { Map as MapIcon } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatRupiah } from "@/features/catalog/utils";
+import type { DeliveryZoneGeo } from "../types";
+
+const CoverageMapClient = dynamic(() => import("./coverage-map-client"), {
+  ssr: false,
+  loading: () => (
+    <Skeleton className="h-[360px] w-full rounded-2xl sm:h-[440px]" />
+  ),
+});
+
+type Props = {
+  zones: DeliveryZoneGeo[];
+};
+
+export function CoverageMapLazy({ zones }: Props) {
+  const t = useTranslations("delivery");
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [shouldRenderMap, setShouldRenderMap] = useState(false);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || shouldRenderMap) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldRenderMap(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldRenderMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldRenderMap]);
+
+  return (
+    <Card className="border-border/80 shadow-xs">
+      <CardHeader>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <MapIcon className="h-5 w-5 text-primary" aria-hidden="true" />
+            <span>{t("mapTitle")}</span>
+          </CardTitle>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-3 w-3 rounded-full bg-primary"
+                aria-hidden="true"
+              />
+              {t("mapLegendWarehouse")}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-3 w-3 rounded-full bg-emerald-600"
+                aria-hidden="true"
+              />
+              {t("mapLegendZone")}
+            </span>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">{t("mapSubtitle")}</p>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div ref={hostRef} className="min-h-[360px] sm:min-h-[440px]">
+          {shouldRenderMap ? (
+            <CoverageMapClient zones={zones} />
+          ) : (
+            <Skeleton className="h-[360px] w-full rounded-2xl sm:h-[440px]" />
+          )}
+        </div>
+
+        {/* Alternatif teks ramah pembaca layar & no-JS */}
+        <details className="rounded-xl border border-border bg-muted/30 p-3.5 text-sm">
+          <summary className="cursor-pointer font-medium text-foreground">
+            {t("mapTextAlternativeTitle")} ({zones.length})
+          </summary>
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {t("mapTextAlternativeDesc")}
+          </p>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {zones.map((z) => (
+              <li
+                key={z.id}
+                className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2 text-xs"
+              >
+                <div>
+                  <p className="font-medium text-foreground">{z.district}</p>
+                  <p className="text-muted-foreground">{z.city}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold text-primary tabular-nums">
+                    {formatRupiah(z.baseFee)}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {z.etaDaysMin === z.etaDaysMax
+                      ? `${z.etaDaysMin} hari`
+                      : `${z.etaDaysMin}–${z.etaDaysMax} hari`}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </CardContent>
+    </Card>
+  );
+}

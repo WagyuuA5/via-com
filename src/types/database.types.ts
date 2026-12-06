@@ -21,6 +21,7 @@ export type Database = {
           district: string
           id: string
           is_default: boolean
+          is_pin_outside_jabodetabek: boolean
           label: string
           latitude: number | null
           longitude: number | null
@@ -39,6 +40,7 @@ export type Database = {
           district: string
           id?: string
           is_default?: boolean
+          is_pin_outside_jabodetabek?: boolean
           label: string
           latitude?: number | null
           longitude?: number | null
@@ -56,6 +58,7 @@ export type Database = {
           district?: string
           id?: string
           is_default?: boolean
+          is_pin_outside_jabodetabek?: boolean
           label?: string
           latitude?: number | null
           longitude?: number | null
@@ -119,16 +122,62 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          client_hash: string
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          locale: string
+          message: string
+          name: string
+          phone: string | null
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_hash: string
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          locale?: string
+          message: string
+          name: string
+          phone?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          client_hash?: string
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          locale?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       delivery_zones: {
         Row: {
           base_fee: number
           city: string
           created_at: string
+          display_label: string | null
           district: string
           eta_days_max: number
           eta_days_min: number
           id: string
           is_active: boolean
+          latitude: number | null
+          longitude: number | null
           per_km_fee: number | null
           province: string
           updated_at: string
@@ -138,11 +187,14 @@ export type Database = {
           base_fee?: number
           city: string
           created_at?: string
+          display_label?: string | null
           district: string
           eta_days_max?: number
           eta_days_min?: number
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           per_km_fee?: number | null
           province: string
           updated_at?: string
@@ -151,11 +203,14 @@ export type Database = {
           base_fee?: number
           city?: string
           created_at?: string
+          display_label?: string | null
           district?: string
           eta_days_max?: number
           eta_days_min?: number
           id?: string
           is_active?: boolean
+          latitude?: number | null
+          longitude?: number | null
           per_km_fee?: number | null
           province?: string
           updated_at?: string
@@ -221,6 +276,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -241,6 +298,8 @@ export type Database = {
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
+          preferred_delivery_date?: string | null
+          preferred_delivery_window?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -260,6 +319,8 @@ export type Database = {
           payment_code?: number | null
           payment_proof_path?: string | null
           payment_status?: string
+          preferred_delivery_date?: string | null
+          preferred_delivery_window?: string | null
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -326,6 +387,118 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      posts: {
+        Row: {
+          author_id: string | null
+          content_md: string
+          cover_image_path: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          locale: string
+          published_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          content_md: string
+          cover_image_path?: string | null
+          created_at?: string
+          excerpt: string
+          id?: string
+          locale?: string
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          content_md?: string
+          cover_image_path?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          locale?: string
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      privacy_requests: {
+        Row: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "privacy_requests_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "privacy_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -399,6 +572,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          job_title: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -409,6 +583,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          job_title?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -418,6 +593,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          job_title?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -647,51 +823,108 @@ export type Database = {
       }
       service_tickets: {
         Row: {
+          address_id: string | null
           brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
           created_at: string
           device_type: string
           id: string
           images: string[]
           issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
           serial_number: string | null
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_number: string
+          ticket_type: string
           updated_at: string
           user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
         }
         ComputedFields: never
         Insert: {
+          address_id?: string | null
           brand: string
+          category?: Database["public"]["Enums"]["service_issue_category"]
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           device_type: string
           id?: string
           images?: string[]
           issue_description: string
+          model?: string | null
+          photos?: string[]
+          pickup_method?: string
+          preferred_date?: string | null
+          rfq_id?: string | null
           serial_number?: string | null
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_number?: string
+          ticket_type?: string
           updated_at?: string
           user_id: string
+          warranty_id?: string | null
+          warranty_status_at_submission?: string | null
         }
         Update: {
+          address_id?: string | null
           brand?: string
+          category?: Database["public"]["Enums"]["service_issue_category"]
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           device_type?: string
           id?: string
           images?: string[]
           issue_description?: string
+          model?: string | null
+          photos?: string[]
+          pickup_method?: string
+          preferred_date?: string | null
+          rfq_id?: string | null
           serial_number?: string | null
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_number?: string
+          ticket_type?: string
           updated_at?: string
           user_id?: string
+          warranty_id?: string | null
+          warranty_status_at_submission?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "service_tickets_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_tickets_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "service_tickets_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_tickets_warranty_id_fkey"
+            columns: ["warranty_id"]
+            isOneToOne: false
+            referencedRelation: "warranties"
             referencedColumns: ["id"]
           },
         ]
@@ -700,6 +933,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          event_type: string
           id: string
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
@@ -709,6 +943,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          event_type?: string
           id?: string
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
@@ -717,6 +952,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          event_type?: string
           id?: string
           note?: string
           status?: Database["public"]["Enums"]["ticket_status"]
@@ -801,11 +1037,82 @@ export type Database = {
           },
         ]
       }
+      warranty_lookup_attempts: {
+        Row: {
+          client_hash: string
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_hash: string
+          created_at?: string
+          id?: never
+        }
+        Update: {
+          client_hash?: string
+          created_at?: string
+          id?: never
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_ticket_note: {
+        Args: { p_note: string; p_ticket_id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          event_type: string
+          id: string
+          note: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ticket_events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      add_ticket_photos: {
+        Args: { p_paths: string[]; p_ticket_id: string }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       cancel_order: {
         Args: { p_note?: string; p_order_id: string }
         Returns: {
@@ -820,6 +1127,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -866,14 +1175,54 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      check_warranty_by_serial: {
-        Args: { p_serial_number: string }
+      cancel_service_ticket: {
+        Args: { p_note?: string; p_ticket_id: string }
         Returns: {
-          end_date: string
-          is_valid: boolean
-          serial_number: string
-          status: string
-        }[]
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      check_warranty_by_serial:
+        | { Args: { p_client_hash: string; p_serial: string }; Returns: Json }
+        | {
+            Args: { p_serial_number: string }
+            Returns: {
+              end_date: string
+              is_valid: boolean
+              serial_number: string
+              status: string
+            }[]
+          }
+      cleanup_old_warranty_lookups: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       create_order: {
         Args: { p_address_id: string; p_items: Json; p_note?: string }
@@ -889,6 +1238,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -899,6 +1250,74 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_privacy_request: {
+        Args: { p_note?: string; p_type: string }
+        Returns: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "privacy_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_service_ticket: {
+        Args: {
+          p_address_id?: string
+          p_brand: string
+          p_category?: Database["public"]["Enums"]["service_issue_category"]
+          p_contact_name?: string
+          p_contact_phone?: string
+          p_device_type: string
+          p_issue_description?: string
+          p_model?: string
+          p_pickup_method?: string
+          p_preferred_date?: string
+          p_rfq_id?: string
+          p_serial_number?: string
+          p_ticket_type: string
+          p_warranty_id?: string
+        }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -918,6 +1337,10 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      link_warranty_to_account: {
+        Args: { p_order_number: string; p_serial: string }
+        Returns: Json
+      }
       respond_to_quote: {
         Args: { p_accept: boolean; p_note?: string; p_rfq_id: string }
         Returns: {
@@ -950,6 +1373,49 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      set_delivery_preference: {
+        Args: { p_date: string; p_order_id: string; p_window: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          created_at: string
+          customer_note: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      submit_contact_message: {
+        Args: {
+          p_client_hash?: string
+          p_company?: string
+          p_email: string
+          p_locale?: string
+          p_message?: string
+          p_name: string
+          p_phone?: string
+          p_subject?: string
+        }
+        Returns: Json
+      }
       submit_payment_proof: {
         Args: { p_order_id: string; p_path: string }
         Returns: {
@@ -964,6 +1430,8 @@ export type Database = {
           payment_code: number | null
           payment_proof_path: string | null
           payment_status: string
+          preferred_delivery_date: string | null
+          preferred_delivery_window: string | null
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -997,6 +1465,15 @@ export type Database = {
         | "rejected"
         | "cancelled"
         | "expired"
+      service_issue_category:
+        | "tidak_menyala"
+        | "layar"
+        | "baterai_pengisian"
+        | "kinerja_lambat"
+        | "keyboard_touchpad"
+        | "jaringan"
+        | "kerusakan_fisik"
+        | "lainnya"
       ticket_status:
         | "open"
         | "diagnosing"
@@ -1004,6 +1481,7 @@ export type Database = {
         | "repairing"
         | "done"
         | "closed"
+        | "cancelled"
       user_role: "user" | "admin"
     }
     CompositeTypes: {
@@ -1151,6 +1629,16 @@ export const Constants = {
         "cancelled",
         "expired",
       ],
+      service_issue_category: [
+        "tidak_menyala",
+        "layar",
+        "baterai_pengisian",
+        "kinerja_lambat",
+        "keyboard_touchpad",
+        "jaringan",
+        "kerusakan_fisik",
+        "lainnya",
+      ],
       ticket_status: [
         "open",
         "diagnosing",
@@ -1158,6 +1646,7 @@ export const Constants = {
         "repairing",
         "done",
         "closed",
+        "cancelled",
       ],
       user_role: ["user", "admin"],
     },

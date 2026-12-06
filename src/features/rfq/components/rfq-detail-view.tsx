@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, Clock, Download, FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";

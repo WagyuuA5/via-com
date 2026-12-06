@@ -18,6 +18,9 @@ export type AddressRow = {
   city: string;
   province: string;
   postalCode: string;
+  latitude: number | null;
+  longitude: number | null;
+  isPinOutsideJabodetabek: boolean;
   isDefault: boolean;
 };
 
@@ -102,6 +105,9 @@ export type OrderDetailData = {
   paymentProofPath: string | null;
   paymentProofSignedUrl: string | null;
   addressSnapshot: AddressSnapshot | null;
+  addressCoordinates: { latitude: number; longitude: number } | null;
+  preferredDeliveryDate: string | null;
+  preferredDeliveryWindow: "pagi" | "siang" | "sore" | null;
   createdAt: string;
   items: OrderItemSnapshot[];
   events: OrderEventRow[];

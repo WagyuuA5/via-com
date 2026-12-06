@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
+  CalendarClock,
   MapPin,
   MessageCircle,
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +22,13 @@ import { hydrateCartAction } from "@/features/cart/actions";
 import { useCart } from "@/features/cart/components/cart-provider";
 import type { HydratedCartItem } from "@/features/cart/types";
 import { formatRupiah } from "@/features/catalog/utils";
+import { setDeliveryPreferenceAction } from "@/features/delivery/actions";
+import {
+  addDaysIso,
+  getDayOfWeekUtc,
+  getJakartaTodayIso,
+} from "@/features/delivery/schemas";
+import type { DeliveryWindow } from "@/features/delivery/types";
 import { env } from "@/lib/env";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
@@ -36,6 +45,8 @@ type CheckoutClientProps = {
 export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
   const t = useTranslations("orders");
   const tCart = useTranslations("cart");
+  const tDel = useTranslations("delivery");
+  const locale = useLocale() === "en" ? "en" : "id";
   const router = useRouter();
   const { items, hydrated, clearCart } = useCart();
 
@@ -46,6 +57,8 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
   );
   const [showAddAddress, setShowAddAddress] = useState(addresses.length === 0);
   const [note, setNote] = useState("");
+  const [prefDate, setPrefDate] = useState("");
+  const [prefWindow, setPrefWindow] = useState<DeliveryWindow>("pagi");
   const [consent, setConsent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -82,6 +95,17 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
       zones
     );
   }, [selectedAddress, zones]);
+
+  const { minPrefDate, maxPrefDate } = useMemo(() => {
+    const today = getJakartaTodayIso();
+    const etaMin = shippingQuote?.supported ? shippingQuote.etaDaysMin : 1;
+    return {
+      minPrefDate: addDaysIso(today, Math.max(1, etaMin)),
+      maxPrefDate: addDaysIso(today, 30),
+    };
+  }, [shippingQuote]);
+
+  const isPrefSunday = Boolean(prefDate) && getDayOfWeekUtc(prefDate) === 0;
 
   if (!hydrated || loadingCart) {
     return (
@@ -138,6 +162,10 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
       );
       return;
     }
+    if (isPrefSunday) {
+      setErrorMsg(tDel("prefSundayError"));
+      return;
+    }
 
     startTransition(async () => {
       const res = await placeOrderAction({
@@ -153,6 +181,16 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
         const refreshed = await hydrateCartAction(items);
         setServerItems(refreshed);
         return;
+      }
+
+      // Simpan preferensi jadwal opsional SETELAH create_order berhasil (tidak mengubah create_order)
+      if (prefDate) {
+        await setDeliveryPreferenceAction({
+          orderId: res.orderId,
+          date: prefDate,
+          window: prefWindow,
+          etaDaysMin: shippingQuote.etaDaysMin,
+        });
       }
 
       clearCart();
@@ -324,6 +362,73 @@ export function CheckoutClient({ addresses, zones }: CheckoutClientProps) {
                 placeholder={t("orderNotePlaceholder")}
                 rows={3}
               />
+            </div>
+
+            <Separator />
+
+            {/* Preferensi Jadwal Pengantaran (Opsional) */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <CalendarClock
+                  className="h-4 w-4 text-primary"
+                  aria-hidden="true"
+                />
+                <h3 className="text-sm font-semibold text-foreground">
+                  {tDel("prefTitle")} (Opsional)
+                </h3>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {tDel("prefDisclaimer")}
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="checkout-pref-date">
+                    {tDel("prefDateLabel")}
+                  </Label>
+                  <Input
+                    id="checkout-pref-date"
+                    type="date"
+                    min={minPrefDate}
+                    max={maxPrefDate}
+                    value={prefDate}
+                    onChange={(e) => setPrefDate(e.target.value)}
+                  />
+                  {isPrefSunday ? (
+                    <p role="alert" className="text-xs text-destructive">
+                      {tDel("prefSundayError")}
+                    </p>
+                  ) : null}
+                </div>
+                <div className="space-y-1.5">
+                  <Label>{tDel("prefWindowLabel")}</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {SITE_CONFIG.deliveryWindows.map((slot) => {
+                      const active = prefWindow === slot.id;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          onClick={() => setPrefWindow(slot.id)}
+                          aria-pressed={active}
+                          className={cn(
+                            "rounded-xl border px-2 py-2 text-left text-xs transition",
+                            active
+                              ? "border-primary bg-primary/10 font-semibold text-primary"
+                              : "border-border bg-surface text-foreground hover:bg-muted/40"
+                          )}
+                        >
+                          <span className="block">
+                            {locale === "en" ? slot.labelEn : slot.labelId}
+                          </span>
+                          <span className="block text-[10px] text-muted-foreground">
+                            {slot.hours.replace(" WIB", "")}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
