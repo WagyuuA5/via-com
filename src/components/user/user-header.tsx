@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { CartHeaderButton } from "@/features/cart/components/cart-header-button";
 import { LocaleSwitcher } from "./locale-switcher";
 
 type UserHeaderProps = {
@@ -90,6 +91,7 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
 
         <div className="hidden items-center gap-2 lg:flex">
           <LocaleSwitcher />
+          <CartHeaderButton />
           <Button variant="outline" size="sm" asChild>
             <Link href={isAuthenticated ? "/akun" : "/login"}>
               <User className="h-4 w-4" aria-hidden="true" />
@@ -103,8 +105,9 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
           </Button>
         </div>
 
-        {/* Mobile actions: pemilih bahasa + Sheet menu */}
+        {/* Mobile actions: keranjang + pemilih bahasa + Sheet menu */}
         <div className="flex items-center gap-2 lg:hidden">
+          <CartHeaderButton />
           <LocaleSwitcher />
           <Sheet>
             <SheetTrigger asChild>

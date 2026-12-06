@@ -35,6 +35,7 @@ export type CatalogProduct = {
   isForSale: boolean;
   isForRent: boolean;
   salePrice: number | null;
+  stockSale: number;
   category: CatalogCategory | null;
   rental: CatalogRentalInfo | null;
   stockStatus: StockStatus;

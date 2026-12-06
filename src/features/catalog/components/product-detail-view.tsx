@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { FileText, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { env } from "@/lib/env";
 import type { CatalogMode, CatalogProduct } from "../types";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -137,12 +138,18 @@ export async function ProductDetailView({
                 </Link>
               </Button>
             ) : (
-              <Button variant="primary" size="lg" asChild className="flex-1">
-                <a href={waHref} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>{t("askWhatsapp")}</span>
-                </a>
-              </Button>
+              <>
+                <AddToCartButton
+                  productId={product.id}
+                  disabled={product.stockSale <= 0}
+                />
+                <Button variant="outline" size="lg" asChild className="flex-1">
+                  <a href={waHref} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>{t("askWhatsapp")}</span>
+                  </a>
+                </Button>
+              </>
             )}
           </div>
 

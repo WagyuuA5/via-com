@@ -16,6 +16,29 @@ export const SITE_CONFIG = {
   // PLACEHOLDER: sesuaikan estimasi waktu respons penawaran RFQ korporat
   rfqResponseEta: "1×24 jam kerja",
 
+  // PLACEHOLDER: null = tidak menampilkan klaim pajak; true = sudah termasuk PPN; false = belum termasuk PPN
+  pricesIncludeTax: null as boolean | null,
+
+  // PLACEHOLDER: ganti dengan rekening bank resmi perusahaan untuk transfer manual
+  bankTransfer: {
+    bankName: "Bank BCA",
+    accountNumber: "0000-000-000",
+    accountHolder: "PT V-com Solusi Teknologi",
+  },
+
+  // PLACEHOLDER: data penjual pada halaman invoice siap cetak
+  invoiceSeller: {
+    legalName: "PT V-com Solusi Teknologi",
+    npwp: null as string | null,
+    address: "Jakarta Selatan, DKI Jakarta",
+    email: "halo@v-com.id",
+    phone: "+62 812-0000-0000",
+  },
+
+  // PLACEHOLDER: ringkasan kebijakan pengembalian pembelian B2C
+  returnPolicySummary:
+    "Pengajuan pengembalian/tukar unit cacat pabrik maksimal 7 hari sejak unit diterima dengan bukti video unboxing.",
+
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {

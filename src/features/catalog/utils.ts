@@ -32,6 +32,10 @@ export function getStockStatus(
   }
 
   if (!isForSale) return "out_of_stock";
+  if (stockAvailable !== undefined && stockAvailable !== null) {
+    if (stockAvailable <= 0) return "out_of_stock";
+    if (stockAvailable <= 3) return "limited";
+  }
   return "available";
 }
 

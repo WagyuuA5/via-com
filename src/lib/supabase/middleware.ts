@@ -9,7 +9,7 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
-const PROTECTED_USER_PATHS = ["/akun"];
+const PROTECTED_USER_PATHS = ["/akun", "/checkout"];
 
 function isProtectedUserPath(pathname: string): boolean {
   return PROTECTED_USER_PATHS.some(

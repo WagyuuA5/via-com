@@ -23,6 +23,7 @@ type RawProductRow = {
   is_for_sale: boolean;
   is_for_rent: boolean;
   sale_price: number | null;
+  stock_sale: number | null;
   created_at: string;
   categories: { id: string; slug: string; name: string } | null;
   rental_items:
@@ -69,20 +70,21 @@ function mapProduct(row: RawProductRow, mode: CatalogMode): CatalogProduct {
     isForSale: row.is_for_sale,
     isForRent: row.is_for_rent,
     salePrice: row.sale_price !== null ? Number(row.sale_price) : null,
+    stockSale: row.stock_sale ?? 0,
     category: row.categories,
     rental,
     stockStatus: getStockStatus(
       mode,
       row.is_for_sale,
       row.is_for_rent,
-      rental?.stockAvailable
+      mode === "rent" ? rental?.stockAvailable : row.stock_sale
     ),
     createdAt: row.created_at,
   };
 }
 
 const PRODUCT_SELECT =
-  "id, slug, name, brand, description, specs, images, is_for_sale, is_for_rent, sale_price, created_at, categories(id, slug, name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_available)";
+  "id, slug, name, brand, description, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, created_at, categories(id, slug, name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_available)";
 
 export async function getCatalogFilterOptions(
   mode: CatalogMode
