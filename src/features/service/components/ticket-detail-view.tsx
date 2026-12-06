@@ -22,6 +22,7 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import {
   addTicketNoteAction,
   cancelServiceTicketAction,
+  respondServiceEstimateAction,
 } from "../actions";
 import type { ServiceTicketDetail } from "../types";
 import { TicketStatusBadge } from "./ticket-status-badge";
@@ -33,7 +34,20 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketDetail }) {
   const [noteError, setNoteError] = useState<string | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [estError, setEstError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  function handleRespondEstimate(approve: boolean) {
+    setEstError(null);
+    startTransition(async () => {
+      const res = await respondServiceEstimateAction(ticket.id, approve);
+      if (!res.success) {
+        setEstError(res.message ?? "Gagal mengirim jawaban estimasi.");
+        return;
+      }
+      router.refresh();
+    });
+  }
 
   const canAddNote =
     ticket.status !== "closed" && ticket.status !== "cancelled";
@@ -210,6 +224,60 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketDetail }) {
             <p className="text-xs text-muted-foreground">
               {SITE_CONFIG.serviceConfig.costNotice}
             </p>
+
+            {ticket.estimateStatus !== "none" && ticket.estimatedCost != null && (
+              <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-semibold">Estimasi Biaya Perbaikan</p>
+                  <Badge
+                    variant={
+                      ticket.estimateStatus === "approved"
+                        ? "success"
+                        : ticket.estimateStatus === "declined"
+                          ? "destructive"
+                          : "warning"
+                    }
+                  >
+                    {ticket.estimateStatus === "proposed"
+                      ? "Menunggu Persetujuan Anda"
+                      : ticket.estimateStatus === "approved"
+                        ? "Disetujui"
+                        : "Ditolak"}
+                  </Badge>
+                </div>
+                <p className="text-lg font-bold tabular-nums">
+                  Rp {Math.round(ticket.estimatedCost).toLocaleString("id-ID")}
+                </p>
+                {ticket.estimateNote && (
+                  <p className="text-xs text-muted-foreground">{ticket.estimateNote}</p>
+                )}
+                {ticket.estimateValidUntil && (
+                  <p className="text-xs text-muted-foreground">
+                    Berlaku sampai: {ticket.estimateValidUntil}
+                  </p>
+                )}
+                {estError && <p className="text-xs text-destructive">{estError}</p>}
+                {ticket.estimateStatus === "proposed" && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      size="sm"
+                      disabled={isPending}
+                      onClick={() => handleRespondEstimate(true)}
+                    >
+                      Setujui Estimasi
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={isPending}
+                      onClick={() => handleRespondEstimate(false)}
+                    >
+                      Tolak Estimasi
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 

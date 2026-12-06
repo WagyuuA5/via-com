@@ -21,7 +21,13 @@ export type ServiceTicketSummary = {
 export type TicketEventRow = {
   id: string;
   status: TicketStatus;
-  eventType: "status_change" | "customer_note" | "system";
+  eventType:
+    | "status_change"
+    | "customer_note"
+    | "system"
+    | "admin_reply"
+    | "estimate_proposed"
+    | "estimate_response";
   note: string;
   createdAt: string;
 };
@@ -36,6 +42,10 @@ export type ServiceTicketDetail = ServiceTicketSummary & {
   warrantyId: string | null;
   rfqId: string | null;
   warrantyStatusAtSubmission: string | null;
+  estimatedCost: number | null;
+  estimateNote: string | null;
+  estimateStatus: "none" | "proposed" | "approved" | "declined";
+  estimateValidUntil: string | null;
   photos: Array<{ path: string; signedUrl: string | null }>;
   events: TicketEventRow[];
 };

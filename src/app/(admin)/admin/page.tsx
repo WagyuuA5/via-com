@@ -4,8 +4,10 @@ import {
   Box,
   Clock,
   FileText,
+  Lock,
   Mail,
   PackageCheck,
+  Shield,
   Truck,
   Wrench,
 } from "lucide-react";
@@ -15,11 +17,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/features/admin/guard";
 import { getAdminDashboardData } from "@/features/admin/queries";
+import { getAdmin9CDashboardCounts } from "@/features/admin/queries-9c";
 import { formatOrderDateTime } from "@/features/orders/utils";
 
 export default async function AdminDashboardPage() {
   await requireAdmin();
-  const { stats, recentLogs } = await getAdminDashboardData();
+  const [{ stats, recentLogs }, counts9c] = await Promise.all([
+    getAdminDashboardData(),
+    getAdmin9CDashboardCounts(),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -81,31 +87,69 @@ export default async function AdminDashboardPage() {
           </p>
         </Link>
 
-        <Card className="border-border/80">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <Wrench className="h-5 w-5 text-primary" aria-hidden="true" />
-              <Badge variant="outline">Segera (9C)</Badge>
-            </div>
-            <p className="text-2xl font-bold tabular-nums">
-              {stats.openServiceTickets}
-            </p>
-            <p className="text-xs text-muted-foreground">Tiket Servis Terbuka</p>
-          </CardContent>
-        </Card>
+        <Link
+          href="/admin/servis?status=action_needed"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <Wrench className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant={counts9c.openServiceTickets > 0 ? "warning" : "secondary"}>
+              Aktif
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {counts9c.openServiceTickets}
+          </p>
+          <p className="text-xs text-muted-foreground">Tiket Servis Terbuka</p>
+        </Link>
 
-        <Card className="border-border/80">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <Mail className="h-5 w-5 text-primary" aria-hidden="true" />
-              <Badge variant="outline">Segera (9C)</Badge>
-            </div>
-            <p className="text-2xl font-bold tabular-nums">
-              {stats.newContactMessages}
-            </p>
-            <p className="text-xs text-muted-foreground">Pesan Kontak Baru</p>
-          </CardContent>
-        </Card>
+        <Link
+          href="/admin/pesan?status=new"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <Mail className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant={counts9c.newContactMessages > 0 ? "warning" : "secondary"}>
+              Baru
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {counts9c.newContactMessages}
+          </p>
+          <p className="text-xs text-muted-foreground">Pesan Kontak Baru</p>
+        </Link>
+
+        <Link
+          href="/admin/privasi?status=open"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <Lock className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant={counts9c.openPrivacyRequests > 0 ? "warning" : "secondary"}>
+              UU PDP
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {counts9c.openPrivacyRequests}
+          </p>
+          <p className="text-xs text-muted-foreground">Permintaan Privasi</p>
+        </Link>
+
+        <Link
+          href="/admin/garansi?expiring=1"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <Shield className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant={counts9c.expiringWarranties30d > 0 ? "warning" : "secondary"}>
+              ≤ 30 Hari
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {counts9c.expiringWarranties30d}
+          </p>
+          <p className="text-xs text-muted-foreground">Garansi Hampir Habis</p>
+        </Link>
 
         <Link
           href="/admin/produk?lowStock=1"

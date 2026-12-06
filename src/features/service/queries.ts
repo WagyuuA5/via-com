@@ -66,7 +66,7 @@ export async function getUserServiceTicketDetail(
   const { data, error } = await supabase
     .from("service_tickets")
     .select(
-      "id, ticket_number, ticket_type, device_type, brand, model, serial_number, category, issue_description, contact_name, contact_phone, pickup_method, preferred_date, warranty_id, rfq_id, warranty_status_at_submission, photos, status, created_at, ticket_events(id, status, event_type, note, created_at)"
+      "id, ticket_number, ticket_type, device_type, brand, model, serial_number, category, issue_description, contact_name, contact_phone, pickup_method, preferred_date, warranty_id, rfq_id, warranty_status_at_submission, estimated_cost, estimate_note, estimate_status, estimate_valid_until, photos, status, created_at, ticket_events(id, status, event_type, note, is_internal, created_at)"
     )
     .eq("id", ticketId)
     .eq("user_id", user.id)
@@ -91,14 +91,19 @@ export async function getUserServiceTicketDetail(
     warranty_id: string | null;
     rfq_id: string | null;
     warranty_status_at_submission: string | null;
+    estimated_cost: number | null;
+    estimate_note: string | null;
+    estimate_status: "none" | "proposed" | "approved" | "declined";
+    estimate_valid_until: string | null;
     photos: string[] | null;
     status: TicketStatus;
     created_at: string;
     ticket_events: Array<{
       id: string;
       status: TicketStatus;
-      event_type: "status_change" | "customer_note" | "system";
+      event_type: TicketEventRow["eventType"];
       note: string;
+      is_internal?: boolean;
       created_at: string;
     }> | null;
   };
@@ -116,6 +121,7 @@ export async function getUserServiceTicketDetail(
   );
 
   const events: TicketEventRow[] = [...(raw.ticket_events ?? [])]
+    .filter((ev) => !ev.is_internal)
     .sort(
       (a, b) =>
         new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
@@ -145,6 +151,10 @@ export async function getUserServiceTicketDetail(
     warrantyId: raw.warranty_id,
     rfqId: raw.rfq_id,
     warrantyStatusAtSubmission: raw.warranty_status_at_submission,
+    estimatedCost: raw.estimated_cost,
+    estimateNote: raw.estimate_note,
+    estimateStatus: raw.estimate_status ?? "none",
+    estimateValidUntil: raw.estimate_valid_until,
     photos,
     status: raw.status,
     createdAt: raw.created_at,

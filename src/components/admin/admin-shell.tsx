@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   AlertTriangle,
+  BarChart3,
+  BookOpen,
   Box,
   FileText,
   FolderTree,
@@ -14,8 +16,10 @@ import {
   MessageSquare,
   Package,
   Settings,
+  Shield,
   ShieldCheck,
   Truck,
+  Users,
   Wrench,
   X,
 } from "lucide-react";
@@ -56,10 +60,20 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     ],
   },
   {
-    title: "Layanan (9C)",
+    title: "Layanan & Operasional",
     items: [
-      { label: "Servis & Garansi", href: "/admin", icon: Wrench, soon: true },
-      { label: "Pesan & Privasi", href: "/admin", icon: MessageSquare, soon: true },
+      { label: "Tiket Servis", href: "/admin/servis", icon: Wrench },
+      { label: "Garansi", href: "/admin/garansi", icon: Shield },
+      { label: "Pesan Kontak", href: "/admin/pesan", icon: MessageSquare },
+      { label: "Privasi (UU PDP)", href: "/admin/privasi", icon: Lock },
+    ],
+  },
+  {
+    title: "Konten & Analitik",
+    items: [
+      { label: "Blog CMS", href: "/admin/blog", icon: BookOpen },
+      { label: "Pengguna & Peran", href: "/admin/pengguna", icon: Users },
+      { label: "Laporan", href: "/admin/laporan", icon: BarChart3 },
     ],
   },
   {

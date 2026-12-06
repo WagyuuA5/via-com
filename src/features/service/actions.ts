@@ -218,3 +218,36 @@ export async function cancelServiceTicketAction(
   revalidatePath("/akun/servis");
   return { success: true };
 }
+
+export async function respondServiceEstimateAction(
+  ticketId: string,
+  approve: boolean,
+): Promise<ServiceActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return {
+      success: false,
+      message: "Silakan masuk terlebih dahulu untuk menjawab estimasi biaya.",
+    };
+  }
+
+  const { error } = await supabase.rpc("respond_service_estimate", {
+    p_ticket_id: ticketId,
+    p_approve: approve,
+  } as never);
+
+  if (error) {
+    return {
+      success: false,
+      message: error.message ?? "Gagal memproses jawaban estimasi biaya.",
+    };
+  }
+
+  revalidatePath(`/akun/servis/${ticketId}`);
+  revalidatePath("/akun/servis");
+  return { success: true };
+}
