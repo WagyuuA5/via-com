@@ -26,7 +26,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductDetailBySlug("buy", slug);
   if (!product) {
-    return { title: "Produk Tidak Ditemukan" };
+    notFound();
   }
 
   const desc =

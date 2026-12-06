@@ -57,7 +57,7 @@ if (targetSupabaseUrl && !allowlist.includes(targetSupabaseUrl)) {
   );
 }
 
-const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3005";
+const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3005";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -67,6 +67,7 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL,
+    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     trace: "retain-on-failure",
   },
 });

@@ -22,7 +22,7 @@ export async function CtaSection() {
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">
               <h2 className="vcom-h2 font-bold text-white">{t("title")}</h2>
-              <p className="vcom-prose text-sm leading-relaxed text-blue-100 sm:text-base">
+              <p className="vcom-prose text-sm leading-relaxed text-white sm:text-base">
                 {t("subtitle")}
               </p>
             </div>

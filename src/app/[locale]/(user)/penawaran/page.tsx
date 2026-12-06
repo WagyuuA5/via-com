@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUserProfile } from "@/features/auth/queries";
-import { RfqWizard } from "@/features/rfq/components/rfq-wizard";
+import { RfqWizardLoader } from "@/features/rfq/components/rfq-wizard-loader";
 import {
   getDeliveryCitiesForRfq,
   getRentableProductsForRfq,
@@ -48,7 +48,7 @@ export default async function PenawaranPage({
           </p>
         </header>
 
-        <RfqWizard
+        <RfqWizardLoader
           products={products}
           cities={cities}
           initialProductSlug={initialProductSlug}
