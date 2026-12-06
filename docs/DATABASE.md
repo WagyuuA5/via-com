@@ -44,8 +44,9 @@ erDiagram
 | `public.categories` | Kategori perangkat (hierarki `parent_id`, slug unik). | `set_categories_updated_at` |
 | `public.products` | Katalog produk sewa (B2B) dan jual (B2C), spesifikasi JSONB, index `pg_trgm` pada `name`. | `set_products_updated_at` |
 | `public.rental_items` | Stok total/tersedia, harga harian/bulanan, minimal qty & durasi sewa. | `set_rental_items_updated_at` |
-| `public.rfq` | Permintaan penawaran sewa korporat. | `rfq_number` (`RFQ-YYYY-000001`), `set_rfq_updated_at` |
-| `public.rfq_items` | Daftar item produk dalam satu RFQ. | `set_rfq_items_updated_at` |
+| `public.rfq` | Permintaan penawaran sewa korporat (termasuk metadata kontak, NPWP opsional, lampiran `documents`). | `rfq_number` (`RFQ-YYYY-000001`), `trg_enforce_rfq_rate_limit` (maks 5/24 jam), `trg_guard_rfq_mutation`, `trg_log_rfq_status_event`, `set_rfq_updated_at` |
+| `public.rfq_items` | Daftar item produk dalam satu RFQ (qty 1..1000, maks 30 item/RFQ). | `trg_enforce_rfq_items_limit`, `set_rfq_items_updated_at` |
+| `public.rfq_events` | Log otomatis setiap perubahan status RFQ. | Diisi otomatis oleh `trg_log_rfq_status_event` |
 | `public.addresses` | Alamat pengiriman tersimpan milik user. | `set_addresses_updated_at` |
 | `public.orders` | Pesanan pembelian laptop/PC (B2C). | `order_number` (`ORD-YYYY-000001`), `set_orders_updated_at` |
 | `public.order_items` | Snapshot nama & harga item saat checkout. | — |
@@ -57,6 +58,8 @@ erDiagram
 ### Fungsi Utama
 - `public.is_admin()`: `SECURITY DEFINER`, `SET search_path = ''`, memeriksa apakah `(SELECT auth.uid())` memiliki `role = 'admin'`.
 - `public.check_warranty_by_serial(p_serial_number text)`: RPC publik terbatas yang hanya mengembalikan `serial_number`, `status`, `end_date`, dan `is_valid` tanpa data pelanggan.
+- `public.cancel_rfq(p_rfq_id uuid, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik RFQ untuk membatalkan dari status `submitted` atau `quoted` → `cancelled`.
+- `public.respond_to_quote(p_rfq_id uuid, p_accept boolean, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik RFQ untuk menerima (`accepted`) atau menolak (`rejected`) penawaran saat status `quoted` dan belum melewati `quote_valid_until`.
 
 ---
 

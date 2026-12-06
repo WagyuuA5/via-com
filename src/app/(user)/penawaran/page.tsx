@@ -1,22 +1,68 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ComingSoonPage } from "@/components/user/coming-soon-page";
+import { getCurrentUserProfile } from "@/features/auth/queries";
+import { RfqWizard } from "@/features/rfq/components/rfq-wizard";
+import {
+  getDeliveryCitiesForRfq,
+  getRentableProductsForRfq,
+} from "@/features/rfq/queries";
 
 type PenawaranPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-export default async function PenawaranPlaceholderPage({
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("rfq");
+  return {
+    title: t("pageTitle"),
+    description: t("pageSubtitle"),
+  };
+}
+
+export default async function PenawaranPage({
   searchParams,
 }: PenawaranPageProps) {
-  const t = await getTranslations("common");
+  const t = await getTranslations("rfq");
   const params = await searchParams;
-  const produk = Array.isArray(params.produk)
+  const initialProductSlug = Array.isArray(params.produk)
     ? params.produk[0]
     : params.produk;
 
-  const description = produk
-    ? `Formulir penawaran sewa korporat untuk unit "${produk}" sedang disiapkan pada Fase 4. Untuk permintaan mendesak, silakan hubungi tim kami via WhatsApp.`
-    : undefined;
+  const [products, cities, { user, profile }] = await Promise.all([
+    getRentableProductsForRfq(),
+    getDeliveryCitiesForRfq(),
+    getCurrentUserProfile(),
+  ]);
 
-  return <ComingSoonPage title={t("requestQuote")} description={description} />;
+  return (
+    <section className="vcom-container py-10 md:py-14">
+      <div className="mx-auto max-w-3xl space-y-6">
+        <header className="space-y-2">
+          <h1 className="vcom-h1 font-bold text-foreground">
+            {t("pageTitle")}
+          </h1>
+          <p className="vcom-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {t("pageSubtitle")}
+          </p>
+        </header>
+
+        <RfqWizard
+          products={products}
+          cities={cities}
+          initialProductSlug={initialProductSlug}
+          isAuthenticated={Boolean(user)}
+          prefill={
+            user
+              ? {
+                  companyName: profile?.company_name,
+                  contactName: profile?.full_name,
+                  contactEmail: user.email,
+                  contactPhone: profile?.phone,
+                }
+              : undefined
+          }
+        />
+      </div>
+    </section>
+  );
 }

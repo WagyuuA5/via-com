@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 
 export default async function AccountPage() {
   const t = await getTranslations("auth");
+  const tRfq = await getTranslations("rfq.account");
   const { user, profile } = await getCurrentUserProfile();
 
   if (!user) {
@@ -62,16 +65,20 @@ export default async function AccountPage() {
           </div>
         </dl>
 
-        {profile?.role === "admin" ? (
-          <div className="mt-6 border-t border-border pt-6">
-            <Link
-              href="/admin"
-              className="inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
-            >
-              Buka V-com Admin
+        <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-6">
+          <Button variant="primary" size="sm" asChild>
+            <Link href="/akun/penawaran">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span>{tRfq("menuLink")}</span>
             </Link>
-          </div>
-        ) : null}
+          </Button>
+
+          {profile?.role === "admin" ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/admin">Buka V-com Admin</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
     </section>
   );

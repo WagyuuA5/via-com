@@ -1,5 +1,10 @@
 # Changelog V-com.id
 
+## Fase 4 — Alur RFQ Sewa Korporat
+- Migration `0010_rfq_workflow.sql`: tabel `rfq_events` + trigger pencatatan otomatis, RPC `cancel_rfq()` dan `respond_to_quote()` (`SECURITY DEFINER`, `SET search_path = ''`), trigger pengaman mutasi kolom sensitif, batas laju 5 RFQ/24 jam, constraint panjang teks/durasi/qty/maks 30 item, dan hardening RLS `rfq` & `rfq_items`.
+- Wizard RFQ 4 langkah mobile-first di `/penawaran` (`src/features/rfq/components/rfq-wizard.tsx`) dengan draf `localStorage` aman (tanpa NPWP/file), prefill `?produk=<slug>` & profil, unggah dokumen privat (validasi MIME + ekstensi + 5 MB di server), validasi ulang produk di Server Action, dan halaman konfirmasi bernomor referensi.
+- Halaman pantau status & detail RFQ di `/akun/penawaran` dan `/akun/penawaran/[id]` dengan signed URL dokumen berumur pendek, garis waktu `rfq_events`, serta dialog konfirmasi Terima/Tolak/Batalkan.
+
 ## Fase 3 — Katalog & Detail Produk (Sewa dan Jual)
 - Katalog `/sewa` dan `/beli` berbasis URL `searchParams` dengan validasi Zod aman (`parseCatalogSearchParams`), filter kategori, merek, rentang harga, ketersediaan stok, pencarian dengan debounce, pengurutan, paginasi 12 item/halaman, dan mobile bottom `FilterSheet` + chip filter aktif.
 - Halaman detail `/sewa/[slug]` dan `/beli/[slug]` dengan ISR (`revalidate = 60`), `generateStaticParams`, galeri gambar `next/image`, tabel spesifikasi `specs`, status ketersediaan tanpa angka stok persis, produk serupa (maks 4), breadcrumbs, metadata Open Graph, dan JSON-LD `Product`.

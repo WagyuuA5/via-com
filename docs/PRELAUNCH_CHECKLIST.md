@@ -10,6 +10,7 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 - [ ] `phoneDisplay`: Ganti dengan nomor telepon kantor resmi.
 - [ ] `officeAddress`: Ganti dengan alamat kantor lengkap & kode pos.
 - [ ] `operatingHours`: Sesuaikan jam operasional layanan pelanggan.
+- [ ] `rfqResponseEta`: Sesuaikan estimasi waktu respons penawaran RFQ korporat (saat ini `"1×24 jam kerja"`).
 - [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
 
 ## 2. Logo Klien & Aset Visual
@@ -33,3 +34,4 @@ Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env
 ## 5. Halaman Legal & Kebijakan
 - [ ] Lengkapi isi resmi [kebijakan-privasi/page.tsx](file:///d:/V-com.id/src/app/(user)/kebijakan-privasi/page.tsx) (ditargetkan selesai di Fase 8).
 - [ ] Lengkapi isi resmi [syarat-ketentuan/page.tsx](file:///d:/V-com.id/src/app/(user)/syarat-ketentuan/page.tsx) (ditargetkan selesai di Fase 8).
+- [ ] Tinjau teks persetujuan pemrosesan data RFQ (`rfq.wizard.consentPrefix`) di [id.json](file:///d:/V-com.id/src/messages/id.json) dan [en.json](file:///d:/V-com.id/src/messages/en.json) bersama tim legal sebelum publikasi.
