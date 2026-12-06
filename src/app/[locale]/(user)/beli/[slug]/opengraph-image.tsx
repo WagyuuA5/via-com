@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getProductBySlug } from "@/features/catalog/queries";
+import { getProductDetailBySlug } from "@/features/catalog/queries";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -10,7 +10,7 @@ export default async function SaleProductOgImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await getProductDetailBySlug("buy", slug);
   const title = product?.name ?? "Jual Laptop & PC Bisnis";
   const brand = product?.brand ?? "V-com";
 

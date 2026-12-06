@@ -1,5 +1,13 @@
 # Changelog V-com.id
 
+## Fase 8 — Akun Lengkap, Halaman Statis/Legal, Kontak, Blog, SEO & i18n Berprefix
+- **i18n Berprefix (`localePrefix: 'as-needed'`):** Bahasa Indonesia di `/` dan Bahasa Inggris di `/en/...` (`src/lib/i18n/routing.ts`, `navigation.ts`, `src/app/[locale]/`, middleware gabungan Supabase + next-intl, proteksi `/akun`/`/checkout`/`/servis/baru` di kedua bahasa, `/admin` tetap ID & `/en/admin` diarahkan aman ke `/admin`, serta `npm run i18n:check`).
+- **Akun & Privasi (`0014_account_privacy.sql`, `src/features/account/`):** Dashboard `/akun` (4 KPI + aktivitas terbaru gabungan), `/akun/profil` (ubah profil, ganti password dengan verifikasi password lama, ubah email konfirmasi Supabase, keluar semua perangkat), dan `/akun/privasi` (RPC `create_privacy_request` selaras UU PDP).
+- **Halaman Statis & Legal (`src/features/content/`):** `/tentang`, `/syarat-ketentuan`, `/syarat-sewa`, `/kebijakan-privasi`, `/kebijakan-retur-garansi` lengkap dengan banner DRAF khusus dev/staging.
+- **Kontak (`0015_contact_messages.sql`, `src/features/contact/`):** `/kontak` dengan info perusahaan, peta Leaflet malas, tombol WhatsApp, dan form pesan terproteksi RPC `submit_contact_message` (5/hash/jam, 100 global/jam, honeypot, waktu isi minimum).
+- **Blog (`0016_blog.sql`, `src/features/blog/`):** `/blog` (paginasi 9/hal, filter tag, empty state ramah `/en/blog`), `/blog/[slug]` (`react-markdown` + `rehype-sanitize` anti-XSS, TOC otomatis, waktu baca, artikel terkait, JSON-LD `Article` + `BreadcrumbList`, dynamic OG image), serta 3 artikel dev seed (`04_blog_demo.sql`).
+- **SEO Teknis & Halaman Galat (`src/features/seo/`):** `sitemap.ts`, `robots.ts`, `manifest.ts`, `opengraph-image.tsx` (default + produk + blog), `icon.tsx`, `metadataBase` (`NEXT_PUBLIC_SITE_URL`), `noindex` halaman privat, serta `not-found.tsx`, `error.tsx`, `global-error.tsx`, dan `loading.tsx`.
+
 ## Fase 7 — Servis & Garansi
 - Migration `0013_service_warranty_workflow.sql`: enum `service_issue_category` & nilai `'cancelled'` pada `ticket_status`, perluasan kolom & constraint `service_tickets`/`ticket_events`, trigger pencatat status & trigger guard, hardening RLS & bucket privat `service-photos` (maks 5 MB, JPG/PNG/WEBP), RPC `create_service_ticket`, `add_ticket_photos`, `add_ticket_note`, `cancel_service_ticket`, `link_warranty_to_account`, serta `check_warranty_by_serial(p_serial, p_client_hash)` dengan tabel rate-limit `warranty_lookup_attempts` dan pembersihan berkala `pg_cron` (`vcom_cleanup_warranty_lookups`).
 - Dev seed `supabase/seed/dev/03_warranties_demo.sql` (`DEMO-SN-1001`, `DEMO-SN-1002`, `DEMO-SN-9001`).
