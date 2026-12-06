@@ -1,5 +1,5 @@
 -- =============================================================================
--- RLS Test 07: Blog Posts, Contact Messages & Privacy Requests (Rollback-Safe)
+-- RLS Test 07: Blog Posts, Contact Messages, Privacy & Role Escalation (Rollback-Safe)
 -- Project: v-com-id (xxygmrowmxiutzynbojl)
 -- =============================================================================
 DO $$
@@ -7,10 +7,13 @@ DECLARE
   v_ua uuid := '11111111-1111-4111-8111-111111111107';
   v_ub uuid := '22222222-2222-4222-8222-222222222207';
   v_anon_draft int;
+  v_anon_future int;
   v_anon_contacts int;
   v_anon_privacy int;
   v_contact_6th_limited boolean;
   v_b_privacy_cnt int;
+  v_privacy_dup_blocked boolean := false;
+  v_role_escalation_blocked boolean := false;
   v_report jsonb;
 BEGIN
   INSERT INTO auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -21,16 +24,37 @@ BEGIN
   INSERT INTO public.posts (locale, slug, title, excerpt, content_md, status)
   VALUES ('id', 'draft-uji-rls07', 'Judul Draft Rahasia', 'Ringkasan draft rahasia yang tidak boleh terlihat.', 'Isi artikel draft rahasia minimal 20 karakter.', 'draft');
 
+  INSERT INTO public.posts (locale, slug, title, excerpt, content_md, status, published_at)
+  VALUES ('id', 'future-uji-rls07', 'Judul Terjadwal Masa Depan', 'Ringkasan terjadwal.', 'Isi artikel terjadwal minimal 20 karakter.', 'published', now() + interval '2 days');
+
+  -- Privacy request & batas duplikat open
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ua::text, 'role', 'authenticated')::text, true);
   PERFORM public.create_privacy_request('export', 'Uji rls 07');
+  BEGIN
+    PERFORM public.create_privacy_request('export', 'Duplikat open');
+  EXCEPTION WHEN OTHERS THEN
+    v_privacy_dup_blocked := true;
+  END;
 
+  -- Eskalasi role ditolak
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    UPDATE public.profiles SET role = 'admin'::public.user_role WHERE id = v_ua;
+  EXCEPTION WHEN OTHERS THEN
+    v_role_escalation_blocked := true;
+  END;
+  RESET ROLE;
+
+  -- Isolasi privacy_requests antar user
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ub::text, 'role', 'authenticated')::text, true);
   SET LOCAL ROLE authenticated;
   SELECT count(*) INTO v_b_privacy_cnt FROM public.privacy_requests WHERE user_id = v_ua;
   RESET ROLE;
 
+  -- Anon checks + batas laju pesan kontak
   SET LOCAL ROLE anon;
   SELECT count(*) INTO v_anon_draft FROM public.posts WHERE slug = 'draft-uji-rls07';
+  SELECT count(*) INTO v_anon_future FROM public.posts WHERE slug = 'future-uji-rls07';
   SELECT count(*) INTO v_anon_contacts FROM public.contact_messages;
   SELECT count(*) INTO v_anon_privacy FROM public.privacy_requests;
   FOR i IN 1..5 LOOP
@@ -40,10 +64,12 @@ BEGIN
   RESET ROLE;
 
   v_report := jsonb_build_object(
-    'anon_blocked_from_draft_posts', CASE WHEN v_anon_draft = 0 THEN 'PASS' ELSE 'FAIL' END,
-    'anon_blocked_from_contacts_and_privacy', CASE WHEN v_anon_contacts = 0 AND v_anon_privacy = 0 THEN 'PASS' ELSE 'FAIL' END,
-    'contact_rate_limit_works', CASE WHEN v_contact_6th_limited THEN 'PASS' ELSE 'FAIL' END,
-    'cross_user_privacy_request_blocked', CASE WHEN v_b_privacy_cnt = 0 THEN 'PASS' ELSE 'FAIL' END
+    '01_anon_blocked_from_draft_and_future_posts', CASE WHEN v_anon_draft = 0 AND v_anon_future = 0 THEN 'PASS' ELSE 'FAIL' END,
+    '02_anon_blocked_from_contacts_and_privacy', CASE WHEN v_anon_contacts = 0 AND v_anon_privacy = 0 THEN 'PASS' ELSE 'FAIL' END,
+    '03_contact_rate_limit_5_per_hour', CASE WHEN v_contact_6th_limited THEN 'PASS' ELSE 'FAIL' END,
+    '04_cross_user_privacy_request_blocked', CASE WHEN v_b_privacy_cnt = 0 THEN 'PASS' ELSE 'FAIL' END,
+    '05_duplicate_open_privacy_request_blocked', CASE WHEN v_privacy_dup_blocked THEN 'PASS' ELSE 'FAIL' END,
+    '06_role_escalation_blocked', CASE WHEN v_role_escalation_blocked THEN 'PASS' ELSE 'FAIL' END
   );
 
   RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;

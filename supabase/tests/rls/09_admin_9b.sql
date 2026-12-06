@@ -148,13 +148,28 @@ BEGIN
   END;
   RESET ROLE;
 
-  -- D.11: admin dengan aal1 ditolak saat admin_mfa_required = true
+  -- D.11: admin dengan aal1 ditolak pada SETIAP keluarga RPC 9B saat admin_mfa_required = true
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   SET LOCAL ROLE authenticated;
+  DECLARE
+    v_aal1_rfq_blocked boolean := false;
+    v_aal1_order_blocked boolean := false;
+    v_aal1_delivery_blocked boolean := false;
+    v_aal1_note_blocked boolean := false;
   BEGIN
-    PERFORM public.admin_quote_rfq(v_rfq_id, jsonb_build_array(jsonb_build_object('rfq_item_id', v_rfq_item_id, 'unit_price_quoted', 100000)));
-  EXCEPTION WHEN OTHERS THEN
-    v_mfa_aal1_blocked := true;
+    BEGIN
+      PERFORM public.admin_quote_rfq(v_rfq_id, jsonb_build_array(jsonb_build_object('rfq_item_id', v_rfq_item_id, 'unit_price_quoted', 100000)));
+    EXCEPTION WHEN OTHERS THEN v_aal1_rfq_blocked := true; END;
+    BEGIN
+      PERFORM public.admin_verify_payment(v_ord1.id, true, v_ord1.total, 'aal1');
+    EXCEPTION WHEN OTHERS THEN v_aal1_order_blocked := true; END;
+    BEGIN
+      PERFORM public.admin_upsert_delivery_zone(jsonb_build_object('city','Jakarta Selatan','district','Uji AAL1','province','DKI Jakarta','base_fee',10000,'eta_days_min',1,'eta_days_max',2));
+    EXCEPTION WHEN OTHERS THEN v_aal1_delivery_blocked := true; END;
+    BEGIN
+      PERFORM public.admin_add_internal_note('rfq', v_rfq_id, 'aal1 note');
+    EXCEPTION WHEN OTHERS THEN v_aal1_note_blocked := true; END;
+    v_mfa_aal1_blocked := v_aal1_rfq_blocked AND v_aal1_order_blocked AND v_aal1_delivery_blocked AND v_aal1_note_blocked;
   END;
   RESET ROLE;
 
