@@ -211,10 +211,15 @@ export type Database = {
       orders: {
         Row: {
           address_id: string | null
+          address_snapshot: Json | null
           created_at: string
+          customer_note: string | null
+          expires_at: string | null
           id: string
           notes: string | null
           order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
           payment_status: string
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
@@ -226,10 +231,15 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address_id?: string | null
+          address_snapshot?: Json | null
           created_at?: string
+          customer_note?: string | null
+          expires_at?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          payment_code?: number | null
+          payment_proof_path?: string | null
           payment_status?: string
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
@@ -240,10 +250,15 @@ export type Database = {
         }
         Update: {
           address_id?: string | null
+          address_snapshot?: Json | null
           created_at?: string
+          customer_note?: string | null
+          expires_at?: string | null
           id?: string
           notes?: string | null
           order_number?: string
+          payment_code?: number | null
+          payment_proof_path?: string | null
           payment_status?: string
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
@@ -269,6 +284,52 @@ export type Database = {
           },
         ]
       }
+      orders_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          from_status: Database["public"]["Enums"]["order_status"] | null
+          id: string
+          note: string | null
+          order_id: string
+          to_status: Database["public"]["Enums"]["order_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          from_status?: Database["public"]["Enums"]["order_status"] | null
+          id?: string
+          note?: string | null
+          order_id: string
+          to_status: Database["public"]["Enums"]["order_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          from_status?: Database["public"]["Enums"]["order_status"] | null
+          id?: string
+          note?: string | null
+          order_id?: string
+          to_status?: Database["public"]["Enums"]["order_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_events_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           brand: string
@@ -284,6 +345,7 @@ export type Database = {
           sale_price: number | null
           slug: string
           specs: NonNullable<Json>
+          stock_sale: number
           updated_at: string
         }
         ComputedFields: never
@@ -301,6 +363,7 @@ export type Database = {
           sale_price?: number | null
           slug: string
           specs?: NonNullable<Json>
+          stock_sale?: number
           updated_at?: string
         }
         Update: {
@@ -317,6 +380,7 @@ export type Database = {
           sale_price?: number | null
           slug?: string
           specs?: NonNullable<Json>
+          stock_sale?: number
           updated_at?: string
         }
         Relationships: [
@@ -742,6 +806,34 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_order: {
+        Args: { p_note?: string; p_order_id: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          created_at: string
+          customer_note: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       cancel_rfq: {
         Args: { p_note?: string; p_rfq_id: string }
         Returns: {
@@ -783,6 +875,39 @@ export type Database = {
           status: string
         }[]
       }
+      create_order: {
+        Args: { p_address_id: string; p_items: Json; p_note?: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          created_at: string
+          customer_note: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      expire_own_stale_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      expire_stale_orders: { Args: Record<PropertyKey, never>; Returns: number }
       generate_order_number: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -821,6 +946,34 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "rfq"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      submit_payment_proof: {
+        Args: { p_order_id: string; p_path: string }
+        Returns: {
+          address_id: string | null
+          address_snapshot: Json | null
+          created_at: string
+          customer_note: string | null
+          expires_at: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          payment_code: number | null
+          payment_proof_path: string | null
+          payment_status: string
+          shipping_fee: number
+          status: Database["public"]["Enums"]["order_status"]
+          subtotal: number
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
           isOneToOne: true
           isSetofReturn: false
         }

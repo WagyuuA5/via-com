@@ -264,3 +264,12 @@ VALUES
   ((SELECT id FROM public.products WHERE slug = 'lenovo-thinkstation-p3-tower'), 15, 4, 140000, 1900000, 2, 30),
   ((SELECT id FROM public.products WHERE slug = 'lg-ultrafine-27up850n-4k'), 60, 42, 22000, 290000, 5, 30)
 ON CONFLICT (product_id) DO NOTHING;
+
+-- Stok jual (stock_sale) untuk produk B2C (khusus dev)
+UPDATE public.products
+SET stock_sale = CASE
+  WHEN slug = 'apple-macbook-pro-16-m3-max' THEN 0
+  WHEN slug = 'dell-latitude-7440' THEN 3
+  ELSE 15
+END
+WHERE is_for_sale = true;
