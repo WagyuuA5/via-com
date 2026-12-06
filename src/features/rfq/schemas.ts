@@ -116,9 +116,8 @@ export const rfqSubmitSchema = rfqStep1Schema
   .merge(rfqStep3Schema)
   .extend({
     consentAccepted: z.literal(true, {
-      errorMap: () => ({
-        message: "Anda wajib menyetujui pemrosesan data untuk mengirim penawaran.",
-      }),
+      message:
+        "Anda wajib menyetujui pemrosesan data untuk mengirim penawaran.",
     }),
   });
 
