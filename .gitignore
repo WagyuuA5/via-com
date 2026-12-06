@@ -39,3 +39,6 @@ next-env.d.ts
 # Supabase local temp
 supabase/.temp
 supabase/.branches
+
+# Local email preview output
+.email-preview/

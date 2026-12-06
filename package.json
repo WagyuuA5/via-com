@@ -17,6 +17,8 @@
     "test:e2e:public": "node -e \"process.env.E2E_READ_ONLY='1'; require('child_process').execSync('npx playwright test tests/e2e/public-flows.spec.ts tests/e2e/a11y.spec.ts', { stdio: 'inherit' })\"",
     "db:test": "node scripts/run-rls-tests.mjs",
     "db:test:list": "node scripts/print-rls-tests.mjs",
+    "email:preview": "node scripts/email-preview.mjs",
+    "check:prelaunch": "node scripts/check-prelaunch.mjs",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
