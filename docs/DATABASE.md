@@ -160,4 +160,19 @@ WHERE id = (
         UPDATE public.app_settings SET value = 'false'::jsonb, updated_at = now() WHERE key = 'admin_mfa_required';
         ```
      3. Admin dapat login ulang ke `/admin/keamanan` dengan sesi `AAL1`, menghapus faktor TOTP lama yang hilang, mendaftarkan authenticator baru hingga `AAL2`, lalu mengaktifkan kembali `admin_mfa_required = true`.
+8. **Transaksi Admin Fase 9B — RFQ, Pesanan, Pengantaran & Buku Besar Stok (`0020`, `0021`, `0022`):**
+   - **Buku besar stok (`0020_stock_ledger_complete.sql`):** setiap perubahan `products.stock_sale` dicatat ke `stock_movements` (`initial`, `order:<order_number>`, `cancel:<order_number>`, `expire:<order_number>`, `admin_cancel:<order_number>`, dan penyesuaian admin); fungsi `public.reconcile_sale_stock()` memverifikasi `diff = 0`.
+   - **Tabel `internal_notes` (`0021`):** append-only khusus admin (`trg_prevent_internal_note_mutation`), ditulis lewat `admin_add_internal_note(p_entity_type, p_entity_id, p_note)`.
+   - **Pengaturan non-publik 9B (`0021`):** `delivery_schedule` (sumber tunggal hari layanan ISO 1–7, jendela waktu, `max_advance_days`, `holidays` untuk `set_delivery_preference` dan `admin_confirm_delivery`), `rfq_quote_validity_days` (default 14 hari), dan `commerce_settings` (`bank_accounts`, `invoice_seller`, `prices_include_tax`, `return_policy_summary`). Akses pelanggan lewat RPC `get_payment_instructions(p_order_id)` (khusus pemilik pesanan `pending`) dan `get_commerce_public()` (`authenticated`).
+   - **Matriks Transisi RFQ (`0022`):**
+     - `submitted` → `quoted` (via `admin_quote_rfq`), `rejected`, `cancelled`
+     - `quoted` → `negotiating`, `cancelled`, `expired` (atau `accepted`/`rejected` oleh pemohon via `respond_to_quote`, atau `expired` otomatis via `pg_cron` `vcom_expire_stale_quotes` tiap jam)
+     - `negotiating` → `quoted` (revisi menaikkan `quote_version` & menyimpan snapshot JSONB di `rfq_events.metadata`), `rejected`, `cancelled`
+     - `accepted`, `rejected`, `cancelled`, `expired` = status akhir.
+     - **Satuan harga RFQ:** `rfq_items.unit_price_quoted` adalah **IDR per unit per hari**; `quoted_total` dihitung di server = `SUM(ROUND(unit_price_quoted * quantity * duration_days, 0)) + SUM(adjustments.amount)`.
+   - **Matriks Transisi Pesanan (`0022`):**
+     - `pending` (`proof_submitted`) → `admin_verify_payment(approve=true)` → `processing` (`paid`); `approve=false` → tetap `pending` (`failed`, pelanggan boleh unggah ulang via `submit_payment_proof`). Aturan nominal: `p_received_amount < total` ditolak; `p_received_amount > total` ditolak kecuali `p_note` ≥ 5 karakter menjelaskan selisih.
+     - `processing` → `shipped` (wajib kurir & resi, atau `"Kurir Internal"` dengan catatan) → `delivered` (via `admin_update_order_status`).
+     - Pembatalan admin (`admin_cancel_order`): hanya sebelum `shipped`, mengembalikan stok + catat `stock_movements`; bila sudah `paid`, penandaan `refunded` wajib melalui langkah terpisah `admin_mark_refunded(p_order_id, p_amount, p_note)`.
+   - **Daftar RPC Admin 9B (`SECURITY DEFINER`, `is_admin()`, audit log):** `admin_add_internal_note`, `admin_upsert_delivery_zone`, `admin_set_zone_active`, `admin_quote_rfq`, `admin_set_rfq_status`, `admin_verify_payment`, `admin_update_order_status`, `admin_cancel_order`, `admin_mark_refunded`, `admin_confirm_delivery`.
 

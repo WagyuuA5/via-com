@@ -31,7 +31,8 @@ Setiap file SQL di dalam `supabase/tests/rls/` bersifat **100% rollback-safe**: 
 5. `05_delivery.sql` — Baca publik `delivery_zones`, isolasi `addresses`, validasi koordinat, dan RPC `set_delivery_preference` (tolak Minggu & silang pengguna).
 6. `06_service_warranty.sql` — Isolasi `service_tickets` & `warranties`, blokir insert langsung, dan rate-limit `check_warranty_by_serial`.
 7. `07_content.sql` — Blokir artikel `draft`, isolasi `contact_messages` & `privacy_requests`, serta rate-limit `submit_contact_message`.
-8. `08_admin_9a.sql` — *(Ditambahkan di Fase 9A)* Guard MFA `is_admin()` (`aal1` vs `aal2`), `admin_audit_logs` append-only, atomisitas `admin_upsert_product`, `admin_adjust_stock`, dan whitelist `app_settings`.
+8. `08_admin_9a.sql` — Guard MFA `is_admin()` (`aal1` vs `aal2`), `admin_audit_logs` & `stock_movements` append-only/no-direct-insert, lockout guard `admin_mfa_required`, storage bucket `product-images`, atomisitas `admin_upsert_product`, `admin_adjust_stock`, dan whitelist `app_settings`.
+9. `09_admin_9b.sql` — *(Ditambahkan di Fase 9B)* Seluruh RPC transaksi admin 9B (`admin_quote_rfq`, `admin_set_rfq_status`, `expire_stale_quotes`, `admin_verify_payment`, `admin_update_order_status`, `admin_cancel_order`, `admin_mark_refunded`, `admin_confirm_delivery`, `admin_upsert_delivery_zone`, `get_payment_instructions`), rekonsiliasi buku besar stok (`reconcile_sale_stock`), jadwal dinamis, MFA AAL2, dan alur E2E RFQ & Pesanan.
 
 ### Cara Menjalankan Skrip Tes RLS
 1. **Melalui SQL Editor Supabase (`v-com-id` / `xxygmrowmxiutzynbojl`):**
