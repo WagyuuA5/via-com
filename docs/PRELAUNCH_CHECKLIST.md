@@ -11,6 +11,10 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 - [ ] `officeAddress`: Ganti dengan alamat kantor lengkap & kode pos.
 - [ ] `operatingHours`: Sesuaikan jam operasional layanan pelanggan.
 - [ ] `rfqResponseEta`: Sesuaikan estimasi waktu respons penawaran RFQ korporat (saat ini `"1×24 jam kerja"`).
+- [ ] `pricesIncludeTax`: Tentukan kebijakan PPN (`true` / `false` / `null`) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] `bankTransfer`: Ganti nama bank, nomor rekening, dan atas nama rekening resmi perusahaan di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] `invoiceSeller`: Lengkapi badan usaha, NPWP, alamat, email, dan telepon penjual pada invoice di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] `returnPolicySummary`: Verifikasi teks kebijakan pengembalian pembelian B2C bersama tim legal.
 - [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
 
 ## 2. Logo Klien & Aset Visual

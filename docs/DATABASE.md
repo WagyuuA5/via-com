@@ -48,8 +48,9 @@ erDiagram
 | `public.rfq_items` | Daftar item produk dalam satu RFQ (qty 1..1000, maks 30 item/RFQ). | `trg_enforce_rfq_items_limit`, `set_rfq_items_updated_at` |
 | `public.rfq_events` | Log otomatis setiap perubahan status RFQ. | Diisi otomatis oleh `trg_log_rfq_status_event` |
 | `public.addresses` | Alamat pengiriman tersimpan milik user. | `set_addresses_updated_at` |
-| `public.orders` | Pesanan pembelian laptop/PC (B2C). | `order_number` (`ORD-YYYY-000001`), `set_orders_updated_at` |
-| `public.order_items` | Snapshot nama & harga item saat checkout. | — |
+| `public.orders` | Pesanan pembelian laptop/PC (B2C) dengan `expires_at`, `payment_code` (1..999), `payment_proof_path`, `address_snapshot`. | `order_number` (`ORD-YYYY-000001`), `trg_guard_order_mutation`, `trg_log_order_status_event`, `set_orders_updated_at` |
+| `public.order_items` | Snapshot nama & harga item saat checkout (tulis hanya lewat RPC/admin). | — |
+| `public.orders_events` | Log otomatis setiap perubahan status pesanan. | Diisi otomatis oleh `trg_log_order_status_event` |
 | `public.delivery_zones` | Zona pengantaran Jabodetabek (`city`, `district`, tarif dasar, per-km, ETA). | `set_delivery_zones_updated_at` |
 | `public.service_tickets` | Tiket permintaan servis perangkat. | `ticket_number` (`SRV-YYYY-000001`), `set_service_tickets_updated_at` |
 | `public.ticket_events` | Log progres dan catatan penanganan tiket servis. | — |
@@ -60,6 +61,10 @@ erDiagram
 - `public.check_warranty_by_serial(p_serial_number text)`: RPC publik terbatas yang hanya mengembalikan `serial_number`, `status`, `end_date`, dan `is_valid` tanpa data pelanggan.
 - `public.cancel_rfq(p_rfq_id uuid, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik RFQ untuk membatalkan dari status `submitted` atau `quoted` → `cancelled`.
 - `public.respond_to_quote(p_rfq_id uuid, p_accept boolean, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik RFQ untuk menerima (`accepted`) atau menolak (`rejected`) penawaran saat status `quoted` dan belum melewati `quote_valid_until`.
+- `public.create_order(p_address_id uuid, p_items jsonb, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated`. Mengunci stok (`FOR UPDATE`) dan mengurangi `products.stock_sale` secara atomik, membaca harga dari DB, menghitung ongkir dari `delivery_zones` + `payment_code` (1..999), dan membatasi maks 5 pending sekaligus & 10 order/24 jam.
+- `public.cancel_order(p_order_id uuid, p_note text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik saat `pending` (`unpaid`/`proof_submitted`), mengembalikan `stock_sale`.
+- `public.submit_payment_proof(p_order_id uuid, p_path text)`: `SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated` pemilik, validasi prefix `<user_id>/<order_id>/` pada bucket `payment-proofs`.
+- `public.expire_stale_orders()` (internal, `EXECUTE` dicabut dari `anon`/`authenticated`) & `public.expire_own_stale_orders()` (lazy expiration per user saat membuka daftar/detail pesanan & dipanggil otomatis di awal `create_order()`). *Catatan keterbatasan lazy expiration:* pesanan kedaluwarsa yang belum diakses kembali baru dilepas stoknya saat ada checkout berikutnya atau saat pemilik membuka daftar pesanan; dapat dijadwalkan rutin via `pg_cron` di produksi.
 
 ---
 

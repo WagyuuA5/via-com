@@ -1,5 +1,10 @@
 # Changelog V-com.id
 
+## Fase 5 — Keranjang, Checkout, & Riwayat Pesanan (B2C)
+- Migration `0011_orders_workflow.sql`: `products.stock_sale`, kolom pembayaran & snapshot alamat pada `orders`, tabel `orders_events` + trigger otomatis, trigger guard `trg_guard_order_mutation`, hardening RLS `orders`/`order_items`, RPC `create_order`, `cancel_order`, `submit_payment_proof`, `expire_stale_orders`, `expire_own_stale_orders`, serta bucket privat `payment-proofs` (maks 5 MB, JPG/PNG/PDF).
+- Modul Keranjang (`src/features/cart/`): `CartProvider` sinkron antar tab (`localStorage` tahan data rusak), mini-cart `Sheet` + badge header, tombol "Tambah ke Keranjang" di `/beli/[slug]`, dan halaman `/keranjang` dengan validasi harga/stok server.
+- Modul Pesanan (`src/features/orders/`): antarmuka `PaymentProvider` (`manual-transfer`), `getShippingQuote` Jabodetabek, manajemen alamat `/akun/alamat`, checkout `/checkout`, instruksi bayar & unggah bukti `/akun/pesanan/[id]/bayar`, riwayat & detail `/akun/pesanan`, dan invoice siap cetak `/akun/pesanan/[id]/invoice`.
+
 ## Fase 4 — Alur RFQ Sewa Korporat
 - Migration `0010_rfq_workflow.sql`: tabel `rfq_events` + trigger pencatatan otomatis, RPC `cancel_rfq()` dan `respond_to_quote()` (`SECURITY DEFINER`, `SET search_path = ''`), trigger pengaman mutasi kolom sensitif, batas laju 5 RFQ/24 jam, constraint panjang teks/durasi/qty/maks 30 item, dan hardening RLS `rfq` & `rfq_items`.
 - Wizard RFQ 4 langkah mobile-first di `/penawaran` (`src/features/rfq/components/rfq-wizard.tsx`) dengan draf `localStorage` aman (tanpa NPWP/file), prefill `?produk=<slug>` & profil, unggah dokumen privat (validasi MIME + ekstensi + 5 MB di server), validasi ulang produk di Server Action, dan halaman konfirmasi bernomor referensi.

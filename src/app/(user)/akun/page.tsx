@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { FileText } from "lucide-react";
+import { FileText, MapPin, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { LogoutButton } from "@/features/auth/components/logout-button";
@@ -9,6 +9,7 @@ import { LogoutButton } from "@/features/auth/components/logout-button";
 export default async function AccountPage() {
   const t = await getTranslations("auth");
   const tRfq = await getTranslations("rfq.account");
+  const tOrders = await getTranslations("orders");
   const { user, profile } = await getCurrentUserProfile();
 
   if (!user) {
@@ -70,6 +71,20 @@ export default async function AccountPage() {
             <Link href="/akun/penawaran">
               <FileText className="h-4 w-4" aria-hidden="true" />
               <span>{tRfq("menuLink")}</span>
+            </Link>
+          </Button>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/akun/pesanan">
+              <Package className="h-4 w-4" aria-hidden="true" />
+              <span>{tOrders("menuOrdersLink")}</span>
+            </Link>
+          </Button>
+
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/akun/alamat">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <span>{tOrders("menuAddressesLink")}</span>
             </Link>
           </Button>
 
