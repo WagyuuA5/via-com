@@ -665,51 +665,108 @@ export type Database = {
       }
       service_tickets: {
         Row: {
+          address_id: string | null
           brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
           created_at: string
           device_type: string
           id: string
           images: string[]
           issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
           serial_number: string | null
           status: Database["public"]["Enums"]["ticket_status"]
           ticket_number: string
+          ticket_type: string
           updated_at: string
           user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
         }
         ComputedFields: never
         Insert: {
+          address_id?: string | null
           brand: string
+          category?: Database["public"]["Enums"]["service_issue_category"]
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           device_type: string
           id?: string
           images?: string[]
           issue_description: string
+          model?: string | null
+          photos?: string[]
+          pickup_method?: string
+          preferred_date?: string | null
+          rfq_id?: string | null
           serial_number?: string | null
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_number?: string
+          ticket_type?: string
           updated_at?: string
           user_id: string
+          warranty_id?: string | null
+          warranty_status_at_submission?: string | null
         }
         Update: {
+          address_id?: string | null
           brand?: string
+          category?: Database["public"]["Enums"]["service_issue_category"]
+          contact_name?: string | null
+          contact_phone?: string | null
           created_at?: string
           device_type?: string
           id?: string
           images?: string[]
           issue_description?: string
+          model?: string | null
+          photos?: string[]
+          pickup_method?: string
+          preferred_date?: string | null
+          rfq_id?: string | null
           serial_number?: string | null
           status?: Database["public"]["Enums"]["ticket_status"]
           ticket_number?: string
+          ticket_type?: string
           updated_at?: string
           user_id?: string
+          warranty_id?: string | null
+          warranty_status_at_submission?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "service_tickets_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_tickets_rfq_id_fkey"
+            columns: ["rfq_id"]
+            isOneToOne: false
+            referencedRelation: "rfq"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "service_tickets_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_tickets_warranty_id_fkey"
+            columns: ["warranty_id"]
+            isOneToOne: false
+            referencedRelation: "warranties"
             referencedColumns: ["id"]
           },
         ]
@@ -718,6 +775,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          event_type: string
           id: string
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
@@ -727,6 +785,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          event_type?: string
           id?: string
           note: string
           status: Database["public"]["Enums"]["ticket_status"]
@@ -735,6 +794,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          event_type?: string
           id?: string
           note?: string
           status?: Database["public"]["Enums"]["ticket_status"]
@@ -819,11 +879,82 @@ export type Database = {
           },
         ]
       }
+      warranty_lookup_attempts: {
+        Row: {
+          client_hash: string
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_hash: string
+          created_at?: string
+          id?: never
+        }
+        Update: {
+          client_hash?: string
+          created_at?: string
+          id?: never
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      add_ticket_note: {
+        Args: { p_note: string; p_ticket_id: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          event_type: string
+          id: string
+          note: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ticket_events"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      add_ticket_photos: {
+        Args: { p_paths: string[]; p_ticket_id: string }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       cancel_order: {
         Args: { p_note?: string; p_order_id: string }
         Returns: {
@@ -886,14 +1017,54 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      check_warranty_by_serial: {
-        Args: { p_serial_number: string }
+      cancel_service_ticket: {
+        Args: { p_note?: string; p_ticket_id: string }
         Returns: {
-          end_date: string
-          is_valid: boolean
-          serial_number: string
-          status: string
-        }[]
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      check_warranty_by_serial:
+        | { Args: { p_client_hash: string; p_serial: string }; Returns: Json }
+        | {
+            Args: { p_serial_number: string }
+            Returns: {
+              end_date: string
+              is_valid: boolean
+              serial_number: string
+              status: string
+            }[]
+          }
+      cleanup_old_warranty_lookups: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       create_order: {
         Args: { p_address_id: string; p_items: Json; p_note?: string }
@@ -925,6 +1096,55 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_service_ticket: {
+        Args: {
+          p_address_id?: string
+          p_brand: string
+          p_category?: Database["public"]["Enums"]["service_issue_category"]
+          p_contact_name?: string
+          p_contact_phone?: string
+          p_device_type: string
+          p_issue_description?: string
+          p_model?: string
+          p_pickup_method?: string
+          p_preferred_date?: string
+          p_rfq_id?: string
+          p_serial_number?: string
+          p_ticket_type: string
+          p_warranty_id?: string
+        }
+        Returns: {
+          address_id: string | null
+          brand: string
+          category: Database["public"]["Enums"]["service_issue_category"]
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          device_type: string
+          id: string
+          images: string[]
+          issue_description: string
+          model: string | null
+          photos: string[]
+          pickup_method: string
+          preferred_date: string | null
+          rfq_id: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          ticket_number: string
+          ticket_type: string
+          updated_at: string
+          user_id: string
+          warranty_id: string | null
+          warranty_status_at_submission: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_tickets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       expire_own_stale_orders: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -940,6 +1160,10 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      link_warranty_to_account: {
+        Args: { p_order_number: string; p_serial: string }
+        Returns: Json
+      }
       respond_to_quote: {
         Args: { p_accept: boolean; p_note?: string; p_rfq_id: string }
         Returns: {
@@ -1051,6 +1275,15 @@ export type Database = {
         | "rejected"
         | "cancelled"
         | "expired"
+      service_issue_category:
+        | "tidak_menyala"
+        | "layar"
+        | "baterai_pengisian"
+        | "kinerja_lambat"
+        | "keyboard_touchpad"
+        | "jaringan"
+        | "kerusakan_fisik"
+        | "lainnya"
       ticket_status:
         | "open"
         | "diagnosing"
@@ -1058,6 +1291,7 @@ export type Database = {
         | "repairing"
         | "done"
         | "closed"
+        | "cancelled"
       user_role: "user" | "admin"
     }
     CompositeTypes: {
@@ -1205,6 +1439,16 @@ export const Constants = {
         "cancelled",
         "expired",
       ],
+      service_issue_category: [
+        "tidak_menyala",
+        "layar",
+        "baterai_pengisian",
+        "kinerja_lambat",
+        "keyboard_touchpad",
+        "jaringan",
+        "kerusakan_fisik",
+        "lainnya",
+      ],
       ticket_status: [
         "open",
         "diagnosing",
@@ -1212,6 +1456,7 @@ export const Constants = {
         "repairing",
         "done",
         "closed",
+        "cancelled",
       ],
       user_role: ["user", "admin"],
     },
