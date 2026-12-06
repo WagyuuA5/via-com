@@ -19,6 +19,7 @@
     "db:test:list": "node scripts/print-rls-tests.mjs",
     "email:preview": "node scripts/email-preview.mjs",
     "check:prelaunch": "node scripts/check-prelaunch.mjs",
+    "check:deployed": "node scripts/check-deployed.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "i18n:check": "node scripts/check-i18n-parity.mjs",
     "format": "prettier --write .",

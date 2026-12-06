@@ -57,7 +57,20 @@ if (targetSupabaseUrl && !allowlist.includes(targetSupabaseUrl)) {
   );
 }
 
-const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3005";
+const baseURL =
+  process.env.BASE_URL ?? process.env.E2E_BASE_URL ?? "http://localhost:3005";
+
+// Jika mode tulis (E2E_ALLOW_WRITES=1), tolak BASE_URL di luar localhost/127.0.0.1
+if (!isReadOnlyMode) {
+  const isLocalBase =
+    baseURL.startsWith("http://localhost:") ||
+    baseURL.startsWith("http://127.0.0.1:");
+  if (!isLocalBase) {
+    throw new Error(
+      `[PLAYWRIGHT SAFETY GUARD] Ditolak: mode tulis (E2E_ALLOW_WRITES=1) tidak boleh diarahkan ke URL non-lokal (${baseURL}). Gunakan E2E_READ_ONLY=1 untuk verifikasi deploy.`
+    );
+  }
+}
 
 export default defineConfig({
   testDir: "./tests/e2e",
