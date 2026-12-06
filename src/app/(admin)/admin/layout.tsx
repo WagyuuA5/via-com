@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { LayoutDashboard, ShieldCheck } from "lucide-react";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { getCurrentUserProfile } from "@/features/auth/queries";
 import { BRAND } from "@/lib/constants";
 import idMessages from "@/messages/id.json";
 
@@ -17,11 +19,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AdminLayout({
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Pertahanan berlapis di sisi server (tidak hanya mengandalkan middleware)
+  const { user, profile } = await getCurrentUserProfile();
+  if (!user) {
+    redirect("/login?next=/admin");
+  }
+  if (profile?.role !== "admin") {
+    redirect("/");
+  }
+
   return (
     <NextIntlClientProvider locale="id" messages={idMessages}>
       <div className="flex min-h-screen bg-surface-muted text-foreground">

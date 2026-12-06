@@ -7,9 +7,12 @@ import {
   PUBLIC_STATIC_PATHS,
 } from "../sitemap-builder";
 
+const EXCLUDED_TOP_NAMESPACES = new Set(["admin", "adminLayout"]);
+
 function collectKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   const keys: string[] = [];
   for (const [k, v] of Object.entries(obj)) {
+    if (!prefix && EXCLUDED_TOP_NAMESPACES.has(k)) continue;
     const full = prefix ? `${prefix}.${k}` : k;
     if (v !== null && typeof v === "object" && !Array.isArray(v)) {
       keys.push(...collectKeys(v as Record<string, unknown>, full));

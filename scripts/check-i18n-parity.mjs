@@ -1,9 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Namespace khusus panel Admin dikecualikan karena /admin hanya Bahasa Indonesia.
+const EXCLUDED_TOP_NAMESPACES = new Set(["admin", "adminLayout"]);
+
 function collectKeys(obj, prefix = "") {
   const keys = [];
   for (const [k, v] of Object.entries(obj)) {
+    if (!prefix && EXCLUDED_TOP_NAMESPACES.has(k)) continue;
     const full = prefix ? `${prefix}.${k}` : k;
     if (v !== null && typeof v === "object" && !Array.isArray(v)) {
       keys.push(...collectKeys(v, full));
@@ -37,4 +41,6 @@ if (missingInEn.length > 0 || missingInId.length > 0) {
   process.exit(1);
 }
 
-console.log(`i18n parity check OK (${idKeys.size} keys matched in id.json & en.json).`);
+console.log(
+  `i18n parity check OK (${idKeys.size} public/user keys matched; excluded admin-only namespaces: ${[...EXCLUDED_TOP_NAMESPACES].join(", ")}).`
+);
