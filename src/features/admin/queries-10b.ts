@@ -1,0 +1,120 @@
+import { createClient } from "@/lib/supabase/server";
+
+export interface EmailOutboxRow {
+  id: string;
+  idempotency_key: string;
+  template: string;
+  to_email: string;
+  locale: string;
+  payload: Record<string, unknown>;
+  status: "queued" | "sending" | "sent" | "failed" | "skipped";
+  attempts: number;
+  last_error: string | null;
+  available_at: string;
+  created_at: string;
+  sent_at: string | null;
+}
+
+export interface PrelaunchCheckItem {
+  key: string;
+  label: string;
+  status: "ok" | "warn" | "block";
+  detail: string;
+  fix_path: string;
+}
+
+export interface PrelaunchStatusData {
+  checks: PrelaunchCheckItem[];
+  demo_counts: {
+    products: number;
+    posts: number;
+    warranties: number;
+  };
+}
+
+export async function listAdminEmailOutbox(filters?: {
+  status?: string;
+  template?: string;
+  q?: string;
+}): Promise<EmailOutboxRow[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("email_outbox" as never)
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (filters?.status && filters.status !== "all") {
+    query = query.eq("status", filters.status);
+  }
+  if (filters?.template && filters.template !== "all") {
+    query = query.eq("template", filters.template);
+  }
+  if (filters?.q?.trim()) {
+    query = query.ilike("to_email", `%${filters.q.trim()}%`);
+  }
+
+  const { data } = await query;
+  return (data ?? []) as unknown as EmailOutboxRow[];
+}
+
+export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc(
+    "admin_prelaunch_status" as never
+  );
+
+  const dbStatus: PrelaunchStatusData =
+    !error && data
+      ? (data as unknown as PrelaunchStatusData)
+      : {
+          checks: [],
+          demo_counts: { products: 0, posts: 0, warranties: 0 },
+        };
+
+  // Cek sisi aplikasi dari environment variables (TANPA menampilkan nilai rahasia)
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  const saltLen = (process.env.WARRANTY_HASH_SALT ?? "").trim().length;
+  const turnstileReady =
+    Boolean((process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim()) &&
+    Boolean((process.env.TURNSTILE_SECRET_KEY ?? "").trim());
+
+  const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "env_site_url",
+      label: "Domain kanonis NEXT_PUBLIC_SITE_URL bukan localhost",
+      status:
+        siteUrl.startsWith("https://") && !siteUrl.includes("localhost")
+          ? "ok"
+          : "block",
+      detail: siteUrl
+        ? "Terisi (pastikan menggunakan https://v-com.id di produksi)."
+        : "Belum diisi di environment variable Vercel.",
+      fix_path: "/admin/peluncuran",
+    },
+    {
+      key: "env_warranty_salt",
+      label: "WARRANTY_HASH_SALT terisi >= 32 karakter",
+      status: saltLen >= 32 ? "ok" : "block",
+      detail:
+        saltLen >= 32
+          ? "Panjang memenuhi syarat (>= 32 karakter)."
+          : "Belum memenuhi 32 karakter (wajib di produksi).",
+      fix_path: "/admin/peluncuran",
+    },
+    {
+      key: "env_turnstile",
+      label: "Cloudflare Turnstile (site key + secret key) terkonfigurasi",
+      status: turnstileReady ? "ok" : "warn",
+      detail: turnstileReady
+        ? "Keduanya terdeteksi aktif di server."
+        : "Belum diisi — wajib dilengkapi sebelum membuka form publik ke internet.",
+      fix_path: "/admin/peluncuran",
+    },
+  ];
+
+  return {
+    checks: [...dbStatus.checks, ...appChecks],
+    demo_counts: dbStatus.demo_counts,
+  };
+}

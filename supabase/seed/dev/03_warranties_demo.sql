@@ -3,13 +3,14 @@
 -- Data garansi contoh bertanda DEMO-SN-xxxx untuk pengujian lokal & staging.
 -- =============================================================================
 
-INSERT INTO public.warranties (product_id, serial_number, start_date, end_date, status)
+INSERT INTO public.warranties (product_id, serial_number, start_date, end_date, status, is_demo)
 SELECT
   p.id,
   v.serial_number,
   v.start_date,
   v.end_date,
-  v.status
+  v.status,
+  true
 FROM (
   VALUES
     ('lenovo-thinkpad-t14-gen-4', 'DEMO-SN-1001', CURRENT_DATE - 30, CURRENT_DATE + 335, 'active'),

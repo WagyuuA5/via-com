@@ -18,14 +18,19 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdmin } from "@/features/admin/guard";
 import { getAdminDashboardData } from "@/features/admin/queries";
 import { getAdmin9CDashboardCounts } from "@/features/admin/queries-9c";
+import { getAdminPrelaunchStatus } from "@/features/admin/queries-10b";
 import { formatOrderDateTime } from "@/features/orders/utils";
 
 export default async function AdminDashboardPage() {
   await requireAdmin();
-  const [{ stats, recentLogs }, counts9c] = await Promise.all([
+  const [{ stats, recentLogs }, counts9c, prelaunch] = await Promise.all([
     getAdminDashboardData(),
     getAdmin9CDashboardCounts(),
+    getAdminPrelaunchStatus(),
   ]);
+  const pendingLaunchChecks = prelaunch.checks.filter(
+    (c) => c.status !== "ok"
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -33,6 +38,21 @@ export default async function AdminDashboardPage() {
         title="Dashboard Operasional V-com"
         description="Ringkasan aktivitas bisnis, stok katalog, dan riwayat aksi admin."
         breadcrumbs={[{ label: "Dashboard" }]}
+        actions={
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/admin/peluncuran">
+              Kesiapan Launch
+              <Badge
+                variant={pendingLaunchChecks > 0 ? "warning" : "success"}
+                className="ml-2"
+              >
+                {pendingLaunchChecks > 0
+                  ? `${pendingLaunchChecks} belum hijau`
+                  : "Siap"}
+              </Badge>
+            </Link>
+          </Button>
+        }
       />
 
       {/* Kartu Ringkasan */}

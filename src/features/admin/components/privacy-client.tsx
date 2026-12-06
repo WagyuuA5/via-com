@@ -10,6 +10,7 @@ import {
   adminExportUserDataAction,
   adminHandlePrivacyRequestAction,
 } from "../actions-9c";
+import { adminFinalizeAuthAnonymizationAction } from "../actions-10b";
 import { formatOrderDateTime } from "@/features/orders/utils";
 
 interface PrivacyRow {
@@ -243,6 +244,44 @@ export function PrivacyClient({ rows }: { rows: PrivacyRow[] }) {
                           Dry-Run Anonimisasi
                         </Button>
                       )}
+                      {r.type === "delete" &&
+                        (r.status === "in_review" || r.status === "done") &&
+                        Boolean(r.profiles?.anonymized_at) && (
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={isPending}
+                            onClick={() => {
+                              if (
+                                !window.confirm(
+                                  "Selesaikan anonimisasi akun di auth.users (ganti email ke deleted+@invalid.local, cabut sesi & ban login)?"
+                                )
+                              ) {
+                                return;
+                              }
+                              setFeedback(null);
+                              startTransition(async () => {
+                                const res =
+                                  await adminFinalizeAuthAnonymizationAction(
+                                    r.user_id
+                                  );
+                                if (!res.ok) {
+                                  setFeedback({ type: "err", msg: res.error });
+                                  return;
+                                }
+                                setFeedback({
+                                  type: "ok",
+                                  msg: res.data.alreadyFinalized
+                                    ? `Akun auth sudah terfinalisasi (${res.data.email}).`
+                                    : `Anonimisasi akun auth selesai (${res.data.email}).`,
+                                });
+                                router.refresh();
+                              });
+                            }}
+                          >
+                            Selesaikan anonimisasi akun
+                          </Button>
+                        )}
                       {r.status === "in_review" && (
                         <Button
                           size="sm"
