@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { adminUnenrollTotpAction } from "../actions";
 import { mapAdminDbError } from "../errors";
 import { AdminAuthError, requireAdmin } from "../guard";
 import {
@@ -12,6 +13,13 @@ import {
 const mockGetUser = vi.fn();
 const mockFrom = vi.fn();
 const mockGetAal = vi.fn();
+const mockListFactors = vi.fn();
+const mockUnenroll = vi.fn();
+
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
@@ -19,6 +27,8 @@ vi.mock("@/lib/supabase/server", () => ({
       getUser: mockGetUser,
       mfa: {
         getAuthenticatorAssuranceLevel: mockGetAal,
+        listFactors: mockListFactors,
+        unenroll: mockUnenroll,
       },
     },
     from: mockFrom,
@@ -153,5 +163,56 @@ describe("Phase 9A Admin schemas, guard, and error mapping", () => {
     expect(
       mapAdminDbError({ code: "23505", message: "duplicate key slug" })
     ).toContain("Slug sudah digunakan");
+  });
+
+  it("blocks unenrolling last verified TOTP factor when admin_mfa_required is true", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "u-1", email: "admin@v-com.id" } },
+      error: null,
+    });
+    mockFrom.mockImplementation((table: string) => {
+      if (table === "profiles") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { role: "admin", full_name: "Admin Utama" },
+              }),
+            }),
+          }),
+        };
+      }
+      return {
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: { value: true } }),
+          }),
+        }),
+      };
+    });
+    mockGetAal.mockResolvedValue({ data: { currentLevel: "aal2" } });
+    mockListFactors.mockResolvedValue({
+      data: { totp: [{ id: "f-1", status: "verified" }] },
+      error: null,
+    });
+
+    const blocked = await adminUnenrollTotpAction("f-1");
+    expect(blocked.ok).toBe(false);
+    expect(mockUnenroll).not.toHaveBeenCalled();
+
+    // Two verified factors -> allowed to remove one
+    mockListFactors.mockResolvedValue({
+      data: {
+        totp: [
+          { id: "f-1", status: "verified" },
+          { id: "f-2", status: "verified" },
+        ],
+      },
+      error: null,
+    });
+    mockUnenroll.mockResolvedValue({ error: null });
+    const allowed = await adminUnenrollTotpAction("f-1");
+    expect(allowed.ok).toBe(true);
+    expect(mockUnenroll).toHaveBeenCalledWith({ factorId: "f-1" });
   });
 });

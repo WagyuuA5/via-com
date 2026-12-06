@@ -393,3 +393,54 @@ export async function adminSetSettingAction(input: {
     message: "Pengaturan berhasil disimpan dan dipublikasikan.",
   };
 }
+
+export async function adminUnenrollTotpAction(
+  factorId: string
+): Promise<AdminActionResult<null>> {
+  let ctx: Awaited<ReturnType<typeof requireAdmin>>;
+  try {
+    ctx = await requireAdmin({ mode: "throw" });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof AdminAuthError ? err.message : "Akses ditolak.",
+    };
+  }
+
+  const cleanId = factorId?.trim();
+  if (!cleanId) {
+    return { ok: false, error: "ID faktor MFA tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { data: factorsData, error: listErr } =
+    await supabase.auth.mfa.listFactors();
+  if (listErr) {
+    return { ok: false, error: listErr.message };
+  }
+
+  const verifiedFactors = (factorsData?.totp ?? []).filter(
+    (f) => f.status === "verified"
+  );
+  if (
+    ctx.mfaRequired &&
+    verifiedFactors.some((f) => f.id === cleanId) &&
+    verifiedFactors.length <= 1
+  ) {
+    return {
+      ok: false,
+      error:
+        "Faktor TOTP terakhir tidak dapat dihapus selama kebijakan admin_mfa_required aktif.",
+    };
+  }
+
+  const { error: unenrollErr } = await supabase.auth.mfa.unenroll({
+    factorId: cleanId,
+  });
+  if (unenrollErr) {
+    return { ok: false, error: unenrollErr.message };
+  }
+
+  revalidatePath("/admin/keamanan");
+  return { ok: true, data: null, message: "Faktor TOTP telah dihapus." };
+}

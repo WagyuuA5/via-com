@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { adminUnenrollTotpAction } from "@/features/admin/actions";
 import { createClient } from "@/lib/supabase/client";
 
 type TotpFactor = {
@@ -164,13 +165,12 @@ export function MfaSecurityManager({
     setFeedback(null);
     setBusy(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.mfa.unenroll({ factorId });
-      if (error) {
-        setFeedback({ ok: false, text: error.message });
+      const res = await adminUnenrollTotpAction(factorId);
+      if (!res.ok) {
+        setFeedback({ ok: false, text: res.error });
         return;
       }
-      setFeedback({ ok: true, text: "Faktor TOTP telah dihapus." });
+      setFeedback({ ok: true, text: res.message ?? "Faktor TOTP telah dihapus." });
       await loadFactors();
       router.refresh();
     } finally {
@@ -272,7 +272,14 @@ export function MfaSecurityManager({
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={busy}
+                    disabled={
+                      busy || (mfaRequired && verifiedFactors.length <= 1)
+                    }
+                    title={
+                      mfaRequired && verifiedFactors.length <= 1
+                        ? "Nonaktifkan kebijakan MFA atau tambah faktor TOTP kedua sebelum menghapus faktor terakhir."
+                        : undefined
+                    }
                     onClick={() => handleUnenroll(f.id)}
                   >
                     <Trash2 className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />

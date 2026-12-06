@@ -149,8 +149,15 @@ WHERE id = (
    - **`public.admin_audit_logs` (`0017`):** bersifat *append-only* yang dijaga oleh trigger `trg_prevent_audit_log_mutation` (`UPDATE`/`DELETE` ditolak bahkan untuk `postgres`). Dicatat via `public.log_admin_action(...)`.
    - **Katalog & Stok Admin (`0018`):** `public.stock_movements` (append-only, dijaga `trg_prevent_stock_movement_mutation`), RPC `admin_upsert_category`, `admin_delete_category` (menolak bila masih ada produk/sub-kategori), `admin_upsert_product(jsonb)` (transaksional `products` + `rental_items`), `admin_delete_product` (menolak bila direferensikan `order_items`/`rfq_items`), `admin_adjust_stock`, serta pengetatan bucket `product-images` (`5242880` byte, JPG/PNG/WEBP).
    - **Pengaturan Terpusat (`0019`):** `public.app_settings` dibatasi `app_settings_allowed_keys_chk` ke `admin_mfa_required`, `low_stock_threshold`, `company_profile`, `trust_metrics`. Publik (`anon`/`authenticated`) hanya membaca baris `is_public = true`; mutasi wajib via `admin_set_setting(p_key, p_value)`.
-   - **Urutan aman pembuatan admin pertama & aktivasi MFA:**
-     1. Buat akun biasa via `/daftar` atau Supabase Auth Dashboard, lalu promosikan lewat SQL Editor: `UPDATE public.profiles SET role = 'admin' WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@v-com.id' LIMIT 1);`.
+   - **Urutan aman pembuatan admin pertama & aktivasi MFA (`0019c_mfa_lockout_guards.sql`):**
+     1. Buat akun biasa via `/register` atau Supabase Auth Dashboard, lalu promosikan lewat SQL Editor: `UPDATE public.profiles SET role = 'admin' WHERE id = (SELECT id FROM auth.users WHERE email = 'admin@v-com.id' LIMIT 1);`.
      2. Login sebagai admin tersebut ke `/admin/keamanan` (saat `admin_mfa_required` masih `false`), daftarkan faktor TOTP (MFA), dan pastikan sesi naik ke `AAL2`.
-     3. Setelah minimal satu admin aktif berstatus `AAL2`, baru ubah `admin_mfa_required` menjadi `true` dari `/admin/keamanan`. Jangan membalik `admin_mfa_required = true` sebelum admin memiliki TOTP aktif, karena seluruh RPC dan policy `is_admin()` akan menolak sesi `AAL1`.
+     3. Setelah minimal satu admin aktif berstatus `AAL2`, baru ubah `admin_mfa_required` menjadi `true` dari `/admin/keamanan`. `admin_set_setting('admin_mfa_required', true)` akan ditolak database bila sesi belum `AAL2`, dan pencabutan faktor TOTP terakhir ditolak di UI & server selama `admin_mfa_required = true`.
+   - **Prosedur pemulihan darurat MFA (jika semua admin kehilangan perangkat authenticator):**
+     1. Buka **Supabase Dashboard → SQL Editor** pada project `v-com-id` (`xxygmrowmxiutzynbojl`).
+     2. Reset sakelar kewajiban MFA ke `false`:
+        ```sql
+        UPDATE public.app_settings SET value = 'false'::jsonb, updated_at = now() WHERE key = 'admin_mfa_required';
+        ```
+     3. Admin dapat login ulang ke `/admin/keamanan` dengan sesi `AAL1`, menghapus faktor TOTP lama yang hilang, mendaftarkan authenticator baru hingga `AAL2`, lalu mengaktifkan kembali `admin_mfa_required = true`.
 
