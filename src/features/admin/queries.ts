@@ -15,9 +15,14 @@ export async function getAdminDashboardData(): Promise<{
 }> {
   const supabase = await createClient();
 
+  const todayJakarta = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
   const [
     rfqRes,
     orderRes,
+    deliveryTodayRes,
     ticketRes,
     contactRes,
     thresholdRes,
@@ -32,6 +37,13 @@ export async function getAdminDashboardData(): Promise<{
       .from("orders")
       .select("id", { count: "exact", head: true })
       .eq("payment_status", "proof_submitted"),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["processing", "shipped"])
+      .or(
+        `confirmed_delivery_date.eq.${todayJakarta},and(confirmed_delivery_date.is.null,preferred_delivery_date.eq.${todayJakarta})`
+      ),
     supabase
       .from("service_tickets")
       .select("id", { count: "exact", head: true })
@@ -101,6 +113,7 @@ export async function getAdminDashboardData(): Promise<{
     stats: {
       pendingRfqs: rfqRes.count ?? 0,
       pendingPaymentProofs: orderRes.count ?? 0,
+      todayDeliveries: deliveryTodayRes.count ?? 0,
       openServiceTickets: ticketRes.count ?? 0,
       newContactMessages: contactRes.count ?? 0,
       lowStockProducts,
@@ -420,6 +433,9 @@ export async function getAdminSettingsData(): Promise<{
     low_stock_threshold: null,
     company_profile: null,
     trust_metrics: null,
+    delivery_schedule: null,
+    rfq_quote_validity_days: null,
+    commerce_settings: null,
   };
 
   for (const r of (rows ?? []) as Array<{

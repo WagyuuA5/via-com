@@ -4,12 +4,18 @@ import {
   adminUnenrollTotpAction,
   adminUploadProductImagesAction,
 } from "../actions";
+import { buildCsvDocument, sanitizeCsvCell } from "../csv";
 import { mapAdminDbError } from "../errors";
 import { AdminAuthError, requireAdmin } from "../guard";
 import {
+  calculateQuoteTotals,
+  canTransitionOrder,
+  canTransitionRfq,
+  deliveryZoneFormSchema,
   productFormSchema,
   slugifyText,
   stockAdjustSchema,
+  validateDeliveryDateAgainstSchedule,
   validateProductImageFile,
   validateSettingValueByKey,
 } from "../schemas";
@@ -285,5 +291,111 @@ describe("Phase 9A Admin schemas, guard, and error mapping", () => {
     );
     expect(delRes.ok).toBe(true);
     expect(mockStorageRemove).toHaveBeenCalledWith(["products/prod-1/img.webp"]);
+  });
+
+  it("calculates RFQ quote totals with rounding and validates adjustment bounds", () => {
+    const res = calculateQuoteTotals(
+      [
+        { unitPricePerDay: 100000.4, quantity: 2 },
+        { unitPricePerDay: 50000, quantity: 1 },
+      ],
+      30,
+      [
+        { reason: "Diskon volume korporat", amount: -500000 },
+        { reason: "Biaya instalasi OS", amount: 250000 },
+      ]
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.itemsSubtotal).toBe(
+        Math.round(100000.4 * 2 * 30) + Math.round(50000 * 1 * 30)
+      );
+      expect(res.adjustmentsTotal).toBe(-250000);
+      expect(res.quotedTotal).toBe(res.itemsSubtotal - 250000);
+    }
+
+    const excessiveDiscount = calculateQuoteTotals(
+      [{ unitPricePerDay: 10000, quantity: 1 }],
+      10,
+      [{ reason: "Diskon terlalu besar", amount: -150000 }]
+    );
+    expect(excessiveDiscount.ok).toBe(false);
+  });
+
+  it("enforces strict RFQ and Order transition matrices", () => {
+    expect(canTransitionRfq("submitted", "quoted")).toBe(true);
+    expect(canTransitionRfq("submitted", "rejected")).toBe(true);
+    expect(canTransitionRfq("accepted", "quoted")).toBe(false);
+    expect(canTransitionRfq("expired", "negotiating")).toBe(false);
+
+    expect(canTransitionOrder("processing", "shipped")).toBe(true);
+    expect(canTransitionOrder("shipped", "delivered")).toBe(true);
+    expect(canTransitionOrder("delivered", "pending")).toBe(false);
+    expect(canTransitionOrder("pending", "shipped")).toBe(false);
+  });
+
+  it("validates delivery schedule service_days, holidays, and max_advance_days", () => {
+    const schedule = {
+      service_days: [1, 2, 3, 4, 5, 6],
+      windows: [{ key: "pagi", label: "Pagi", start: "09:00", end: "12:00" }],
+      max_advance_days: 30,
+      holidays: ["2026-12-25"],
+    };
+    // 2026-12-13 is Sunday (7)
+    expect(
+      validateDeliveryDateAgainstSchedule("2026-12-13", schedule, "2026-12-06")
+        .ok
+    ).toBe(false);
+    // 2026-12-25 is holiday
+    expect(
+      validateDeliveryDateAgainstSchedule("2026-12-25", schedule, "2026-12-06")
+        .ok
+    ).toBe(false);
+    // 2026-12-14 is Monday (1)
+    expect(
+      validateDeliveryDateAgainstSchedule("2026-12-14", schedule, "2026-12-06")
+        .ok
+    ).toBe(true);
+    // If service_days includes 7 (Sunday), Sunday is allowed
+    expect(
+      validateDeliveryDateAgainstSchedule(
+        "2026-12-13",
+        { ...schedule, service_days: [1, 2, 3, 4, 5, 6, 7] },
+        "2026-12-06"
+      ).ok
+    ).toBe(true);
+  });
+
+  it("validates delivery zone inputs and prevents CSV formula injection", () => {
+    expect(
+      deliveryZoneFormSchema.safeParse({
+        city: "Jakarta Selatan",
+        district: "Tebet",
+        province: "DKI Jakarta",
+        baseFee: -1000,
+        perKmFee: 0,
+        etaDaysMin: 1,
+        etaDaysMax: 2,
+      }).success
+    ).toBe(false);
+
+    expect(
+      deliveryZoneFormSchema.safeParse({
+        city: "Jakarta Selatan",
+        district: "Tebet",
+        province: "DKI Jakarta",
+        baseFee: 25000,
+        perKmFee: 0,
+        etaDaysMin: 3,
+        etaDaysMax: 1,
+      }).success
+    ).toBe(false);
+
+    expect(sanitizeCsvCell("=SUM(A1:A2)")).toBe("\"'=SUM(A1:A2)\"");
+    expect(sanitizeCsvCell("+cmd|' /C calc'!A0")).toContain("'+cmd");
+    expect(sanitizeCsvCell("-100")).toBe("\"'-100\"");
+    expect(sanitizeCsvCell("@IMPORTXML")).toBe("\"'@IMPORTXML\"");
+    const csv = buildCsvDocument(["Nomor", "Perusahaan"], [["RFQ-1", "=HYPERLINK(\"http://evil\")"]]);
+    expect(csv).toContain("\"'=HYPERLINK");
   });
 });

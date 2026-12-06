@@ -16,6 +16,9 @@ export function mapAdminDbError(
     if (msg.includes("slug")) {
       return "Slug sudah digunakan oleh item lain. Gunakan slug yang unik.";
     }
+    if (msg.toLowerCase().includes("zona")) {
+      return msg;
+    }
     return "Data duplikat terdeteksi. Periksa kembali isian unik Anda.";
   }
   if (code === "23503") {
