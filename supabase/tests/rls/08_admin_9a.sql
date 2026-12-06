@@ -59,6 +59,18 @@ DECLARE
   v_unknown_key_blocked boolean := false;
   v_bad_type_blocked boolean := false;
 
+  -- 1.5, 1.6a, 1.7
+  v_admin_direct_audit_blocked boolean := false;
+  v_admin_direct_stock_blocked boolean := false;
+  v_mfa_enable_aal1_blocked boolean := false;
+  v_anon_storage_blocked boolean := false;
+  v_user_storage_blocked boolean := false;
+  v_seq_stock_1 jsonb;
+  v_seq_stock_2 jsonb;
+  v_rfq_id uuid;
+  v_prod_rfq public.products;
+  v_del_prod_rfq_blocked boolean := false;
+
   v_report jsonb;
 BEGIN
   -- Setup users (admin promoted as superuser/postgres inside rollback-safe block)
@@ -286,6 +298,87 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN
     v_del_prod_ref_blocked := true;
   END;
+
+  -- 1.5: Admin direct INSERT into admin_audit_logs & stock_movements must be blocked by RLS
+  BEGIN
+    INSERT INTO public.admin_audit_logs (action, entity_type, summary) VALUES ('fake', 'fake', 'fake');
+  EXCEPTION WHEN OTHERS THEN
+    v_admin_direct_audit_blocked := true;
+  END;
+
+  BEGIN
+    INSERT INTO public.stock_movements (product_id, kind, delta, reason) VALUES (v_prod.id, 'sale', 1, 'fake');
+  EXCEPTION WHEN OTHERS THEN
+    v_admin_direct_stock_blocked := true;
+  END;
+
+  -- 1.7: Sequential stock adjustments with FOR UPDATE row lock stay consistent (5 + 3 - 1 = 7)
+  v_seq_stock_1 := public.admin_adjust_stock(v_prod.id, 'sale', 3, 'Penyesuaian berurutan 1');
+  v_seq_stock_2 := public.admin_adjust_stock(v_prod.id, 'sale', -1, 'Penyesuaian berurutan 2');
+  RESET ROLE;
+
+  -- 1.6a: Enabling admin_mfa_required=true with aal1 JWT rejected even when current setting is false
+  UPDATE public.app_settings SET value = 'false'::jsonb WHERE key = 'admin_mfa_required';
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM public.admin_set_setting('admin_mfa_required', 'true'::jsonb);
+  EXCEPTION WHEN OTHERS THEN
+    v_mfa_enable_aal1_blocked := true;
+  END;
+  RESET ROLE;
+
+  -- 1.7: anon & normal user blocked from writing to storage bucket product-images
+  SET LOCAL ROLE anon;
+  BEGIN
+    INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('product-images', 'tests/anon-hack.png', v_user);
+  EXCEPTION WHEN OTHERS THEN
+    v_anon_storage_blocked := true;
+  END;
+  RESET ROLE;
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_user::text, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    INSERT INTO storage.objects (bucket_id, name, owner) VALUES ('product-images', 'tests/user-hack.png', v_user);
+  EXCEPTION WHEN OTHERS THEN
+    v_user_storage_blocked := true;
+  END;
+  RESET ROLE;
+
+  -- 1.7: Product referenced by rfq_items cannot be hard-deleted
+  UPDATE public.app_settings SET value = 'true'::jsonb WHERE key = 'admin_mfa_required';
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  SET LOCAL ROLE authenticated;
+  v_prod_rfq := public.admin_upsert_product(jsonb_build_object(
+    'name', 'Produk RFQ Guard 9A',
+    'slug', 'produk-rfq-guard-9a',
+    'brand', 'Dell',
+    'category_id', v_cat.id,
+    'is_for_sale', false,
+    'is_for_rent', true,
+    'is_active', true,
+    'price_per_day', 90000,
+    'price_per_month', 900000,
+    'min_qty', 1,
+    'min_duration_days', 1,
+    'stock_total', 3,
+    'stock_available', 3
+  ));
+  RESET ROLE;
+
+  INSERT INTO public.rfq (user_id, company_name, contact_name, contact_email, contact_phone, delivery_address, city, duration_days, status)
+  VALUES (v_user, 'PT Uji 9A', 'User', 'u@uji9a.id', '081200000099', 'Jl. Uji 1', 'Jakarta Selatan', 30, 'submitted')
+  RETURNING id INTO v_rfq_id;
+  INSERT INTO public.rfq_items (rfq_id, product_id, quantity) VALUES (v_rfq_id, v_prod_rfq.id, 1);
+
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM public.admin_delete_product(v_prod_rfq.id);
+  EXCEPTION WHEN OTHERS THEN
+    v_del_prod_rfq_blocked := true;
+  END;
   RESET ROLE;
 
   v_report := jsonb_build_object(
@@ -300,7 +393,12 @@ BEGIN
     'G4_upsert_product_atomic_rollback', CASE WHEN v_atomic_failed AND v_atomic_orphan_cnt = 0 THEN 'PASS' ELSE 'FAIL' END,
     'G5_adjust_stock_guards_and_movement', CASE WHEN v_neg_sale_blocked AND v_neg_rental_blocked AND (v_stock_ok ->> 'new_stock')::int = 5 THEN 'PASS' ELSE 'FAIL' END,
     'G6_dup_slug_and_delete_guards', CASE WHEN v_dup_slug_blocked AND v_del_cat_blocked AND v_del_prod_ref_blocked THEN 'PASS' ELSE 'FAIL' END,
-    'G8_set_setting_whitelist_and_types', CASE WHEN v_unknown_key_blocked AND v_bad_type_blocked THEN 'PASS' ELSE 'FAIL' END
+    'G8_set_setting_whitelist_and_types', CASE WHEN v_unknown_key_blocked AND v_bad_type_blocked THEN 'PASS' ELSE 'FAIL' END,
+    'P1_5_admin_direct_insert_audit_and_stock_blocked', CASE WHEN v_admin_direct_audit_blocked AND v_admin_direct_stock_blocked THEN 'PASS' ELSE 'FAIL' END,
+    'P1_6a_mfa_enable_requires_aal2', CASE WHEN v_mfa_enable_aal1_blocked THEN 'PASS' ELSE 'FAIL' END,
+    'P1_7_storage_product_images_non_admin_blocked', CASE WHEN v_anon_storage_blocked AND v_user_storage_blocked THEN 'PASS' ELSE 'FAIL' END,
+    'P1_7_sequential_stock_adjustments_consistent', CASE WHEN (v_seq_stock_1 ->> 'new_stock')::int = 8 AND (v_seq_stock_2 ->> 'new_stock')::int = 7 THEN 'PASS' ELSE 'FAIL' END,
+    'P1_7_rfq_referenced_product_delete_blocked', CASE WHEN v_del_prod_rfq_blocked THEN 'PASS' ELSE 'FAIL' END
   );
 
   RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;

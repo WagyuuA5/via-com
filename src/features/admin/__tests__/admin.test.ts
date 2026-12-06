@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { adminUnenrollTotpAction } from "../actions";
+import {
+  adminDeleteProductImageAction,
+  adminUnenrollTotpAction,
+  adminUploadProductImagesAction,
+} from "../actions";
 import { mapAdminDbError } from "../errors";
 import { AdminAuthError, requireAdmin } from "../guard";
 import {
@@ -15,6 +19,9 @@ const mockFrom = vi.fn();
 const mockGetAal = vi.fn();
 const mockListFactors = vi.fn();
 const mockUnenroll = vi.fn();
+const mockStorageUpload = vi.fn();
+const mockStorageRemove = vi.fn();
+const mockStorageGetPublicUrl = vi.fn();
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -32,6 +39,13 @@ vi.mock("@/lib/supabase/server", () => ({
       },
     },
     from: mockFrom,
+    storage: {
+      from: () => ({
+        upload: mockStorageUpload,
+        remove: mockStorageRemove,
+        getPublicUrl: mockStorageGetPublicUrl,
+      }),
+    },
   }),
 }));
 
@@ -214,5 +228,62 @@ describe("Phase 9A Admin schemas, guard, and error mapping", () => {
     const allowed = await adminUnenrollTotpAction("f-1");
     expect(allowed.ok).toBe(true);
     expect(mockUnenroll).toHaveBeenCalledWith({ factorId: "f-1" });
+  });
+
+  it("rejects invalid image type/size server-side and deletes storage object on image removal", async () => {
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "u-1", email: "admin@v-com.id" } },
+      error: null,
+    });
+    mockFrom.mockImplementation((table: string) => {
+      if (table === "profiles") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({
+                data: { role: "admin", full_name: "Admin Utama" },
+              }),
+            }),
+          }),
+        };
+      }
+      return {
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: { value: false } }),
+          }),
+        }),
+      };
+    });
+    mockGetAal.mockResolvedValue({ data: { currentLevel: "aal2" } });
+
+    const badTypeForm = new FormData();
+    badTypeForm.append(
+      "files",
+      new File(["<svg></svg>"], "evil.svg", { type: "image/svg+xml" })
+    );
+    const badTypeRes = await adminUploadProductImagesAction(
+      "prod-1",
+      badTypeForm
+    );
+    expect(badTypeRes.ok).toBe(false);
+    expect(mockStorageUpload).not.toHaveBeenCalled();
+
+    const oversizedBytes = new Uint8Array(5 * 1024 * 1024 + 10);
+    const bigForm = new FormData();
+    bigForm.append(
+      "files",
+      new File([oversizedBytes], "huge.png", { type: "image/png" })
+    );
+    const bigRes = await adminUploadProductImagesAction("prod-1", bigForm);
+    expect(bigRes.ok).toBe(false);
+    expect(mockStorageUpload).not.toHaveBeenCalled();
+
+    mockStorageRemove.mockResolvedValue({ error: null });
+    const delRes = await adminDeleteProductImageAction(
+      "https://xxygmrowmxiutzynbojl.supabase.co/storage/v1/object/public/product-images/products/prod-1/img.webp"
+    );
+    expect(delRes.ok).toBe(true);
+    expect(mockStorageRemove).toHaveBeenCalledWith(["products/prod-1/img.webp"]);
   });
 });
