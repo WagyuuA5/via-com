@@ -60,13 +60,17 @@ Diukur pada build produksi lokal (`http://localhost:3005`) yang terhubung ke Sup
 
 ---
 
-## 5. Skor Lighthouse Mobile (3x Median) — **PENDING**
+## 5. Skor Lighthouse Mobile / PageSpeed Insights (3x Median) — **PENDING**
 
-- **Status:** **PENDING** (CLI `lighthouse` belum terpasang di lingkungan lokal dan ruang disk drive `C:` tersisa `0,25 GB` sehingga instalasi paket/cache Lighthouse tidak dipaksakan).
-- **Perintah Verifikasi di Staging / Preview Vercel (setelah deploy):**
-  ```powershell
-  npx lighthouse https://<preview-url>/ --preset=perf --form-factor=mobile --output=json --output-path=./lh-home.json
-  npx lighthouse https://<preview-url>/sewa --preset=perf --form-factor=mobile --output=json --output-path=./lh-sewa.json
-  npx lighthouse https://<preview-url>/penawaran --preset=perf --form-factor=mobile --output=json --output-path=./lh-rfq.json
-  ```
-  Jalankan masing-masing 3 kali dan ambil nilai median (target: Performance >= 85, Accessibility >= 95, Best Practices >= 95, SEO >= 95).
+- **Status:** **PENDING** (menunggu pengiriman skor dari PageSpeed Insights pada URL deployment Vercel produksi/preview).
+- **Tabel Pengisian Skor PageSpeed Insights (Mobile, 3x Median):**
+
+| Tanggal | URL Vercel | Performance | Accessibility | Best Practices | SEO | LCP | CLS | INP |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| *(isi)* | `/` | - | - | - | - | - | - | - |
+| *(isi)* | `/sewa` | - | - | - | - | - | - | - |
+| *(isi)* | `/beli` | - | - | - | - | - | - | - |
+| *(isi)* | `/penawaran` | - | - | - | - | - | - | - |
+| *(isi)* | `/pengantaran` | - | - | - | - | - | - | - |
+
+- **Target minimum:** Performance >= 85, Accessibility >= 95, Best Practices >= 95, SEO >= 95.

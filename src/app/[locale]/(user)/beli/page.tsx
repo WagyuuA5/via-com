@@ -18,6 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("buyTitle"),
     description: t("buySubtitle"),
+    alternates: {
+      canonical: "/beli",
+      languages: {
+        id: "/beli",
+        en: "/en/beli",
+        "x-default": "/beli",
+      },
+    },
   };
 }
 

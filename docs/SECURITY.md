@@ -19,6 +19,31 @@ Dokumen ini merangkum model ancaman, kontrol keamanan berlapis, hasil audit Fase
 
 ---
 
+## 1B. Rincian Header Content-Security-Policy (CSP)
+
+Header lengkap yang dikirim oleh [next.config.ts](file:///d:/V-com.id/next.config.ts):
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://xxygmrowmxiutzynbojl.supabase.co https://*.tile.openstreetmap.org https://unpkg.com; font-src 'self' data:; connect-src 'self' https://xxygmrowmxiutzynbojl.supabase.co wss://xxygmrowmxiutzynbojl.supabase.co https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+```
+
+| Direktif | Nilai & Alasan Teknis |
+|---|---|
+| `default-src` | `'self'` — default menolak sumber lintas origin yang tidak diizinkan eksplisit. |
+| `script-src` | `'self' 'unsafe-inline' https://challenges.cloudflare.com` — **tanpa `'unsafe-eval'`**. `challenges.cloudflare.com` untuk widget Turnstile. **Catatan jujur tentang `'unsafe-inline'`:** Next.js App Router SSG (`generateStaticParams` pada 140 halaman katalog/blog/statis) menyisipkan inline hydration script statis sehingga per-request nonce middleware akan memaksa seluruh halaman statis menjadi dynamic SSR. Oleh karena itu kebijakan ini **tidak** disebut "strict nonce CSP"; mitigasi XSS berlapis diterapkan melalui React escaping default, `rehype-sanitize` pada seluruh Markdown blog, tidak adanya `dangerouslySetInnerHTML` untuk input pengguna, dan larangan `unsafe-eval`. |
+| `style-src` | `'self' 'unsafe-inline'` — diperlukan untuk inline style Tailwind/Leaflet/Radix UI. |
+| `img-src` | `'self' data: blob: https://xxygmrowmxiutzynbojl.supabase.co https://*.tile.openstreetmap.org https://unpkg.com` — `data:` untuk QR MFA TOTP & inline SVG, `blob:` untuk pratinjau unggahan lokal, Supabase Storage untuk foto produk/blog, OSM/unpkg untuk tile & ikon peta Leaflet. |
+| `font-src` | `'self' data:` — font `Plus_Jakarta_Sans` di-self-host otomatis oleh `next/font/google`. |
+| `connect-src` | `'self' https://xxygmrowmxiutzynbojl.supabase.co wss://xxygmrowmxiutzynbojl.supabase.co https://challenges.cloudflare.com` — API/Realtime Supabase dan verifikasi Turnstile. |
+| `frame-src` | `'self' https://challenges.cloudflare.com` — iframe challenge Cloudflare Turnstile. |
+| `frame-ancestors` | `'none'` — mencegah clickjacking (selaras `X-Frame-Options: DENY`). |
+| `object-src` | `'none'` — menonaktifkan plugin warisan (`<object>`, `<embed>`). |
+| `base-uri` | `'self'` — mencegah injeksi tag `<base>` lintas domain. |
+| `form-action` | `'self'` — mencegah pengiriman form ke origin eksternal. |
+
+- **Audit Versi Next.js (1.5):** Versi terpasang `next@15.5.29` adalah **patch terbaru pada seri 15.x** (`npm view next versions` — terakhir `15.5.29`). Tidak dilakukan lonjakan mayor ke `next@16.x` tanpa persetujuan pemilik proyek.
+
+---
+
 ## 2. Hasil Audit Keamanan Fase 10A
 
 1. **Unit Test Keamanan (`src/lib/security/__tests__/security.test.ts`):** 8/8 lulus (magic bytes valid & spoofing, Open Redirect 10 payload berbahaya, Turnstile dev-skip / fail-closed / siteverify).
