@@ -161,7 +161,7 @@ export async function getUserOrderDetail(
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "id, order_number, status, payment_status, subtotal, shipping_fee, payment_code, total, customer_note, expires_at, payment_proof_path, address_id, address_snapshot, preferred_delivery_date, preferred_delivery_window, created_at, order_items(id, product_id, name_snapshot, price_snapshot, qty), orders_events(id, from_status, to_status, note, created_at)"
+      "id, order_number, status, payment_status, subtotal, shipping_fee, payment_code, total, customer_note, expires_at, payment_proof_path, address_id, address_snapshot, preferred_delivery_date, preferred_delivery_window, confirmed_delivery_date, confirmed_delivery_window, courier_name, tracking_number, created_at, order_items(id, product_id, name_snapshot, price_snapshot, qty), orders_events(id, from_status, to_status, note, created_at)"
     )
     .eq("id", orderId)
     .eq("user_id", user.id)
@@ -185,6 +185,10 @@ export async function getUserOrderDetail(
     address_snapshot: AddressSnapshot | null;
     preferred_delivery_date: string | null;
     preferred_delivery_window: "pagi" | "siang" | "sore" | null;
+    confirmed_delivery_date: string | null;
+    confirmed_delivery_window: string | null;
+    courier_name: string | null;
+    tracking_number: string | null;
     created_at: string;
     order_items: Array<{
       id: string;
@@ -266,6 +270,10 @@ export async function getUserOrderDetail(
     addressCoordinates,
     preferredDeliveryDate: raw.preferred_delivery_date,
     preferredDeliveryWindow: raw.preferred_delivery_window,
+    confirmedDeliveryDate: raw.confirmed_delivery_date,
+    confirmedDeliveryWindow: raw.confirmed_delivery_window,
+    courierName: raw.courier_name,
+    trackingNumber: raw.tracking_number,
     createdAt: raw.created_at,
     items,
     events,

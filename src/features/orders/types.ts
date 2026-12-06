@@ -108,6 +108,10 @@ export type OrderDetailData = {
   addressCoordinates: { latitude: number; longitude: number } | null;
   preferredDeliveryDate: string | null;
   preferredDeliveryWindow: "pagi" | "siang" | "sore" | null;
+  confirmedDeliveryDate: string | null;
+  confirmedDeliveryWindow: string | null;
+  courierName: string | null;
+  trackingNumber: string | null;
   createdAt: string;
   items: OrderItemSnapshot[];
   events: OrderEventRow[];

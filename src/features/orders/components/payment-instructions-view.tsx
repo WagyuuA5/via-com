@@ -34,16 +34,27 @@ function formatRemaining(ms: number): string {
 export function PaymentInstructionsView({
   order,
   whatsappNumber,
+  bankAccounts,
 }: {
   order: OrderDetailData;
   whatsappNumber?: string;
+  bankAccounts?: Array<{ bank: string; number: string; holder: string }>;
 }) {
   const t = useTranslations("orders");
-  const instructions = manualTransferProvider.getInstructions({
+  const baseInstructions = manualTransferProvider.getInstructions({
     total: order.total,
     paymentCode: order.paymentCode,
     expiresAt: order.expiresAt,
   });
+  const primaryBank = bankAccounts?.[0];
+  const instructions = primaryBank
+    ? {
+        ...baseInstructions,
+        bankName: primaryBank.bank,
+        accountNumber: primaryBank.number,
+        accountHolder: primaryBank.holder,
+      }
+    : baseInstructions;
 
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     order.expiresAt ? new Date(order.expiresAt).getTime() - Date.now() : 0
@@ -68,7 +79,8 @@ export function PaymentInstructionsView({
   const canUpload =
     order.status === "pending" &&
     (order.paymentStatus === "unpaid" ||
-      order.paymentStatus === "proof_submitted") &&
+      order.paymentStatus === "proof_submitted" ||
+      order.paymentStatus === "failed") &&
     !isExpired;
 
   const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
