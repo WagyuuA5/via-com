@@ -1,4 +1,5 @@
 import { getShippingQuote } from "@/features/orders/shipping";
+import { env } from "@/lib/env";
 import { SITE_CONFIG } from "@/lib/site-config";
 import type {
   CoverageEvaluation,
@@ -113,4 +114,10 @@ export function buildOpenStreetMapUrl(lat: number, lng: number): string {
   const latStr = lat.toFixed(6);
   const lngStr = lng.toFixed(6);
   return `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=16/${latStr}/${lngStr}`;
+}
+
+export function buildDeliveryWhatsAppUrl(message: string): string | null {
+  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  if (!cleanPhone) return null;
+  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 }

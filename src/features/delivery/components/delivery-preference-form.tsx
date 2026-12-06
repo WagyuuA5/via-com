@@ -112,7 +112,7 @@ export function DeliveryPreferenceForm({
             <span>{t("prefTitle")}</span>
           </CardTitle>
           {savedDate && savedWindow ? (
-            <Badge variant="info">{t("prefPendingConfirm")}</Badge>
+            <Badge variant="secondary">{t("prefPendingConfirm")}</Badge>
           ) : null}
         </div>
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">

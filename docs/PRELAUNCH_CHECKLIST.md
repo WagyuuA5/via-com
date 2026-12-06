@@ -16,6 +16,8 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 - [ ] `invoiceSeller`: Lengkapi badan usaha, NPWP, alamat, email, dan telepon penjual pada invoice di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
 - [ ] Konsultasikan dengan akuntan kebutuhan faktur pajak dan format invoice resmi.
 - [ ] `returnPolicySummary`: Verifikasi teks kebijakan pengembalian pembelian B2C bersama tim legal.
+- [ ] `warehouseLocation`, `deliveryPromise`, `deliveryOperatingHours`, `deliveryWindows`: Ganti koordinat gudang, alamat operasional, dan slot waktu pengantaran di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) dengan data operasional nyata.
+- [ ] Ganti tile OSM publik (`osmTileUrl` di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts)) dengan penyedia tile berbayar/self-host sebelum trafik produksi; patuhi kebijakan penggunaan OpenStreetMap.
 - [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
 
 ## 2. Logo Klien & Aset Visual

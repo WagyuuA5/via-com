@@ -17,9 +17,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatRupiah } from "@/features/catalog/utils";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { DeliveryZoneGeo } from "../types";
-import { evaluateCoverage } from "../utils";
+import { buildDeliveryWhatsAppUrl, evaluateCoverage } from "../utils";
 
 const OUTSIDE_PROVINCE = "__outside__";
 const OTHER_DISTRICT = "__other_district__";
@@ -121,7 +120,7 @@ export function CoverageChecker({ zones }: Props) {
       .join(", ");
   }, [selectedProvince, selectedCity, selectedDistrict, customLocation]);
 
-  const waUrl = buildWhatsAppUrl(
+  const waUrl = buildDeliveryWhatsAppUrl(
     t("waConfirmMessage", { location: locationDisplay || "Jabodetabek" })
   );
 

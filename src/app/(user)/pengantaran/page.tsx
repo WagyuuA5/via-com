@@ -22,9 +22,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CoverageChecker } from "@/features/delivery/components/coverage-checker";
 import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-lazy";
 import { getActiveDeliveryZonesGeo } from "@/features/delivery/queries";
+import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { env } from "@/lib/env";
 import { SITE_CONFIG } from "@/lib/site-config";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const revalidate = 300;
 
@@ -51,7 +51,7 @@ export default async function PengantaranPage() {
     (a, b) => a.localeCompare(b, "id")
   );
 
-  const waUrl = buildWhatsAppUrl(
+  const waUrl = buildDeliveryWhatsAppUrl(
     t("waConfirmMessage", { location: "Jabodetabek" })
   );
 
@@ -91,7 +91,7 @@ export default async function PengantaranPage() {
       {/* Hero */}
       <section className="rounded-3xl border border-border bg-gradient-to-br from-surface-subtle via-surface to-surface p-6 sm:p-10">
         <div className="max-w-3xl space-y-4">
-          <Badge variant="info" className="gap-1.5">
+          <Badge variant="secondary" className="gap-1.5">
             <Truck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("badge")}</span>
           </Badge>

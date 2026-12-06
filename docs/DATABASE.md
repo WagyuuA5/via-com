@@ -129,4 +129,9 @@ WHERE id = (
    - Ekstensi `pg_cron` (v1.6.4) aktif di project `v-com-id` dengan job `vcom_expire_stale_orders` berjalan setiap 15 menit (`*/15 * * * *`) untuk mengeksekusi `SELECT public.expire_stale_orders();`.
    - Batas penimbunan: total unit pada seluruh pesanan `'pending'` per pengguna maksimal 20 unit (selain batas 5 pesanan pending dan 10 pesanan/24 jam).
    - `payment_code` (1..999) dijamin tidak bentrok antar pesanan terbuka (`pending` + `unpaid`/`proof_submitted`) yang memiliki total dasar (`subtotal + shipping_fee`) yang sama menggunakan `pg_advisory_xact_lock`.
+4. **Pengantaran Jabodetabek, Koordinat & Preferensi Jadwal (`0012_delivery_geo_schedule.sql`):**
+   - `delivery_zones`: menambahkan `latitude`, `longitude` (koordinat perkiraan pusat kecamatan untuk penanda peta), dan `display_label`.
+   - `addresses`: menambahkan constraint rentang koordinat (`-90..90`, `-180..180`), pasangan non-null, serta kolom `is_pin_outside_jabodetabek` yang dihitung otomatis oleh trigger `trg_compute_address_pin_outside_flag` (bounding box kasar `-6.9..-5.9`, `106.3..107.4`). Pin koordinat hanya bantuan visual untuk kurir dan **tidak** memengaruhi ongkos kirim.
+   - `orders`: menambahkan `preferred_delivery_date` dan `preferred_delivery_window` (`pagi` | `siang` | `sore`).
+   - RPC `set_delivery_preference(p_order_id, p_date, p_window)` (`SECURITY DEFINER`, `SET search_path = ''`, khusus `authenticated`) memvalidasi kepemilikan, status pesanan belum dikirim/ditutup, rentang tanggal (`H+eta_days_min` s.d. `H+30` waktu Asia/Jakarta), menolak hari Minggu, serta mencatat log di `orders_events`.
 
