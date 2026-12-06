@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   CheckCircle2,
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
+import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
 import { env } from "@/lib/env";
 import { uploadPaymentProofAction } from "../actions";
 import { manualTransferProvider } from "../payment/manual-transfer";
@@ -30,13 +31,30 @@ function formatRemaining(ms: number): string {
   return `${h}:${m}:${s}`;
 }
 
-export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
+export function PaymentInstructionsView({
+  order,
+  whatsappNumber,
+  bankAccounts,
+}: {
+  order: OrderDetailData;
+  whatsappNumber?: string;
+  bankAccounts?: Array<{ bank: string; number: string; holder: string }>;
+}) {
   const t = useTranslations("orders");
-  const instructions = manualTransferProvider.getInstructions({
+  const baseInstructions = manualTransferProvider.getInstructions({
     total: order.total,
     paymentCode: order.paymentCode,
     expiresAt: order.expiresAt,
   });
+  const primaryBank = bankAccounts?.[0];
+  const instructions = primaryBank
+    ? {
+        ...baseInstructions,
+        bankName: primaryBank.bank,
+        accountNumber: primaryBank.number,
+        accountHolder: primaryBank.holder,
+      }
+    : baseInstructions;
 
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     order.expiresAt ? new Date(order.expiresAt).getTime() - Date.now() : 0
@@ -61,10 +79,12 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
   const canUpload =
     order.status === "pending" &&
     (order.paymentStatus === "unpaid" ||
-      order.paymentStatus === "proof_submitted") &&
+      order.paymentStatus === "proof_submitted" ||
+      order.paymentStatus === "failed") &&
     !isExpired;
 
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = rawPhone.replace(/\D/g, "");
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
         t("waOrderPrefill", { orderNumber: order.orderNumber })
@@ -252,6 +272,14 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Preferensi Jadwal Pengantaran */}
+      <DeliveryPreferenceForm
+        orderId={order.id}
+        orderStatus={order.status}
+        initialDate={order.preferredDeliveryDate}
+        initialWindow={order.preferredDeliveryWindow}
+      />
     </div>
   );
 }

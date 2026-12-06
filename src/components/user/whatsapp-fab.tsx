@@ -4,9 +4,10 @@ import { MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { env } from "@/lib/env";
 
-export function WhatsAppFab() {
+export function WhatsAppFab({ whatsappNumber }: { whatsappNumber?: string }) {
   const t = useTranslations("whatsapp");
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const raw = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
+  const cleanPhone = raw.replace(/\D/g, "");
 
   if (!cleanPhone) {
     return null;

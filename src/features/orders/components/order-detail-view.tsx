@@ -1,10 +1,12 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { ArrowLeft, Clock, CreditCard, Download, Printer } from "lucide-react";
+import { ArrowLeft, Clock, CreditCard, Download, ExternalLink, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
+import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
+import { buildOpenStreetMapUrl } from "@/features/delivery/utils";
 import type { OrderDetailData } from "../types";
 import { formatOrderDateTime } from "../utils";
 import { CancelOrderDialog } from "./cancel-order-dialog";
@@ -40,11 +42,16 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
           <div className="flex flex-wrap gap-2">
             {order.status === "pending" &&
             (order.paymentStatus === "unpaid" ||
-              order.paymentStatus === "proof_submitted") ? (
+              order.paymentStatus === "proof_submitted" ||
+              order.paymentStatus === "failed") ? (
               <Button variant="primary" size="sm" asChild>
                 <Link href={`/akun/pesanan/${order.id}/bayar`}>
                   <CreditCard className="h-4 w-4" aria-hidden="true" />
-                  <span>{t("payNowBtn")}</span>
+                  <span>
+                    {order.paymentStatus === "failed"
+                      ? "Unggah Ulang Bukti Bayar"
+                      : t("payNowBtn")}
+                  </span>
                 </Link>
               </Button>
             ) : null}
@@ -64,6 +71,60 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
           </div>
         </div>
       </div>
+
+      {/* Banner Pembayaran Ditolak / Info Pengiriman Terkonfirmasi */}
+      {order.status === "pending" && order.paymentStatus === "failed" ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <span>
+            Pembayaran ditolak oleh tim verifikasi. Periksa catatan pada garis
+            waktu lalu unggah ulang bukti transfer yang sesuai.
+          </span>
+          <Button
+            variant="outline"
+            className="border-destructive text-destructive hover:bg-destructive/10"
+            size="sm"
+            asChild
+          >
+            <Link href={`/akun/pesanan/${order.id}/bayar`}>
+              Unggah Ulang Bukti
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+
+      {order.confirmedDeliveryDate || order.courierName ? (
+        <Card className="border-emerald-200 bg-emerald-50/40">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4 text-sm">
+            {order.confirmedDeliveryDate ? (
+              <div>
+                <p className="text-xs font-medium text-emerald-800">
+                  Jadwal Pengantaran Terkonfirmasi
+                </p>
+                <p className="font-semibold text-foreground">
+                  {order.confirmedDeliveryDate}
+                  {order.confirmedDeliveryWindow
+                    ? ` · Slot ${order.confirmedDeliveryWindow}`
+                    : ""}
+                </p>
+              </div>
+            ) : null}
+            {order.courierName ? (
+              <div>
+                <p className="text-xs font-medium text-emerald-800">
+                  Kurir & Nomor Resi
+                </p>
+                <p className="font-semibold text-foreground">
+                  {order.courierName}
+                  {order.trackingNumber ? ` — ${order.trackingNumber}` : ""}
+                </p>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : null}
 
       {/* Item & Biaya */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -153,6 +214,23 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
                     Catatan: {order.customerNote}
                   </p>
                 ) : null}
+                {order.addressCoordinates ? (
+                  <div className="pt-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <a
+                        href={buildOpenStreetMapUrl(
+                          order.addressCoordinates.latitude,
+                          order.addressCoordinates.longitude
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Buka titik di peta</span>
+                      </a>
+                    </Button>
+                  </div>
+                ) : null}
               </CardContent>
             </Card>
           ) : null}
@@ -178,6 +256,14 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
           ) : null}
         </div>
       </div>
+
+      {/* Preferensi Jadwal Pengantaran */}
+      <DeliveryPreferenceForm
+        orderId={order.id}
+        orderStatus={order.status}
+        initialDate={order.preferredDeliveryDate}
+        initialWindow={order.preferredDeliveryWindow}
+      />
 
       {/* Garis Waktu orders_events */}
       <Card>

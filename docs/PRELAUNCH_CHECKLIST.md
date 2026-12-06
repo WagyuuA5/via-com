@@ -16,6 +16,8 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 - [ ] `invoiceSeller`: Lengkapi badan usaha, NPWP, alamat, email, dan telepon penjual pada invoice di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
 - [ ] Konsultasikan dengan akuntan kebutuhan faktur pajak dan format invoice resmi.
 - [ ] `returnPolicySummary`: Verifikasi teks kebijakan pengembalian pembelian B2C bersama tim legal.
+- [ ] `warehouseLocation`, `deliveryPromise`, `deliveryOperatingHours`, `deliveryWindows`: Ganti koordinat gudang, alamat operasional, dan slot waktu pengantaran di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) dengan data operasional nyata.
+- [ ] Ganti tile OSM publik (`osmTileUrl` di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts)) dengan penyedia tile berbayar/self-host sebelum trafik produksi; patuhi kebijakan penggunaan OpenStreetMap.
 - [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
 
 ## 2. Logo Klien & Aset Visual
@@ -40,3 +42,33 @@ Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env
 - [ ] Lengkapi isi resmi [kebijakan-privasi/page.tsx](file:///d:/V-com.id/src/app/(user)/kebijakan-privasi/page.tsx) (ditargetkan selesai di Fase 8).
 - [ ] Lengkapi isi resmi [syarat-ketentuan/page.tsx](file:///d:/V-com.id/src/app/(user)/syarat-ketentuan/page.tsx) (ditargetkan selesai di Fase 8).
 - [ ] Tinjau teks persetujuan pemrosesan data RFQ (`rfq.wizard.consentPrefix`) di [id.json](file:///d:/V-com.id/src/messages/id.json) dan [en.json](file:///d:/V-com.id/src/messages/en.json) bersama tim legal sebelum publikasi.
+
+---
+
+## KEKURANGAN AKHIR (DITUNDA SAMPAI SEBELUM LAUNCH)
+
+Daftar terpusat seluruh data nyata, konfigurasi operasional, dan verifikasi lapangan yang sengaja ditunda sampai menjelang peluncuran produksi (selalu diperbarui tiap fase):
+
+- [ ] **Koordinat gudang/kantor**: ganti `warehouseLocation` (lat/lng & alamat operasional) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] **Hari & jam pengantaran nyata, janji layanan pengantaran**: perbarui `deliveryPromise`, `deliveryOperatingHours`, `deliveryWindows`, dan `deliveryClosedDays` di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] **Daftar kecamatan & ongkir nyata**: perbarui seluruh baris tabel `public.delivery_zones` ([02_delivery_zones.sql](file:///d:/V-com.id/supabase/seed/02_delivery_zones.sql) dan database produksi `xxygmrowmxiutzynbojl`).
+- [ ] **Verifikasi koordinat pusat zona**: validasi `delivery_zones.latitude` & `longitude` ([0012_delivery_geo_schedule.sql](file:///d:/V-com.id/supabase/migrations/0012_delivery_geo_schedule.sql)) agar akurat terhadap titik layanan operasional.
+- [ ] **Skor Lighthouse mobile & uji perangkat nyata**: ukur Lighthouse mobile (sebelum/sesudah peta Leaflet di `/pengantaran`, `/`, `/sewa`, `/beli`) dan lakukan uji langsung pada HP asli (Android/iOS).
+- [ ] **Rekening bank, `pricesIncludeTax`, data penjual invoice, kebijakan retur & konsultasi faktur pajak**: perbarui `bankTransfer`, `pricesIncludeTax`, `invoiceSeller`, dan `returnPolicySummary` melalui `/admin/pengaturan` (`commerce_settings`, cadangan di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts)), serta tinjau format [invoice-view.tsx](file:///d:/V-com.id/src/features/orders/components/invoice-view.tsx) bersama akuntan.
+- [ ] **Penyedia tile peta produksi**: ganti `osmTileUrl` publik OpenStreetMap di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) dengan penyedia tile berbayar/self-host sesuai kebijakan penggunaan OSM.
+- [ ] **Hapus data demo (`supabase/seed/dev/`) dari produksi**: bersihkan seluruh data katalog & garansi demo ([supabase/seed/dev/](file:///d:/V-com.id/supabase/seed/dev/)) dari database produksi sebelum publikasi.
+- [ ] **Pengaturan Auth dashboard, halaman legal, dan teks persetujuan data**: atur Site URL, Redirect URLs, Confirm Email & SMTP di dashboard Supabase `v-com-id`; lengkapi [kebijakan-privasi/page.tsx](file:///d:/V-com.id/src/app/(user)/kebijakan-privasi/page.tsx) & [syarat-ketentuan/page.tsx](file:///d:/V-com.id/src/app/(user)/syarat-ketentuan/page.tsx); tinjau teks persetujuan di [id.json](file:///d:/V-com.id/src/messages/id.json) & [en.json](file:///d:/V-com.id/src/messages/en.json).
+- [ ] **Layanan servis & garansi (`serviceConfig` & `warrantyConfig`)**: ganti estimasi waktu diagnosis/perbaikan, tarif diagnosis (jika ada), alamat & jam drop-off, masa garansi resmi, cakupan, dan pengecualian garansi di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) bersama tim operasional & legal.
+- [ ] **Secret server `WARRANTY_HASH_SALT` & opsional Turnstile (Fase 10)**: buat dengan `openssl rand -hex 32` dan isi di environment variables Vercel (wajib ≥ 32 karakter di produksi, jangan pernah commit ke git; template di [.env.example](file:///d:/V-com.id/.env.example)), serta evaluasi penambahan Cloudflare Turnstile untuk form publik cek garansi & kontak.
+- [ ] **Pembersihan berkas yatim di Storage (opsional Fase 10)**: jadwalkan pembersihan berkas unggahan di `service-photos` / `rfq-documents` / `payment-proofs` yang tidak tertaut ke tiket/RFQ/pesanan mana pun.
+- [ ] **Hapus data garansi demo (`DEMO-SN-xxxx`)**: hapus seluruh baris dari [03_warranties_demo.sql](file:///d:/V-com.id/supabase/seed/dev/03_warranties_demo.sql) di database produksi sebelum publikasi.
+- [ ] **Tinjauan hukum dokumen legal & placeholder sewa/privasi**: tinjau seluruh draf di `/syarat-ketentuan`, `/syarat-sewa`, `/kebijakan-privasi`, `/kebijakan-retur-garansi`, serta ganti nilai `legalConfig` (`lastUpdated`, `dataControllerEmail`, `rentalDepositPlaceholder`, `rentalLateFeePlaceholder`) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) bersama penasihat hukum sebelum launch.
+- [ ] **Domain kanonis (`NEXT_PUBLIC_SITE_URL`), ikon & gambar OG final**: isi `NEXT_PUBLIC_SITE_URL` (`https://v-com.id`) di Vercel; ganti placeholder [opengraph-image.tsx](file:///d:/V-com.id/src/app/opengraph-image.tsx), [icon.tsx](file:///d:/V-com.id/src/app/icon.tsx), dan [manifest.ts](file:///d:/V-com.id/src/app/manifest.ts) dengan aset merek final; aktifkan `localBusinessSchemaReady: true` di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) hanya setelah alamat & jam operasional nyata terisi.
+- [ ] **Hapus artikel blog demo (`supabase/seed/dev/04_blog_demo.sql`)**: bersihkan artikel demo di [04_blog_demo.sql](file:///d:/V-com.id/supabase/seed/dev/04_blog_demo.sql) dari produksi atau ganti dengan artikel editorial final.
+- [ ] **Banner cookie (bila menambah analitik di masa depan)**: saat ini situs hanya memakai cookie fungsional (sesi & bahasa); bila kelak menambah analitik/iklan pihak ketiga, tambahkan persetujuan cookie sesuai UU PDP.
+- [ ] **Urutan aman aktivasi MFA Admin (`/admin/keamanan`)**: buat & promosikan admin pertama via SQL, login dan daftarkan TOTP hingga sesi `AAL2`, lalu baru aktifkan `admin_mfa_required = true` agar tidak terkunci dari panel `/admin`.
+- [ ] **Konfigurasi JWT Expiry di Supabase Dashboard**: tinjau dan atur masa berlaku JWT (`Authentication -> Settings`) di project `v-com-id` (`xxygmrowmxiutzynbojl`) agar sesuai kebijakan sesi produksi.
+- [ ] **Isi data nyata di `/admin/pengaturan`**: lengkapi `company_profile` (nama legal, email, telepon, alamat, jam operasional, WhatsApp) dan `trust_metrics` (SLA, kapasitas unit, min kontrak); selama kosong, situs publik memakai fallback placeholder [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] **Opsional Fase 10 — Impor katalog CSV**: tambahkan fitur impor katalog via CSV di `/admin/produk` *(catatan: pencatatan buku besar `stock_movements` untuk checkout/batal/kedaluwarsa telah diselesaikan di `0020_stock_ledger_complete.sql`)*.
+- [ ] **Email transaksional wajib sebelum launch (opsional Fase 10)**: kirim email otomatis untuk konfirmasi RFQ, penawaran dikirim, pesanan dibuat, verifikasi pembayaran, dan perubahan status pengiriman (sementara tersedia tombol WhatsApp otomatis di panel admin).
+- [ ] **Data nyata Pengantaran/Jadwal, Pembayaran/Invoice & Teks Legal Penawaran (Fase 9B)**: isi `delivery_schedule`, `rfq_quote_validity_days`, dan `commerce_settings` di `/admin/pengaturan`, serta tinjau teks legal placeholder *"bukan kontrak mengikat sampai disetujui kedua pihak"* pada [rfq-quote-print.tsx](file:///d:/V-com.id/src/features/admin/components/rfq-quote-print.tsx) bersama tim legal.

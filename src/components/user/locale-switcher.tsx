@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Globe } from "lucide-react";
 import { LOCALE_COOKIE_NAME, type AppLocale } from "@/lib/constants";
+import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 type LocaleSwitcherProps = {
@@ -12,13 +12,14 @@ type LocaleSwitcherProps = {
 
 export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const locale = useLocale() as AppLocale;
   const t = useTranslations("nav");
 
   function switchLocale(nextLocale: AppLocale) {
     if (nextLocale === locale) return;
     document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.refresh();
+    router.replace(pathname, { locale: nextLocale });
   }
 
   return (

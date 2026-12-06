@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { PinPickerMapLazy } from "@/features/delivery/components/pin-picker-map-lazy";
+import type { Coordinates } from "@/features/delivery/types";
 import { createAddressAction } from "../actions";
 import { addressSchema } from "../schemas";
 import type { DeliveryZoneOption } from "../types";
@@ -30,6 +32,7 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  const [pinCoords, setPinCoords] = useState<Coordinates | null>(null);
   const [isDefault, setIsDefault] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -61,6 +64,8 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
       district,
       province,
       postalCode,
+      latitude: pinCoords?.latitude ?? null,
+      longitude: pinCoords?.longitude ?? null,
       isDefault,
     };
 
@@ -234,6 +239,8 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
           </p>
         ) : null}
       </div>
+
+      <PinPickerMapLazy value={pinCoords} onChange={setPinCoords} />
 
       <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
         <input

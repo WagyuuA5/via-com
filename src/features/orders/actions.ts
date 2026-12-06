@@ -56,6 +56,8 @@ export async function createAddressAction(
       city: parsed.data.city,
       province: parsed.data.province,
       postal_code: parsed.data.postalCode,
+      latitude: parsed.data.latitude ?? null,
+      longitude: parsed.data.longitude ?? null,
       is_default: parsed.data.isDefault ?? false,
     } as never)
     .select("id")

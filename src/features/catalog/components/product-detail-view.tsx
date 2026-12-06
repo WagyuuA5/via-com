@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { FileText, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { env } from "@/lib/env";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import type { CatalogMode, CatalogProduct } from "../types";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ImageGallery } from "./image-gallery";
@@ -24,14 +25,17 @@ export async function ProductDetailView({
   product,
   similarProducts,
 }: ProductDetailViewProps) {
-  const t = await getTranslations("catalog");
-  const tNav = await getTranslations("nav");
+  const [t, tNav, settings] = await Promise.all([
+    getTranslations("catalog"),
+    getTranslations("nav"),
+    getPublicSiteSettings(),
+  ]);
 
   const basePath = mode === "rent" ? "/sewa" : "/beli";
   const listLabel = mode === "rent" ? tNav("rent") : tNav("buy");
   const productUrl = `${env.appUrl}${basePath}/${product.slug}`;
 
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
+  const cleanPhone = settings.whatsappNumber.replace(/\D/g, "");
   const waMessage = t("waProductPrefill", {
     name: product.name,
     url: productUrl,
