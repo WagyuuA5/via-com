@@ -1,53 +1,59 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   AlertCircle,
   Check,
-  FileUp,
   Minus,
   Plus,
   Search,
   Trash2,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { formatRupiah } from "@/features/catalog/utils";
 import { cn } from "@/lib/utils";
 import { submitRfqAction } from "../actions";
 import {
-  MAX_RFQ_DURATION_DAYS,
   MAX_RFQ_FILES,
   MAX_RFQ_ITEMS,
   MAX_RFQ_QTY,
   getTodayIsoDate,
-  rfqStep1Schema,
-  rfqStep2Schema,
-  rfqStep3Schema,
-  rfqSubmitSchema,
-  validateRfqFileList,
-} from "../schemas";
+} from "../constants";
 import type {
   RfqDraftItem,
   RfqDraftState,
   RfqRentalProductOption,
 } from "../types";
 import { calculateIndicativeTotals } from "../utils";
-import { RfqConfirmation } from "./rfq-confirmation";
+
+const StepLoadingFallback = () => (
+  <div className="space-y-4 py-6" role="status" aria-live="polite">
+    <div className="h-10 w-full animate-pulse rounded-xl bg-muted" />
+    <div className="h-10 w-2/3 animate-pulse rounded-xl bg-muted" />
+    <div className="h-24 w-full animate-pulse rounded-xl bg-muted" />
+  </div>
+);
+
+const RfqStep2 = dynamic(
+  () => import("./rfq-step2").then((m) => m.RfqStep2),
+  { ssr: false, loading: StepLoadingFallback }
+);
+const RfqStep3 = dynamic(
+  () => import("./rfq-step3").then((m) => m.RfqStep3),
+  { ssr: false, loading: StepLoadingFallback }
+);
+const RfqStep4 = dynamic(
+  () => import("./rfq-step4").then((m) => m.RfqStep4),
+  { ssr: false, loading: StepLoadingFallback }
+);
+const RfqConfirmation = dynamic(
+  () => import("./rfq-confirmation").then((m) => m.RfqConfirmation),
+  { ssr: false, loading: StepLoadingFallback }
+);
 
 const DRAFT_STORAGE_KEY = "vcom_rfq_draft_v1";
 const OUTSIDE_OPTION = "__outside__";
@@ -237,9 +243,10 @@ export function RfqWizard({
     }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const incoming = Array.from(e.target.files ?? []);
     const combined = [...files, ...incoming].slice(0, MAX_RFQ_FILES);
+    const { validateRfqFileList } = await import("../schemas");
     const check = validateRfqFileList(
       combined.map((f) => ({ name: f.name, size: f.size, type: f.type }))
     );
@@ -266,8 +273,17 @@ export function RfqWizard({
   const isOutside = draft.city === OUTSIDE_OPTION;
   const effectiveCity = isOutside ? draft.customCity.trim() : draft.city;
 
-  const validateCurrentStep = (targetStep: 1 | 2 | 3): boolean => {
+  const validateCurrentStep = async (
+    targetStep: 1 | 2 | 3
+  ): Promise<boolean> => {
     setFormError(null);
+    const {
+      rfqStep1Schema,
+      rfqStep2Schema,
+      rfqStep3Schema,
+      validateRfqFileList,
+    } = await import("../schemas");
+
     if (targetStep === 1) {
       const res = rfqStep1Schema.safeParse({ items: draft.items });
       if (!res.success) {
@@ -341,8 +357,8 @@ export function RfqWizard({
     return true;
   };
 
-  const handleNext = () => {
-    if (step < 4 && validateCurrentStep(step as 1 | 2 | 3)) {
+  const handleNext = async () => {
+    if (step < 4 && (await validateCurrentStep(step as 1 | 2 | 3))) {
       setStep((prev) => (prev + 1) as 1 | 2 | 3 | 4);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -354,8 +370,9 @@ export function RfqWizard({
     setStep((prev) => Math.max(1, prev - 1) as 1 | 2 | 3 | 4);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setFormError(null);
+    const { rfqSubmitSchema } = await import("../schemas");
     const payload = {
       items: draft.items,
       startDate: draft.startDate,
@@ -492,9 +509,12 @@ export function RfqWizard({
           {step === 1 ? (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="rfq-product-search">
+                <label
+                  htmlFor="rfq-product-search"
+                  className="text-sm leading-none font-medium text-foreground"
+                >
                   {t("wizard.searchProductLabel")}
-                </Label>
+                </label>
                 <div className="relative">
                   <Search
                     className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -557,7 +577,7 @@ export function RfqWizard({
                 </div>
               </div>
 
-              <Separator />
+              <hr className="border-t border-border" />
 
               <div className="space-y-3">
                 <h2 className="text-base font-semibold text-foreground">
@@ -694,545 +714,52 @@ export function RfqWizard({
             </div>
           ) : null}
 
-          {/* STEP 2: KEBUTUHAN */}
+          {/* STEP 2: KEBUTUHAN (lazy-loaded) */}
           {step === 2 ? (
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-start-date">
-                    {t("wizard.startDateLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-start-date"
-                    data-field="startDate"
-                    type="date"
-                    min={getTodayIsoDate()}
-                    value={draft.startDate}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        startDate: e.target.value,
-                      }))
-                    }
-                    aria-describedby={
-                      fieldErrors.startDate ? "err-startDate" : undefined
-                    }
-                  />
-                  {fieldErrors.startDate ? (
-                    <p id="err-startDate" className="text-xs text-destructive">
-                      {fieldErrors.startDate}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-duration">
-                    {t("wizard.durationLabel")}
-                  </Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="rfq-duration"
-                      data-field="durationDays"
-                      type="number"
-                      min={1}
-                      max={
-                        draft.durationUnit === "months"
-                          ? 36
-                          : MAX_RFQ_DURATION_DAYS
-                      }
-                      value={draft.durationValue}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          durationValue: Math.max(1, Number(e.target.value) || 1),
-                        }))
-                      }
-                      className="w-28"
-                      aria-describedby={
-                        fieldErrors.durationDays ? "err-durationDays" : undefined
-                      }
-                    />
-                    <Select
-                      value={draft.durationUnit}
-                      onValueChange={(val) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          durationUnit: val as "days" | "months",
-                        }))
-                      }
-                    >
-                      <SelectTrigger aria-label={t("wizard.durationLabel")}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="months">
-                          {t("wizard.durationMonths")}
-                        </SelectItem>
-                        <SelectItem value="days">
-                          {t("wizard.durationDays")}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Total: {durationDays} hari (min.{" "}
-                    {indicative.requiredMinDurationDays} hari)
-                  </p>
-                  {fieldErrors.durationDays ? (
-                    <p
-                      id="err-durationDays"
-                      className="text-xs text-destructive"
-                    >
-                      {fieldErrors.durationDays}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="rfq-city">{t("wizard.cityLabel")}</Label>
-                <Select
-                  value={draft.city}
-                  onValueChange={(val) =>
-                    setDraft((prev) => ({ ...prev, city: val }))
-                  }
-                >
-                  <SelectTrigger
-                    id="rfq-city"
-                    data-field="city"
-                    aria-describedby={
-                      fieldErrors.city ? "err-city" : undefined
-                    }
-                  >
-                    <SelectValue placeholder={t("wizard.cityPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cities.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value={OUTSIDE_OPTION}>
-                      {t("wizard.outsideJabodetabekOption")}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                {fieldErrors.city ? (
-                  <p id="err-city" className="text-xs text-destructive">
-                    {fieldErrors.city}
-                  </p>
-                ) : null}
-              </div>
-
-              {isOutside ? (
-                <div className="space-y-2 rounded-xl border border-warning/40 bg-warning-subtle/50 p-4">
-                  <p className="text-xs font-medium text-warning-foreground">
-                    {t("wizard.outsideNotice")}
-                  </p>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="rfq-custom-city">
-                      {t("wizard.customCityLabel")}
-                    </Label>
-                    <Input
-                      id="rfq-custom-city"
-                      value={draft.customCity}
-                      onChange={(e) =>
-                        setDraft((prev) => ({
-                          ...prev,
-                          customCity: e.target.value,
-                        }))
-                      }
-                      placeholder={t("wizard.customCityPlaceholder")}
-                    />
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="rfq-address">{t("wizard.addressLabel")}</Label>
-                <Textarea
-                  id="rfq-address"
-                  data-field="deliveryAddress"
-                  value={draft.deliveryAddress}
-                  onChange={(e) =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      deliveryAddress: e.target.value,
-                    }))
-                  }
-                  placeholder={t("wizard.addressPlaceholder")}
-                  aria-describedby={
-                    fieldErrors.deliveryAddress
-                      ? "err-deliveryAddress"
-                      : undefined
-                  }
-                />
-                {fieldErrors.deliveryAddress ? (
-                  <p
-                    id="err-deliveryAddress"
-                    className="text-xs text-destructive"
-                  >
-                    {fieldErrors.deliveryAddress}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="rfq-notes">{t("wizard.notesLabel")}</Label>
-                <Textarea
-                  id="rfq-notes"
-                  data-field="notes"
-                  value={draft.notes}
-                  onChange={(e) =>
-                    setDraft((prev) => ({ ...prev, notes: e.target.value }))
-                  }
-                  placeholder={t("wizard.notesPlaceholder")}
-                  aria-describedby={fieldErrors.notes ? "err-notes" : undefined}
-                />
-                {fieldErrors.notes ? (
-                  <p id="err-notes" className="text-xs text-destructive">
-                    {fieldErrors.notes}
-                  </p>
-                ) : null}
-              </div>
-            </div>
+            <RfqStep2
+              draft={draft}
+              setDraft={setDraft}
+              cities={cities}
+              durationDays={durationDays}
+              requiredMinDurationDays={indicative.requiredMinDurationDays}
+              isOutside={isOutside}
+              fieldErrors={fieldErrors}
+            />
           ) : null}
 
-          {/* STEP 3: PERUSAHAAN & KONTAK */}
+          {/* STEP 3: PERUSAHAAN & KONTAK (lazy-loaded) */}
           {step === 3 ? (
-            <div className="space-y-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="rfq-company">
-                    {t("wizard.companyNameLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-company"
-                    data-field="companyName"
-                    value={draft.companyName}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        companyName: e.target.value,
-                      }))
-                    }
-                    placeholder={t("wizard.companyNamePlaceholder")}
-                    aria-describedby={
-                      fieldErrors.companyName ? "err-companyName" : undefined
-                    }
-                  />
-                  {fieldErrors.companyName ? (
-                    <p
-                      id="err-companyName"
-                      className="text-xs text-destructive"
-                    >
-                      {fieldErrors.companyName}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-contact-name">
-                    {t("wizard.contactNameLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-contact-name"
-                    data-field="contactName"
-                    value={draft.contactName}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        contactName: e.target.value,
-                      }))
-                    }
-                    placeholder={t("wizard.contactNamePlaceholder")}
-                    aria-describedby={
-                      fieldErrors.contactName ? "err-contactName" : undefined
-                    }
-                  />
-                  {fieldErrors.contactName ? (
-                    <p
-                      id="err-contactName"
-                      className="text-xs text-destructive"
-                    >
-                      {fieldErrors.contactName}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-contact-role">
-                    {t("wizard.contactRoleLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-contact-role"
-                    value={draft.contactRole}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        contactRole: e.target.value,
-                      }))
-                    }
-                    placeholder={t("wizard.contactRolePlaceholder")}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-email">
-                    {t("wizard.contactEmailLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-email"
-                    data-field="contactEmail"
-                    type="email"
-                    value={draft.contactEmail}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        contactEmail: e.target.value,
-                      }))
-                    }
-                    placeholder={t("wizard.contactEmailPlaceholder")}
-                    aria-describedby={
-                      fieldErrors.contactEmail ? "err-contactEmail" : undefined
-                    }
-                  />
-                  {fieldErrors.contactEmail ? (
-                    <p
-                      id="err-contactEmail"
-                      className="text-xs text-destructive"
-                    >
-                      {fieldErrors.contactEmail}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="rfq-phone">
-                    {t("wizard.contactPhoneLabel")}
-                  </Label>
-                  <Input
-                    id="rfq-phone"
-                    data-field="contactPhone"
-                    type="tel"
-                    value={draft.contactPhone}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        contactPhone: e.target.value,
-                      }))
-                    }
-                    placeholder={t("wizard.contactPhonePlaceholder")}
-                    aria-describedby={
-                      fieldErrors.contactPhone ? "err-contactPhone" : undefined
-                    }
-                  />
-                  {fieldErrors.contactPhone ? (
-                    <p
-                      id="err-contactPhone"
-                      className="text-xs text-destructive"
-                    >
-                      {fieldErrors.contactPhone}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="rfq-npwp">{t("wizard.npwpLabel")}</Label>
-                  <Input
-                    id="rfq-npwp"
-                    value={companyNpwp}
-                    onChange={(e) => setCompanyNpwp(e.target.value)}
-                    placeholder={t("wizard.npwpPlaceholder")}
-                  />
-                </div>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-2">
-                <Label htmlFor="rfq-files">{t("wizard.documentsLabel")}</Label>
-                <p className="text-xs text-muted-foreground">
-                  {t("wizard.documentsHint")}
-                </p>
-                <label
-                  htmlFor="rfq-files"
-                  className="flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface-muted/50 px-4 py-3 text-sm font-medium text-foreground transition-colors hover:border-primary/50"
-                >
-                  <FileUp
-                    className="h-4 w-4 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Pilih Dokumen ({files.length}/{MAX_RFQ_FILES})
-                  </span>
-                </label>
-                <input
-                  id="rfq-files"
-                  data-field="files"
-                  type="file"
-                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                  multiple
-                  onChange={handleFileChange}
-                  disabled={files.length >= MAX_RFQ_FILES}
-                  className="sr-only"
-                />
-                {fieldErrors.files ? (
-                  <p className="text-xs text-destructive">
-                    {fieldErrors.files}
-                  </p>
-                ) : null}
-
-                {files.length > 0 ? (
-                  <ul className="space-y-1.5 pt-1">
-                    {files.map((file, idx) => (
-                      <li
-                        key={`${file.name}-${idx}`}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-xs"
-                      >
-                        <span className="truncate font-medium text-foreground">
-                          {file.name} ({(file.size / 1024 / 1024).toFixed(2)}{" "}
-                          MB)
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeFile(idx)}
-                          aria-label={`Hapus ${file.name}`}
-                          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-destructive cursor-pointer"
-                        >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-              </div>
-            </div>
+            <RfqStep3
+              draft={draft}
+              setDraft={setDraft}
+              companyNpwp={companyNpwp}
+              setCompanyNpwp={setCompanyNpwp}
+              files={files}
+              onFileChange={(e) => {
+                void handleFileChange(e);
+              }}
+              onRemoveFile={removeFile}
+              fieldErrors={fieldErrors}
+            />
           ) : null}
 
-          {/* STEP 4: TINJAU & KIRIM */}
+          {/* STEP 4: TINJAU & KIRIM (lazy-loaded) */}
           {step === 4 ? (
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <h2 className="text-base font-semibold text-foreground">
-                  {t("wizard.reviewUnits")}
-                </h2>
-                <ul className="divide-y divide-border rounded-xl border border-border text-sm">
-                  {draft.items.map((item) => {
-                    const prod = productsById.get(item.productId);
-                    if (!prod) return null;
-                    return (
-                      <li
-                        key={item.productId}
-                        className="flex items-center justify-between gap-4 px-4 py-3"
-                      >
-                        <span className="font-medium text-foreground">
-                          {prod.name}
-                        </span>
-                        <span className="shrink-0 font-semibold text-primary">
-                          {item.quantity} unit
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5 rounded-xl border border-border p-4 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase">
-                    {t("wizard.reviewSchedule")}
-                  </p>
-                  <p className="font-medium text-foreground">
-                    Mulai: {draft.startDate} · {durationDays} hari
-                  </p>
-                  <p className="text-muted-foreground">
-                    {effectiveCity}
-                    {isOutside ? " (Luar Jabodetabek · Perlu konfirmasi)" : ""}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {draft.deliveryAddress}
-                  </p>
-                  {draft.notes ? (
-                    <p className="pt-1 text-xs text-muted-foreground">
-                      Catatan: {draft.notes}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5 rounded-xl border border-border p-4 text-sm">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase">
-                    {t("wizard.reviewCompany")}
-                  </p>
-                  <p className="font-medium text-foreground">
-                    {draft.companyName}
-                  </p>
-                  <p className="text-muted-foreground">
-                    {draft.contactName}
-                    {draft.contactRole ? ` (${draft.contactRole})` : ""}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {draft.contactEmail} · {draft.contactPhone}
-                  </p>
-                  <p className="pt-1 text-xs text-muted-foreground">
-                    {t("wizard.reviewDocuments")}:{" "}
-                    {files.length > 0
-                      ? files.map((f) => f.name).join(", ")
-                      : t("wizard.noDocuments")}
-                  </p>
-                </div>
-              </div>
-
-              {!isAuthenticated ? (
-                <div className="space-y-4 rounded-2xl border border-primary/30 bg-surface-subtle/70 p-5">
-                  <p className="text-sm leading-relaxed text-foreground">
-                    {t("wizard.loginRequiredNotice")}
-                  </p>
-                  <div className="flex flex-col gap-3 sm:flex-row">
-                    <Button variant="primary" size="lg" asChild>
-                      <Link href="/login?next=/penawaran">
-                        {t("wizard.loginToSubmitBtn")}
-                      </Link>
-                    </Button>
-                    <Button variant="outline" size="lg" asChild>
-                      <Link href="/register?next=/penawaran">
-                        {t("wizard.registerToSubmitBtn")}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <label className="flex cursor-pointer items-start gap-3 text-sm text-foreground">
-                    <input
-                      type="checkbox"
-                      data-field="consentAccepted"
-                      checked={consentAccepted}
-                      onChange={(e) => setConsentAccepted(e.target.checked)}
-                      className="mt-1 h-4 w-4 rounded border-input text-primary focus:ring-2 focus:ring-ring"
-                    />
-                    <span className="leading-relaxed">
-                      {t("wizard.consentPrefix")}{" "}
-                      <Link
-                        href="/kebijakan-privasi"
-                        className="font-semibold text-primary underline"
-                      >
-                        {t("wizard.consentLink")}
-                      </Link>
-                      .
-                    </span>
-                  </label>
-                  {fieldErrors.consentAccepted ? (
-                    <p className="text-xs text-destructive">
-                      {fieldErrors.consentAccepted}
-                    </p>
-                  ) : null}
-                </div>
-              )}
-            </div>
+            <RfqStep4
+              draft={draft}
+              productsById={productsById}
+              durationDays={durationDays}
+              effectiveCity={effectiveCity}
+              isOutside={isOutside}
+              files={files}
+              isAuthenticated={isAuthenticated}
+              consentAccepted={consentAccepted}
+              setConsentAccepted={setConsentAccepted}
+              fieldErrors={fieldErrors}
+            />
           ) : null}
 
-          <Separator />
+          <hr className="border-t border-border" />
 
           {/* Navigation Controls */}
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
