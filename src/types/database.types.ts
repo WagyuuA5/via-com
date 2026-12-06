@@ -122,6 +122,49 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          client_hash: string
+          company: string | null
+          created_at: string
+          email: string
+          id: string
+          locale: string
+          message: string
+          name: string
+          phone: string | null
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_hash: string
+          company?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          locale?: string
+          message: string
+          name: string
+          phone?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          client_hash?: string
+          company?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          locale?: string
+          message?: string
+          name?: string
+          phone?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       delivery_zones: {
         Row: {
           base_fee: number
@@ -348,6 +391,118 @@ export type Database = {
           },
         ]
       }
+      posts: {
+        Row: {
+          author_id: string | null
+          content_md: string
+          cover_image_path: string | null
+          created_at: string
+          excerpt: string
+          id: string
+          locale: string
+          published_at: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: string
+          tags: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          content_md: string
+          cover_image_path?: string | null
+          created_at?: string
+          excerpt: string
+          id?: string
+          locale?: string
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: string
+          tags?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          content_md?: string
+          cover_image_path?: string | null
+          created_at?: string
+          excerpt?: string
+          id?: string
+          locale?: string
+          published_at?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: string
+          tags?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      privacy_requests: {
+        Row: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          note?: string | null
+          status?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "privacy_requests_handled_by_fkey"
+            columns: ["handled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "privacy_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           brand: string
@@ -417,6 +572,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          job_title: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
@@ -427,6 +583,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          job_title?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -436,6 +593,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          job_title?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
@@ -1096,6 +1254,25 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_privacy_request: {
+        Args: { p_note?: string; p_type: string }
+        Returns: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          note: string | null
+          status: string
+          type: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "privacy_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_service_ticket: {
         Args: {
           p_address_id?: string
@@ -1225,6 +1402,19 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      submit_contact_message: {
+        Args: {
+          p_client_hash?: string
+          p_company?: string
+          p_email: string
+          p_locale?: string
+          p_message?: string
+          p_name: string
+          p_phone?: string
+          p_subject?: string
+        }
+        Returns: Json
       }
       submit_payment_proof: {
         Args: { p_order_id: string; p_path: string }
