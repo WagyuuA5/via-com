@@ -136,8 +136,9 @@ export function TicketDetailView({ ticket }: { ticket: ServiceTicketDetail }) {
             <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
-                variant="destructive"
+                variant="primary"
                 size="sm"
+                className="bg-destructive text-white hover:bg-destructive/90"
                 isLoading={isPending}
                 onClick={handleCancel}
               >

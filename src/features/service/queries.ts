@@ -168,7 +168,14 @@ export async function getAcceptedUserRfqs(): Promise<AcceptedRfqOption[]> {
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
+  type RawRfq = {
+    id: string;
+    rfq_number: string;
+    company_name: string;
+    created_at: string;
+  };
+
+  return (data as unknown as RawRfq[]).map((row) => ({
     id: row.id,
     rfqNumber: row.rfq_number,
     companyName: row.company_name,
