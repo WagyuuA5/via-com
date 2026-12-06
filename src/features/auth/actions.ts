@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -16,9 +16,17 @@ import {
 } from "./schemas";
 import type { AuthActionResult } from "./types";
 
-function sanitizeNextPath(nextPath?: string): string {
+function localizePath(path: string, locale: string): string {
+  if (locale === "en") {
+    if (path === "/en" || path.startsWith("/en/")) return path;
+    return path === "/" ? "/en" : `/en${path}`;
+  }
+  return path;
+}
+
+function sanitizeNextPath(nextPath: string | undefined, locale: string): string {
   if (!nextPath || !nextPath.startsWith("/") || nextPath.startsWith("//")) {
-    return "/akun";
+    return localizePath("/akun", locale);
   }
   return nextPath;
 }
@@ -57,9 +65,13 @@ export async function loginAction(
     .eq("id", data.user.id)
     .maybeSingle<{ role: "user" | "admin" }>();
 
-  const safeNext = sanitizeNextPath(nextPath);
+  const locale = await getLocale();
+  const safeNext = sanitizeNextPath(nextPath, locale);
+  const defaultAccountPath = localizePath("/akun", locale);
   const destination =
-    profile?.role === "admin" && safeNext === "/akun" ? "/admin" : safeNext;
+    profile?.role === "admin" && safeNext === defaultAccountPath
+      ? "/admin"
+      : safeNext;
 
   return {
     success: true,
@@ -80,12 +92,13 @@ export async function registerAction(
     };
   }
 
+  const locale = await getLocale();
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      emailRedirectTo: `${env.appUrl}/api/auth/callback?next=/akun`,
+      emailRedirectTo: `${env.siteUrl}/api/auth/callback?next=${encodeURIComponent(localizePath("/akun", locale))}`,
       data: {
         full_name: parsed.data.fullName,
         company_name: parsed.data.companyName || null,
@@ -122,9 +135,10 @@ export async function forgotPasswordAction(
     };
   }
 
+  const locale = await getLocale();
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${env.appUrl}/api/auth/callback?next=/reset-password`,
+    redirectTo: `${env.siteUrl}/api/auth/callback?next=${encodeURIComponent(localizePath("/reset-password", locale))}`,
   });
 
   // Selalu kembalikan pesan sukses generik agar tidak membocorkan email terdaftar
@@ -159,15 +173,17 @@ export async function resetPasswordAction(
     };
   }
 
+  const locale = await getLocale();
   return {
     success: true,
     message: t("resetSuccessInfo"),
-    redirectTo: "/login",
+    redirectTo: localizePath("/login", locale),
   };
 }
 
 export async function logoutAction(): Promise<void> {
+  const locale = await getLocale();
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect(localizePath("/login", locale));
 }

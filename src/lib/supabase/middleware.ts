@@ -9,25 +9,47 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
-const PROTECTED_USER_PATHS = ["/akun", "/checkout"];
+const PROTECTED_USER_PATHS = ["/akun", "/checkout", "/servis/baru"];
 
-function isProtectedUserPath(pathname: string): boolean {
+export function stripLocalePrefix(pathname: string): {
+  locale: "id" | "en";
+  normalizedPath: string;
+} {
+  if (pathname === "/en") {
+    return { locale: "en", normalizedPath: "/" };
+  }
+  if (pathname.startsWith("/en/")) {
+    return { locale: "en", normalizedPath: pathname.slice(3) || "/" };
+  }
+  return { locale: "id", normalizedPath: pathname };
+}
+
+function isProtectedUserPath(normalizedPath: string): boolean {
   return PROTECTED_USER_PATHS.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) =>
+      normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`)
   );
 }
 
-export async function updateSession(request: NextRequest) {
+export async function updateSession(
+  request: NextRequest,
+  baseResponse?: NextResponse
+) {
   const { pathname } = request.nextUrl;
+  const { locale, normalizedPath } = stripLocalePrefix(pathname);
+  const isAdminPath =
+    normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
+
   const requestHeaders = new Headers(request.headers);
-  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   requestHeaders.set("x-vcom-area", isAdminPath ? "admin" : "user");
 
-  let response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+  let response =
+    baseResponse ??
+    NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
 
   if (!hasSupabaseEnv()) {
     return response;
@@ -45,11 +67,13 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
-          response = NextResponse.next({
-            request: {
-              headers: requestHeaders,
-            },
-          });
+          if (!baseResponse) {
+            response = NextResponse.next({
+              request: {
+                headers: requestHeaders,
+              },
+            });
+          }
           cookiesToSet.forEach(({ name, value, options }) => {
             response.cookies.set(name, value, options);
           });
@@ -66,7 +90,7 @@ export async function updateSession(request: NextRequest) {
   if (isAdminPath) {
     if (!user) {
       const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("next", pathname);
+      loginUrl.searchParams.set("next", "/admin");
       return NextResponse.redirect(loginUrl);
     }
 
@@ -81,8 +105,9 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if (isProtectedUserPath(pathname) && !user) {
-    const loginUrl = new URL("/login", request.url);
+  if (isProtectedUserPath(normalizedPath) && !user) {
+    const loginPath = locale === "en" ? "/en/login" : "/login";
+    const loginUrl = new URL(loginPath, request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { MessageCircle, RotateCcw, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
