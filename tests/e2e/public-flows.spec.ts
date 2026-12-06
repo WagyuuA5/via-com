@@ -64,6 +64,19 @@ test.describe("10A/10B Public E2E, 3 Viewports & CSP Verification", () => {
     expect(enAdminRes.headers()["location"]).toMatch(/\/admin$/);
   });
 
+  test("Endpoint kesehatan GET /api/health (200, no-store, tanpa detail internal)", async ({
+    request,
+  }) => {
+    const res = await request.get("/api/health");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["cache-control"]).toContain("no-store");
+    const json = (await res.json()) as Record<string, unknown>;
+    expect(json.status).toBe("ok");
+    expect(json.db).toBe("ok");
+    expect(typeof json.time).toBe("string");
+    expect(Object.keys(json).sort()).toEqual(["db", "status", "time"]);
+  });
+
   for (const vp of VIEWPORTS) {
     test(`Responsif 0 overflow pada ${vp.name} (/, /sewa, /beli, /penawaran, /pengantaran, /keranjang)`, async ({
       page,
