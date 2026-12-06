@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Clock, ShieldAlert } from "lucide-react";
 import { FormSection } from "@/components/admin/form-section";
 import { ToastBanner } from "@/components/admin/status-ui";
+import { Settings9bSections } from "./settings-9b-sections";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -310,6 +311,13 @@ export function SettingsManager({
           </Button>
         </FormSection>
       </div>
+
+      {/* 3b. Pengantaran, Jadwal, Pembayaran & Invoice (Fase 9B) */}
+      <Settings9bSections
+        settings={settings}
+        isPending={isPending}
+        onSave={saveSetting}
+      />
 
       {/* 4. Riwayat Perubahan Pengaturan */}
       <FormSection title="Riwayat Perubahan Pengaturan Terakhir">

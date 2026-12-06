@@ -6,6 +6,7 @@ import {
   FileText,
   Mail,
   PackageCheck,
+  Truck,
   Wrench,
 } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
@@ -29,32 +30,56 @@ export default async function AdminDashboardPage() {
       />
 
       {/* Kartu Ringkasan */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card className="border-border/80">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
-              <Badge variant="outline">Segera (9B)</Badge>
-            </div>
-            <p className="text-2xl font-bold tabular-nums">{stats.pendingRfqs}</p>
-            <p className="text-xs text-muted-foreground">RFQ Menunggu Penawaran</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <Link
+          href="/admin/rfq?tab=needs_quote"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant={stats.pendingRfqs > 0 ? "warning" : "secondary"}>
+              Aktif
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">{stats.pendingRfqs}</p>
+          <p className="text-xs text-muted-foreground">RFQ Menunggu Penawaran</p>
+        </Link>
 
-        <Card className="border-border/80">
-          <CardContent className="p-5 space-y-2">
-            <div className="flex items-center justify-between">
-              <PackageCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <Badge variant="outline">Segera (9B)</Badge>
-            </div>
-            <p className="text-2xl font-bold tabular-nums">
-              {stats.pendingPaymentProofs}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Pesanan Verifikasi Bayar
-            </p>
-          </CardContent>
-        </Card>
+        <Link
+          href="/admin/pesanan?tab=verify"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <PackageCheck className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge
+              variant={stats.pendingPaymentProofs > 0 ? "warning" : "secondary"}
+            >
+              Aktif
+            </Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {stats.pendingPaymentProofs}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Pesanan Verifikasi Bayar
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/pengantaran?tab=board"
+          className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
+        >
+          <div className="flex items-center justify-between">
+            <Truck className="h-5 w-5 text-primary" aria-hidden="true" />
+            <Badge variant="secondary">Hari Ini</Badge>
+          </div>
+          <p className="text-2xl font-bold tabular-nums">
+            {stats.todayDeliveries}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Jadwal Pengantaran Hari Ini
+          </p>
+        </Link>
 
         <Card className="border-border/80">
           <CardContent className="p-5 space-y-2">

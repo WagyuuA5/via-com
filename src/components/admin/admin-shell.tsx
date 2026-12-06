@@ -48,11 +48,11 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
     ],
   },
   {
-    title: "Transaksi (9B)",
+    title: "Transaksi",
     items: [
-      { label: "RFQ Sewa", href: "/admin", icon: FileText, soon: true },
-      { label: "Pesanan B2C", href: "/admin", icon: Package, soon: true },
-      { label: "Pengantaran", href: "/admin", icon: Truck, soon: true },
+      { label: "RFQ Sewa", href: "/admin/rfq", icon: FileText },
+      { label: "Pesanan B2C", href: "/admin/pesanan", icon: Package },
+      { label: "Pengantaran", href: "/admin/pengantaran", icon: Truck },
     ],
   },
   {
@@ -65,6 +65,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Sistem",
     items: [
+      { label: "Log Audit", href: "/admin/log-audit", icon: ShieldCheck },
       { label: "Pengaturan Situs", href: "/admin/pengaturan", icon: Settings },
       { label: "Keamanan & MFA", href: "/admin/keamanan", icon: Lock },
     ],
