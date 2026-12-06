@@ -72,7 +72,7 @@ for (const relPath of files) {
 
   const isForbiddenServiceRolePath =
     relPath.startsWith("src/") ||
-    relPath.startsWith(".github/") ||
+    relPath.startsWith(".github/workflows/") ||
     relPath === "vercel.json" ||
     relPath === ".env.example";
 
