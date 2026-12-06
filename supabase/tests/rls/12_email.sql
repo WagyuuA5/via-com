@@ -40,6 +40,11 @@ DECLARE
   v_claim_skip_locked_ok boolean := false;
   v_backoff_and_failed_5_ok boolean := false;
   v_admin_retry_ok boolean := false;
+  v_ft_null_email_rfq_ok boolean := false;
+  v_ft_corrupt_settings_order_ok boolean := false;
+  v_ft_corrupt_settings_ticket_ok boolean := false;
+  v_ft_corrupt_settings_status_ok boolean := false;
+  v_ft_corrupt_settings_contact_ok boolean := false;
   v_report jsonb;
 BEGIN
   INSERT INTO auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -179,6 +184,39 @@ BEGIN
   v_admin_retry_ok := (v_status = 'queued');
   RESET ROLE;
 
+  -- 11. Fault-tolerance (10C-1.2): kegagalan internal email (mis. notification_settings korup / email NULL)
+  -- TIDAK BOLEH menggagalkan transaksi bisnis (RFQ, Order, Ticket, Admin Status Change, Contact)
+  UPDATE public.app_settings SET value = '"corrupted_scalar_not_object"'::jsonb WHERE key = 'notification_settings';
+  UPDATE auth.users SET email = NULL WHERE id = v_ua;
+
+  BEGIN
+    INSERT INTO public.rfq (user_id, company_name, contact_name, contact_email, contact_phone, delivery_address, city, duration_days, status)
+    VALUES (v_ua, 'PT FaultTol12', 'Owner 12', 'x@y.local', '081200000121', 'Jl. Uji 1', 'Jakarta', 7, 'submitted');
+    v_ft_null_email_rfq_ok := true;
+  EXCEPTION WHEN OTHERS THEN v_ft_null_email_rfq_ok := false; END;
+
+  BEGIN
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ua::text, 'role', 'authenticated')::text, true);
+    PERFORM public.create_order(v_addr, jsonb_build_array(jsonb_build_object('product_id', v_prod_sale, 'qty', 1)), 'rls12-ft-ord');
+    v_ft_corrupt_settings_order_ok := true;
+  EXCEPTION WHEN OTHERS THEN v_ft_corrupt_settings_order_ok := false; END;
+
+  BEGIN
+    PERFORM public.create_service_ticket('service', 'Laptop', 'Asus', NULL, NULL, 'layar', 'Uji fault tolerance trigger email pada tiket servis.', 'Owner 12', '081200000121');
+    v_ft_corrupt_settings_ticket_ok := true;
+  EXCEPTION WHEN OTHERS THEN v_ft_corrupt_settings_ticket_ok := false; END;
+
+  BEGIN
+    UPDATE public.orders SET status = 'paid' WHERE id = v_ord.id;
+    v_ft_corrupt_settings_status_ok := true;
+  EXCEPTION WHEN OTHERS THEN v_ft_corrupt_settings_status_ok := false; END;
+
+  BEGIN
+    INSERT INTO public.contact_messages (name, email, phone, subject, message, client_hash)
+    VALUES ('Penguji FT', 'ft@vcom.local', '081200000999', 'Uji FT', 'Pesan uji ketahanan transaksi saat trigger email bermasalah.', 'ft-hash-12');
+    v_ft_corrupt_settings_contact_ok := true;
+  EXCEPTION WHEN OTHERS THEN v_ft_corrupt_settings_contact_ok := false; END;
+
   v_report := jsonb_build_object(
     '01_anon_reads_zero_outbox', CASE WHEN v_anon_select_zero THEN 'PASS' ELSE 'FAIL' END,
     '02_user_reads_zero_outbox', CASE WHEN v_user_select_zero THEN 'PASS' ELSE 'FAIL' END,
@@ -197,7 +235,12 @@ BEGIN
     '15_rate_limit_30_per_hour_skipped', CASE WHEN v_rate_limit_30_skipped THEN 'PASS' ELSE 'FAIL' END,
     '16_claim_email_batch_no_double_claim', CASE WHEN v_claim_skip_locked_ok THEN 'PASS' ELSE 'FAIL' END,
     '17_exponential_backoff_and_failed_after_5', CASE WHEN v_backoff_and_failed_5_ok THEN 'PASS' ELSE 'FAIL' END,
-    '18_admin_retry_email_requeues_with_audit', CASE WHEN v_admin_retry_ok THEN 'PASS' ELSE 'FAIL' END
+    '18_admin_retry_email_requeues_with_audit', CASE WHEN v_admin_retry_ok THEN 'PASS' ELSE 'FAIL' END,
+    '19_ft_rfq_succeeds_when_email_fails', CASE WHEN v_ft_null_email_rfq_ok THEN 'PASS' ELSE 'FAIL' END,
+    '20_ft_order_succeeds_when_email_fails', CASE WHEN v_ft_corrupt_settings_order_ok THEN 'PASS' ELSE 'FAIL' END,
+    '21_ft_ticket_succeeds_when_email_fails', CASE WHEN v_ft_corrupt_settings_ticket_ok THEN 'PASS' ELSE 'FAIL' END,
+    '22_ft_admin_status_change_succeeds_when_email_fails', CASE WHEN v_ft_corrupt_settings_status_ok THEN 'PASS' ELSE 'FAIL' END,
+    '23_ft_contact_succeeds_when_email_fails', CASE WHEN v_ft_corrupt_settings_contact_ok THEN 'PASS' ELSE 'FAIL' END
   );
 
   RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;

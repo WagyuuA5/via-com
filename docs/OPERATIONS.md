@@ -4,15 +4,30 @@ Dokumen ini berisi langkah manual yang perlu dijalankan oleh pemilik proyek pada
 
 ---
 
-## 1. Status Edge Functions (`v-com-id` / `xxygmrowmxiutzynbojl`)
+## 1. Status Edge Functions & Infrastruktur Email (`v-com-id` / `xxygmrowmxiutzynbojl`)
 
-Kedua Edge Function telah di-deploy aktif ke proyek `xxygmrowmxiutzynbojl`:
-1. **`send-emails`** (`verify_jwt: false`, autentikasi via header `x-cron-secret` perbandingan konstan-waktu):
+### 1.1 Edge Functions
+
+Kedua Edge Function telah di-deploy ke proyek `xxygmrowmxiutzynbojl`:
+1. **`send-emails`** (`verify_jwt: false`, autentikasi fail-closed via header `x-cron-secret` perbandingan konstan-waktu; menolak dengan HTTP 503 bila `EMAIL_CRON_SECRET` belum diisi atau < 32 karakter, dan HTTP 401 bila header kosong/salah):
    - URL: `https://xxygmrowmxiutzynbojl.supabase.co/functions/v1/send-emails`
-   - Terverifikasi menolak request tanpa secret dengan **HTTP 401**.
-2. **`admin-user-actions`** (`verify_jwt: true`, verifikasi JWT admin + RPC `is_admin()` + wajib `aal2`):
+2. **`admin-user-actions`** (`verify_jwt: true`, verifikasi JWT admin + RPC `is_admin()` + wajib `aal2`, tidak pernah memanggil `deleteUser`):
    - URL: `https://xxygmrowmxiutzynbojl.supabase.co/functions/v1/admin-user-actions`
-   - Terverifikasi menolak request tanpa JWT dengan **HTTP 401**.
+
+### 1.2 Status Infrastruktur Email Saat Ini (`xxygmrowmxiutzynbojl`)
+
+Status diverifikasi langsung terhadap database `v-com-id` (`xxygmrowmxiutzynbojl`):
+
+| Komponen | Status Saat Ini | Catatan |
+|---|---|---|
+| Ekstensi `pg_cron` | Aktif | Terpasang di proyek `v-com-id` |
+| Ekstensi `pg_net` | Belum aktif | Perlu diaktifkan pemilik proyek sebelum penjadwalan cron |
+| Job cron `vcom_send_emails` | Belum aktif | Belum dijadwalkan; menunggu `pg_net` + secret Vault |
+| Vault secret `email_cron_secret` | Belum diisi | Harus dibuat pemilik proyek di SQL Editor (Bagian 3) |
+| Edge secrets (`RESEND_API_KEY`, `EMAIL_CRON_SECRET`) | Belum diisi | `send-emails` fail-closed (HTTP 503) sampai diisi |
+| Tabel `public.email_outbox` | Aktif (0 baris) | Trigger bisnis mengisi outbox secara aman (fail-safe) |
+
+Selama `pg_net`, Vault secret, dan `RESEND_API_KEY` belum diisi pemilik proyek, transaksi bisnis tetap berjalan normal (trigger email dibungkus `EXCEPTION WHEN OTHERS`), sementara pengiriman email eksternal berstatus **PENDING** sampai Bagian 2–5 selesai dijalankan.
 
 ---
 
