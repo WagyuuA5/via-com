@@ -2,10 +2,10 @@ import { defineConfig } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
-// Muat .env.test.local jika ada (tanpa menambahkan dependency dotenv)
-const envTestPath = path.resolve(process.cwd(), ".env.test.local");
-if (fs.existsSync(envTestPath)) {
-  const lines = fs.readFileSync(envTestPath, "utf8").split(/\r?\n/);
+function loadEnvFile(filename: string, override = false) {
+  const filePath = path.resolve(process.cwd(), filename);
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
   for (const line of lines) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
@@ -13,10 +13,48 @@ if (fs.existsSync(envTestPath)) {
     if (eqIdx === -1) continue;
     const key = trimmed.slice(0, eqIdx).trim();
     const val = trimmed.slice(eqIdx + 1).trim();
-    if (key && !(key in process.env)) {
+    if (key && (override || !(key in process.env))) {
       process.env[key] = val;
     }
   }
+}
+
+// Muat .env.local terlebih dahulu lalu timpa dengan .env.test.local jika ada
+loadEnvFile(".env.local", false);
+loadEnvFile(".env.test.local", true);
+
+// Safety guard: cegah Playwright menulis ke database produksi secara tidak sengaja
+const DEFAULT_TEST_SUPABASE_ALLOWLIST = [
+  "https://xxygmrowmxiutzynbojl.supabase.co",
+  "http://127.0.0.1:54321",
+  "http://localhost:54321",
+];
+
+const allowlist = (
+  process.env.E2E_ALLOWED_SUPABASE_URLS ?? DEFAULT_TEST_SUPABASE_ALLOWLIST.join(",")
+)
+  .split(",")
+  .map((u) => u.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const targetSupabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+
+const isReadOnlyMode = process.env.E2E_READ_ONLY === "1";
+
+if (!isReadOnlyMode && process.env.E2E_ALLOW_WRITES !== "1") {
+  throw new Error(
+    "[PLAYWRIGHT SAFETY GUARD] Ditolak: set E2E_ALLOW_WRITES=1 (untuk suite dengan tulis/akun uji) " +
+      "atau E2E_READ_ONLY=1 (hanya untuk suite baca publik/a11y) sebelum menjalankan Playwright."
+  );
+}
+
+if (targetSupabaseUrl && !allowlist.includes(targetSupabaseUrl)) {
+  throw new Error(
+    `[PLAYWRIGHT SAFETY GUARD] Ditolak: NEXT_PUBLIC_SUPABASE_URL (${targetSupabaseUrl}) ` +
+      `tidak ada di daftar izin uji (${allowlist.join(", ")}). Jangan jalankan E2E ke database produksi!`
+  );
 }
 
 const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3005";

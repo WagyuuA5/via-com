@@ -27,6 +27,8 @@ DECLARE
   v_oversell_blocked boolean := false;
   v_cancel_restored_and_logged boolean := false;
   v_paid_cancel_blocked boolean := false;
+  v_bad_proof_path_blocked boolean := false;
+  v_e2e_delivered_events boolean := false;
   v_out_of_zone_blocked boolean := false;
   v_other_addr_blocked boolean := false;
   v_limit_20_units_blocked boolean := false;
@@ -173,13 +175,22 @@ BEGIN
     v_limit_5_pending_blocked := true;
   END;
 
-  -- 9. Pembatalan pesanan paid oleh pelanggan ditolak
+  -- 9. submit_payment_proof menolak path di luar folder pemilik; pembatalan pesanan paid ditolak; E2E sampai delivered
+  BEGIN
+    PERFORM public.submit_payment_proof(v_ord2.id, v_ub::text || '/' || v_ord2.id::text || '/curang.jpg');
+  EXCEPTION WHEN OTHERS THEN
+    v_bad_proof_path_blocked := true;
+  END;
+
   UPDATE public.orders SET payment_status = 'paid', status = 'processing' WHERE id = v_ord2.id;
   BEGIN
     PERFORM public.cancel_order(v_ord2.id, 'batal setelah paid');
   EXCEPTION WHEN OTHERS THEN
     v_paid_cancel_blocked := true;
   END;
+  UPDATE public.orders SET status = 'shipped' WHERE id = v_ord2.id;
+  UPDATE public.orders SET status = 'delivered' WHERE id = v_ord2.id;
+  v_e2e_delivered_events := (SELECT count(*) FROM public.orders_events WHERE order_id = v_ord2.id) >= 3;
 
   -- 10. Rekonsiliasi stok 0 selisih
   PERFORM set_config('request.jwt.claims', '', true);
@@ -198,7 +209,9 @@ BEGIN
     '10_pending_20_units_hoarding_blocked', CASE WHEN v_limit_20_units_blocked THEN 'PASS' ELSE 'FAIL' END,
     '11_pending_5_orders_limit_blocked', CASE WHEN v_limit_5_pending_blocked THEN 'PASS' ELSE 'FAIL' END,
     '12_paid_order_customer_cancel_blocked', CASE WHEN v_paid_cancel_blocked THEN 'PASS' ELSE 'FAIL' END,
-    '13_stock_reconciliation_zero_diff', CASE WHEN v_reconcile_zero_diff THEN 'PASS' ELSE 'FAIL' END
+    '13_stock_reconciliation_zero_diff', CASE WHEN v_reconcile_zero_diff THEN 'PASS' ELSE 'FAIL' END,
+    '14_payment_proof_outside_owner_folder_blocked', CASE WHEN v_bad_proof_path_blocked THEN 'PASS' ELSE 'FAIL' END,
+    '15_e2e_delivered_with_orders_events', CASE WHEN v_e2e_delivered_events THEN 'PASS' ELSE 'FAIL' END
   );
 
   RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;

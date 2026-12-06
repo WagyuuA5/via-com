@@ -48,11 +48,34 @@ Suite E2E menggunakan `@playwright/test` ([playwright.config.ts](file:///d:/V-co
 - `tests/e2e/revalidation.spec.ts` — uji revalidasi runtime `company_profile` dan produk pada build produksi (`next start`) tanpa build ulang.
 
 ### Cara Menyiapkan Akun Uji & Menjalankan Playwright
-1. Buat 2 akun uji di Supabase Auth (`v-com-id` / `xxygmrowmxiutzynbojl`): satu ber-role `user` dan satu ber-role `admin` (pastikan `app_settings.admin_mfa_required = false` selama uji otomatis di lingkungan non-produksi).
-2. Salin [.env.test.example](file:///d:/V-com.id/.env.test.example) menjadi `.env.test.local` (diabaikan oleh `.gitignore`) dan isi `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`.
-3. Pasang browser Chromium sekali saja: `npx playwright install chromium`.
-4. Jalankan server produksi lokal di terminal 1: `npm run build && npm run start -- -p 3005`.
-5. Jalankan suite E2E di terminal 2: `npm run test:e2e`.
+1. **Pengaman Lingkungan (Safety Guard):** [playwright.config.ts](file:///d:/V-com.id/playwright.config.ts) secara default **menolak berjalan** kecuali:
+   - `E2E_ALLOW_WRITES=1` (untuk suite yang login / menulis data uji), ATAU `E2E_READ_ONLY=1` (khusus suite baca publik & aksesibilitas `public-flows.spec.ts` / `a11y.spec.ts`), **DAN**
+   - `NEXT_PUBLIC_SUPABASE_URL` cocok dengan daftar izin proyek uji (`E2E_ALLOWED_SUPABASE_URLS`, default proyek pengembangan `xxygmrowmxiutzynbojl` atau Supabase lokal).
+2. Buat 2 akun uji di Supabase Auth (`v-com-id` / `xxygmrowmxiutzynbojl`): satu ber-role `user` dan satu ber-role `admin`.
+   - **Catatan MFA:** `admin_mfa_required = false` **hanya** untuk lingkungan uji/staging non-produksi agar Playwright dapat login admin otomatis. Di produksi, `admin_mfa_required` **WAJIB `true`** dan seluruh akun uji **WAJIB dihapus** sebelum launch (tercatat di [PRELAUNCH_CHECKLIST.md](file:///d:/V-com.id/docs/PRELAUNCH_CHECKLIST.md)).
+3. Salin [.env.test.example](file:///d:/V-com.id/.env.test.example) menjadi `.env.test.local` (diabaikan oleh `.gitignore`) dan isi `E2E_ALLOW_WRITES=1`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`.
+4. Pasang browser Chromium sekali saja: `npx playwright install chromium`.
+5. Jalankan server produksi lokal di terminal 1: `npm run build && npm run start -- -p 3005`.
+6. Jalankan suite E2E di terminal 2:
+   - Mode baca publik & a11y tanpa akun uji: `$env:E2E_READ_ONLY="1"; npx playwright test tests/e2e/public-flows.spec.ts tests/e2e/a11y.spec.ts`
+   - Mode penuh dengan akun uji: `npm run test:e2e`
+
+---
+
+## 4. Replay Migration dari Nol (Lingkungan Lokal / Staging)
+
+Karena mesin pengembangan saat ini tidak memasang Docker maupun Supabase CLI (`docker` & `supabase` tidak tersedia), replay migration dari nol tidak dapat dijalankan secara otomatis di sini dan berstatus **PENDING**. **JANGAN** menjalankan `db reset` pada project live `v-com-id` (`xxygmrowmxiutzynbojl`).
+
+### Prosedur Manual Replay Migration dari Nol
+1. Pasang [Docker Desktop](https://www.docker.com/products/docker-desktop/) dan [Supabase CLI](https://supabase.com/docs/guides/cli).
+2. Di root repositori, jalankan instance Postgres lokal baru:
+   ```powershell
+   supabase start
+   supabase db reset
+   ```
+   Perintah `supabase db reset` akan mengeksekusi seluruh 32 file migration di `supabase/migrations/` secara berurutan dari `0001_initial_schema.sql` sampai `0026b_fix_9c_column_names.sql` pada database kosong.
+3. Jalankan seluruh skrip tes RLS `supabase/tests/rls/01_profiles.sql` .. `11_admin_9c.sql` terhadap Postgres lokal (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`) dan pastikan seluruh keluaran `RLS_TEST_RESULT` bernilai `"PASS"`.
+4. (Alternatif cloud) Buat Supabase project staging sementara yang kosong, tautkan (`supabase link --project-ref <staging-ref>`), jalankan `supabase db push`, lalu verifikasi semua 11 skrip RLS.
 
 ### Cara Menjalankan Skrip Tes RLS
 1. **Melalui SQL Editor Supabase (`v-com-id` / `xxygmrowmxiutzynbojl`):**
