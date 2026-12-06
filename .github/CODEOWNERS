@@ -1,0 +1,5 @@
+# Default owners for V-com.id (ganti @PLACEHOLDER_OWNER sebelum publikasi)
+* @PLACEHOLDER_OWNER
+/supabase/migrations/ @PLACEHOLDER_OWNER
+/src/app/(admin)/ @PLACEHOLDER_OWNER
+/.github/ @PLACEHOLDER_OWNER
