@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getWarrantyHashSalt } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import { computeClientIpHash } from "./hash";
@@ -29,10 +30,7 @@ export async function checkWarrantyAction(input: {
   const hdrs = await headers();
   const forwarded =
     hdrs.get("x-forwarded-for") ?? hdrs.get("x-real-ip") ?? "unknown";
-  const serverSalt =
-    process.env.WARRANTY_HASH_SALT ??
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??
-    "vcom-dev-warranty-salt";
+  const serverSalt = getWarrantyHashSalt();
   const clientHash = computeClientIpHash(forwarded, serverSalt);
 
   const supabase = createPublicClient();
