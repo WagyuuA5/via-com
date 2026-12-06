@@ -58,14 +58,15 @@ BEGIN
   INSERT INTO public.rfq_items (rfq_id, product_id, quantity) VALUES (v_rfq_id, v_prod_demo_ref, 1);
 
   -- Post demo + post dengan gambar markdown untuk uji orphan files
-  INSERT INTO public.posts (title, slug, content_md, status, is_demo, author_id)
-  VALUES ('Artikel Demo 13', 'artikel-demo-13', 'Konten demo 13', 'published', true, v_admin) RETURNING id INTO v_post_demo;
+  INSERT INTO public.posts (title, slug, excerpt, content_md, status, is_demo, author_id)
+  VALUES ('Artikel Demo 13', 'artikel-demo-13', 'Ringkasan demo 13 yang cukup panjang untuk validasi.', 'Konten artikel demo 13 yang memiliki panjang lebih dari lima puluh karakter untuk lolos constraint.', 'published', true, v_admin) RETURNING id INTO v_post_demo;
 
-  INSERT INTO public.posts (title, slug, content_md, cover_image_path, status, is_demo, author_id)
+  INSERT INTO public.posts (title, slug, excerpt, content_md, cover_image_path, status, is_demo, author_id)
   VALUES (
     'Artikel MD 13',
     'artikel-md-13',
-    'Gambar inline ![inline](https://xxygmrowmxiutzynbojl.supabase.co/storage/v1/object/public/blog-images/posts/md-inline-13.png)',
+    'Ringkasan MD 13 yang cukup panjang untuk validasi.',
+    'Artikel ini memuat gambar inline markdown ![inline](https://xxygmrowmxiutzynbojl.supabase.co/storage/v1/object/public/blog-images/posts/md-inline-13.png) agar tidak terdeteksi yatim.',
     'posts/cover-ref-13.png',
     'published',
     false,
