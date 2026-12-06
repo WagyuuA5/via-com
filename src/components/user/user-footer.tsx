@@ -8,10 +8,13 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function UserFooter() {
-  const t = await getTranslations();
+  const [t, settings] = await Promise.all([
+    getTranslations(),
+    getPublicSiteSettings(),
+  ]);
 
   const columns = [
     {
@@ -70,21 +73,21 @@ export async function UserFooter() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.officeAddress}</span>
+                <span>{settings.officeAddress}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone
                   className="h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.phoneDisplay}</span>
+                <span>{settings.phoneDisplay}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail
                   className="h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.email}</span>
+                <span>{settings.email}</span>
               </li>
             </ul>
           </div>
@@ -146,7 +149,7 @@ export async function UserFooter() {
               {t("footer.coverageText")}
             </p>
             <p className="text-xs text-muted-foreground">
-              {SITE_CONFIG.operatingHours}
+              {settings.operatingHours}
             </p>
           </div>
         </div>
@@ -155,7 +158,7 @@ export async function UserFooter() {
 
         <div className="flex flex-col items-start justify-between gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <span>
-            &copy; {new Date().getFullYear()} {SITE_CONFIG.companyLegalName}.{" "}
+            &copy; {new Date().getFullYear()} {settings.companyLegalName}.{" "}
             {t("footer.rights")}
           </span>
           <span>v-com.id</span>

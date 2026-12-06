@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { Link } from "@/lib/i18n/navigation";
-import { SITE_CONFIG } from "@/lib/site-config";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -21,14 +21,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TentangPage() {
-  const locale = await getLocale();
+  const [locale, settings] = await Promise.all([
+    getLocale(),
+    getPublicSiteSettings(),
+  ]);
   const isEn = locale === "en";
 
   return (
     <div className="vcom-container py-8 sm:py-12 space-y-10">
       <section className="rounded-3xl border border-border bg-gradient-to-br from-surface-subtle via-surface to-surface p-6 sm:p-10">
         <div className="max-w-3xl space-y-4">
-          <Badge variant="secondary">{SITE_CONFIG.companyLegalName}</Badge>
+          <Badge variant="secondary">{settings.companyLegalName}</Badge>
           <h1 className="vcom-h1 font-bold tracking-tight text-foreground">
             {isEn
               ? "Reliable IT Hardware Partner for Indonesian Businesses"

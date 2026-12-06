@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/features/contact/components/contact-form";
 import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-lazy";
-import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { buildPageAlternates } from "@/features/seo/alternates";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,13 +22,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KontakPage() {
-  const locale = await getLocale();
+  const [locale, settings] = await Promise.all([
+    getLocale(),
+    getPublicSiteSettings(),
+  ]);
   const isEn = locale === "en";
-  const waUrl = buildDeliveryWhatsAppUrl(
-    isEn
-      ? "Hello V-com team, I would like to inquire about your services."
-      : "Halo tim V-com, saya ingin menanyakan layanan V-com."
-  );
+  const waMsg = isEn
+    ? "Hello V-com team, I would like to inquire about your services."
+    : "Halo tim V-com, saya ingin menanyakan layanan V-com.";
+  const cleanWa = settings.whatsappNumber.replace(/\D/g, "");
+  const waUrl = cleanWa
+    ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(waMsg)}`
+    : null;
 
   const hasCoords =
     typeof SITE_CONFIG.warehouseLocation.lat === "number" &&
@@ -52,7 +57,7 @@ export default async function KontakPage() {
           <Card className="border-border/80">
             <CardHeader>
               <CardTitle className="text-base">
-                {SITE_CONFIG.companyLegalName}
+                {settings.companyLegalName}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
@@ -61,14 +66,14 @@ export default async function KontakPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.officeAddress}</span>
+                <span>{settings.officeAddress}</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.operatingHours}</span>
+                <span>{settings.operatingHours}</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <Mail
@@ -76,10 +81,10 @@ export default async function KontakPage() {
                   aria-hidden="true"
                 />
                 <a
-                  href={`mailto:${SITE_CONFIG.email}`}
+                  href={`mailto:${settings.email}`}
                   className="hover:text-primary hover:underline"
                 >
-                  {SITE_CONFIG.email}
+                  {settings.email}
                 </a>
               </div>
               <div className="flex items-start gap-2.5">
@@ -87,7 +92,7 @@ export default async function KontakPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{SITE_CONFIG.phoneDisplay}</span>
+                <span>{settings.phoneDisplay}</span>
               </div>
 
               {waUrl ? (
