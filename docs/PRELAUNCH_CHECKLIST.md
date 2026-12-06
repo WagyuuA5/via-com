@@ -14,6 +14,7 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 - [ ] `pricesIncludeTax`: Tentukan kebijakan PPN (`true` / `false` / `null`) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
 - [ ] `bankTransfer`: Ganti nama bank, nomor rekening, dan atas nama rekening resmi perusahaan di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
 - [ ] `invoiceSeller`: Lengkapi badan usaha, NPWP, alamat, email, dan telepon penjual pada invoice di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
+- [ ] Konsultasikan dengan akuntan kebutuhan faktur pajak dan format invoice resmi.
 - [ ] `returnPolicySummary`: Verifikasi teks kebijakan pengembalian pembelian B2C bersama tim legal.
 - [ ] `trustMetrics`: Verifikasi angka SLA respon/kirim, kapasitas unit siap deployment, dan minimal durasi kontrak.
 

@@ -57,7 +57,9 @@ export function InvoiceView({ order }: { order: OrderDetailData }) {
           </div>
 
           <div className="sm:text-right">
-            <h1 className="text-2xl font-bold tracking-tight">INVOICE</h1>
+            <h1 className="text-2xl font-bold tracking-tight">
+              Invoice / Bukti Pesanan
+            </h1>
             <p className="text-sm font-semibold text-blue-600">
               {order.orderNumber}
             </p>

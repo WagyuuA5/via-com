@@ -124,4 +124,9 @@ WHERE id = (
    - **Authentication → URL Configuration → Site URL:** set ke URL aplikasi (misal `http://localhost:3000` saat development, dan domain produksi `https://v-com.id` saat rilis).
    - **Authentication → URL Configuration → Redirect URLs:** daftarkan `http://localhost:3000/api/auth/callback` dan `https://v-com.id/api/auth/callback`.
    - **Authentication → Providers → Email:** pastikan **Confirm email** aktif di produksi, serta konfigurasi **SMTP** kustom (atau Resend/Postmark) sebelum peluncuran agar pengiriman email verifikasi dan reset password tidak terkena batas rate-limit bawaan Supabase.
+3. **Hardening Pesanan & Penjadwalan Kedaluwarsa (`0011b_orders_hardening.sql`):**
+   - `create_order` memanggil `expire_stale_orders()` secara global sebelum cek batas dan stok agar pesanan kedaluwarsa milik siapa pun langsung melepas stok.
+   - Ekstensi `pg_cron` (v1.6.4) aktif di project `v-com-id` dengan job `vcom_expire_stale_orders` berjalan setiap 15 menit (`*/15 * * * *`) untuk mengeksekusi `SELECT public.expire_stale_orders();`.
+   - Batas penimbunan: total unit pada seluruh pesanan `'pending'` per pengguna maksimal 20 unit (selain batas 5 pesanan pending dan 10 pesanan/24 jam).
+   - `payment_code` (1..999) dijamin tidak bentrok antar pesanan terbuka (`pending` + `unpaid`/`proof_submitted`) yang memiliki total dasar (`subtotal + shipping_fee`) yang sama menggunakan `pg_advisory_xact_lock`.
 
