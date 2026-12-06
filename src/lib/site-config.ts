@@ -39,6 +39,32 @@ export const SITE_CONFIG = {
   returnPolicySummary:
     "Pengajuan pengembalian/tukar unit cacat pabrik maksimal 7 hari sejak unit diterima dengan bukti video unboxing.",
 
+  // PLACEHOLDER: lokasi gudang / titik kirim utama V-com untuk peta pengantaran Jabodetabek
+  warehouseLocation: {
+    name: "Gudang & Operasional V-com",
+    address: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    lat: -6.2442,
+    lng: 106.7981,
+  },
+
+  // PLACEHOLDER: klaim & jam operasional pengantaran Jabodetabek
+  deliveryPromise:
+    "Pengantaran aman oleh armada internal V-com dengan pengecekan unit saat serah terima.",
+  deliveryOperatingHours: "Senin – Sabtu, 09.00 – 18.00 WIB (Minggu libur)",
+  // Hari libur pengantaran (0 = Minggu, cocok dengan validasi DB EXTRACT(DOW) = 0)
+  deliveryClosedDays: [0] as readonly number[],
+  // PLACEHOLDER: slot preferensi waktu pengantaran (bersifat preferensi, menunggu konfirmasi tim)
+  deliveryWindows: [
+    { id: "pagi" as const, labelId: "Pagi", labelEn: "Morning", hours: "09.00 – 12.00 WIB" },
+    { id: "siang" as const, labelId: "Siang", labelEn: "Midday", hours: "12.00 – 15.00 WIB" },
+    { id: "sore" as const, labelId: "Sore", labelEn: "Afternoon", hours: "15.00 – 18.00 WIB" },
+  ] as const,
+
+  // PLACEHOLDER: ganti tile OSM publik dengan penyedia tile berbayar/self-host sebelum trafik produksi
+  osmTileUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  osmAttribution:
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [
     {
