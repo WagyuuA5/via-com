@@ -4,13 +4,13 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 
 ---
 
-## 1. Ringkasan Status Keterlacakan (22 Item)
+## 1. Ringkasan Status Keterlacakan (23 Item)
 
 - **Selesai**: **13**
-- **Sebagian**: **3**
+- **Sebagian**: **4**
 - **PENDING**: **5**
 - **Ditunda (Tidak Diimplementasikan)**: **1**
-- **Total**: **22** (`13 + 3 + 5 + 1 = 22`)
+- **Total**: **23** (`13 + 4 + 5 + 1 = 23`)
 
 ---
 
@@ -40,6 +40,7 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 | 20 | Konfigurasi Produksi, Data Nyata & Merge `v1.0.0` | `check:prelaunch`, `/admin/pengaturan`, `/admin/peluncuran`, `docs/MERGE_PLAN.md` | 6 env produksi belum diisi, 34 `PLACEHOLDER` fallback belum diganti data nyata, merge menunggu persetujuan pemilik | **PENDING** |
 | 21 | Target performa Lighthouse mobile >= 90 | Seluruh halaman publik produksi | Audit Lighthouse mobile nyata menunggu URL terdeploy di Vercel `sin1` | **PENDING** |
 | 22 | Dark mode opsional | Tema tampilan publik | Tidak diimplementasikan; keputusan produk: ditunda pasca rilis v1.0.0 | **Ditunda** |
+| 23 | Pemisahan URL admin (dua host) | `src/lib/surface.ts`, `src/middleware.ts`, `admin-auth`, `check-deployed.mjs --admin-url` | 32 unit/middleware test PASS + E2E dua host anonim PASS + `check-deployed --admin-url` 20/20 PASS; DNS/Vercel/Supabase Redirect URLs & uji sesi dua host terautentikasi menunggu pemilik | **Sebagian** |
 
 ---
 

@@ -28,3 +28,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
   - GitHub Actions CI (`ci.yml`), weekly encrypted backup workflow (`backup.yml`, disabled by default), secret scanner (`scan:secrets`), Dependabot, PR/Issue templates, and CODEOWNERS.
   - Dynamic `GET /api/health` endpoint (`no-store`, 3s DB timeout), structured zero-PII server error logger (`src/lib/logging.ts`), and deployed URL verification script (`scripts/check-deployed.mjs`).
   - Final documentation suite (`README.md`, `README.id.md`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/ADMIN_GUIDE.md`, `docs/LAUNCH.md`, `docs/FINAL_AUDIT.md`, `docs/MERGE_PLAN.md`).
+- **Admin Host Separation (Phase 10D)**:
+  - Migration-derived `scripts/check-rpc-coverage.mjs` parser (`CREATE`/`DROP`/`GRANT`/`REVOKE`) with unit tests (`rpc-coverage.test.ts`, 60/60 client RPCs).
+  - Pure surface & host resolution module (`src/lib/surface.ts`), per-host security headers & robots (`src/lib/security-headers.ts`), fail-fast production `ADMIN_HOST` check (`src/lib/env.ts`), and host-only Supabase session cookies.
+  - Two-host middleware (`src/middleware.ts`): clean URL rewrites (`/` -> `/admin`), 308 canonical redirects (`/admin/x` -> `/x`), strict 404 for public routes on admin host and for all `/admin` variants on public/unknown hosts.
+  - Dedicated Indonesian-only "V-com Admin" auth flow (`/login`, `/lupa-password`, `/reset-password`, `/api/auth/admin-callback`) with immediate `signOut()` + zero-PII log for non-admin attempts.
+  - Refactored all admin links/revalidation to `adminPath()` / `useAdminPath()` / `revalidateAdminPath()`; removed all `/admin` links from public UI and `robots.txt`; updated `admin-user-actions` CORS and staff email CTA links to `ADMIN_URL`.
+  - Added 32 new Vitest unit & middleware matrix tests (`surface.test.ts`, `middleware.test.ts`), two-host Playwright E2E (`tests/e2e/admin-host.spec.ts`), and `--admin-url` support in `scripts/check-deployed.mjs`.

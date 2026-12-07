@@ -28,14 +28,17 @@ Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari 
 ## 3. Environment Variables Produksi (Vercel)
 Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env.local`
 
-- [ ] `NEXT_PUBLIC_APP_URL`: Set ke domain produksi (`https://v-com.id`).
+- [ ] `NEXT_PUBLIC_SITE_URL` & `NEXT_PUBLIC_APP_URL`: Set ke domain produksi (`https://v-com.id`).
+- [ ] `PUBLIC_HOST` (`v-com.id`) & `ADMIN_HOST` (`admin.v-com.id`) — khusus server-side, JANGAN beri prefix `NEXT_PUBLIC_`.
 - [ ] `NEXT_PUBLIC_WHATSAPP_NUMBER`: Set ke nomor WhatsApp Business resmi V-com (format `628...`).
 - [ ] `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Pastikan mengarah ke project `v-com-id` (`xxygmrowmxiutzynbojl`).
-- [ ] `SUPABASE_SERVICE_ROLE_KEY`: Isi hanya di server environment Vercel (JANGAN beri prefix `NEXT_PUBLIC_`).
+- [ ] `WARRANTY_HASH_SALT` (`>= 32` karakter), `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, & `TURNSTILE_SECRET_KEY` (pastikan hostname `v-com.id` dan `admin.v-com.id` terdaftar di Cloudflare Turnstile).
+- [ ] **Verifikasi nol `SUPABASE_SERVICE_ROLE_KEY`**: TIDAK BOLEH ada di Vercel, `.env`, Next.js, atau GitHub Actions (hak tinggi hanya di Supabase Edge Functions).
 
 ## 4. Pengaturan Auth di Supabase Dashboard (`v-com-id`)
-- [ ] **Authentication → URL Configuration → Site URL:** set ke `https://v-com.id`.
-- [ ] **Authentication → URL Configuration → Redirect URLs:** daftarkan `https://v-com.id/api/auth/callback`.
+- [ ] **Authentication -> URL Configuration -> Site URL:** tetap `https://v-com.id`.
+- [ ] **Authentication -> URL Configuration -> Redirect URLs:** daftarkan `https://v-com.id/**`, `https://www.v-com.id/**`, `https://admin.v-com.id/**`, `https://admin.v-com.id/api/auth/admin-callback` (plus `http://admin.localhost:3000/**` untuk dev).
+- [ ] **Edge Functions Secrets:** isi `ADMIN_URL=https://admin.v-com.id` bersama `SITE_URL`, `RESEND_API_KEY`, `EMAIL_CRON_SECRET`, dan `EMAIL_FROM`.
 - [ ] **Authentication → Providers → Email:** pastikan **Confirm email** aktif dan SMTP kustom terkonfigurasi agar tidak terkena batas rate-limit email bawaan.
 
 ## 5. Halaman Legal & Kebijakan

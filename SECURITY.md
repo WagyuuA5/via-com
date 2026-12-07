@@ -32,3 +32,9 @@ Include:
 - Defense-in-depth admin authorization: middleware + server-side `requireAdmin()` + database `is_admin()` with mandatory `aal2` MFA.
 - Zero `SUPABASE_SERVICE_ROLE_KEY` usage in Next.js, `.env`, Vercel, or GitHub Actions.
 - Detailed technical security documentation is maintained in [docs/SECURITY.md](docs/SECURITY.md).
+
+## Admin Host Separation Threat Model (Phase 10D)
+
+- **Benefits**: Isolates admin session cookies (strictly host-only, no `Domain` attribute), eliminates `/admin` discovery on the public origin (returns 404 for `/admin`, `/en/admin`, `/ADMIN`, `//admin`, `/%61dmin`), applies stricter admin-only CSP/noindex/no-store/no-referrer headers, and restricts `admin-user-actions` CORS to `ADMIN_URL`.
+- **Limits (Not a Replacement for Auth)**: Host separation reduces attack surface and cross-surface session exposure, **never** replaces RLS, `is_admin()` with `aal2` MFA, or server-side `requireAdmin()` on every admin page and Server Action.
+- **Long-Term Alternatives**: When team size or compliance requirements grow, consider (1) splitting the admin console into a separate Vercel project so admin code is never deployed to the public origin, and/or (2) adding IP allowlisting / Cloudflare Access / Vercel Firewall on the admin subdomain.

@@ -44,7 +44,8 @@ supabase secrets set --project-ref xxygmrowmxiutzynbojl \
   RESEND_API_KEY="re_..." \
   EMAIL_CRON_SECRET="<hasil-openssl-rand-hex-32>" \
   EMAIL_FROM="V-com <notifikasi@v-com.id>" \
-  SITE_URL="https://v-com.id"
+  SITE_URL="https://v-com.id" \
+  ADMIN_URL="https://admin.v-com.id"
 ```
 
 ---

@@ -26,25 +26,31 @@ Verifikasi harga terbaru langsung pada halaman resmi masing-masing penyedia sebe
    - `RESEND_API_KEY`, `EMAIL_CRON_SECRET` (`openssl rand -hex 32`), `EMAIL_FROM`, `SITE_URL=https://v-com.id`.
 4. Aktifkan `pg_cron` + `pg_net`, simpan `email_cron_secret` di **Supabase Vault**, dan jadwalkan cron `vcom_send_emails` per 1 menit (lihat [docs/OPERATIONS.md](OPERATIONS.md)).
 5. Konfigurasi **Custom SMTP** Supabase Auth ke Resend (`smtp.resend.com`) dan tempel templat email bilingual dari `docs/email/auth-templates/`.
-6. Konfigurasi **Auth URL Configuration**:
-   - Site URL: `https://v-com.id`
-   - Redirect URLs: `https://v-com.id/**`, `https://www.v-com.id/**`
-7. Aktifkan akun admin pertama dan daftarkan **TOTP MFA** (`aal2`), lalu pastikan `app_settings.admin_mfa_required = true`.
+6. Konfigurasi **Auth URL Configuration** (wajib mencakup kedua host):
+   - Site URL: `https://v-com.id` (tetap host publik)
+   - Redirect URLs: `https://v-com.id/**`, `https://www.v-com.id/**`, `https://admin.v-com.id/**`, `https://admin.v-com.id/api/auth/admin-callback`, serta (untuk pengujian lokal) `http://admin.localhost:3000/**` dan `http://admin.localhost:3005/**`.
+7. Set secret `ADMIN_URL=https://admin.v-com.id` pada Edge Functions (`send-emails` untuk tautan email staf & `admin-user-actions` untuk CORS).
+8. Aktifkan akun admin pertama dan daftarkan **TOTP MFA** (`aal2`) di `https://admin.v-com.id/keamanan`, lalu pastikan `app_settings.admin_mfa_required = true`.
 
 ---
 
-## 3. Pra-Peluncuran: DNS & Domain (`v-com.id`)
+## 3. Pra-Peluncuran: DNS, Domain & Turnstile (`v-com.id` + `admin.v-com.id`)
 
-1. Hubungkan domain `v-com.id` (dan redirect `www.v-com.id` -> `v-com.id`) pada proyek Vercel (region `sin1`).
-2. Tambahkan record DNS verifikasi email Resend: **SPF**, **DKIM** (3 record), dan **DMARC** (`p=quarantine`, tingkatkan ke `p=reject` setelah 2 minggu pemantauan).
-3. Verifikasi sertifikat TLS aktif (HTTPS otomatis di Vercel).
+1. Tambahkan **dua domain** pada satu proyek Vercel (region `sin1`):
+   - `v-com.id` (dan redirect `www.v-com.id` -> `v-com.id`)
+   - `admin.v-com.id` (record DNS `CNAME` `admin` -> `cname.vercel-dns.com`)
+2. Tambahkan kedua hostname (`v-com.id` dan `admin.v-com.id`) pada daftar **Hostnames** widget Cloudflare Turnstile agar captcha aktif di etalase publik maupun login admin.
+3. Tambahkan record DNS verifikasi email Resend: **SPF**, **DKIM** (3 record), dan **DMARC** (`p=quarantine`, tingkatkan ke `p=reject` setelah 2 minggu pemantauan).
+4. Verifikasi sertifikat TLS aktif di kedua domain (HTTPS otomatis di Vercel).
 
 ---
 
 ## 4. Pra-Peluncuran: Vercel Environment Variables
 
-Isi seluruh variabel berikut di **Vercel -> Project Settings -> Environment Variables (Production)** — **jangan pernah** menambahkan `SUPABASE_SERVICE_ROLE_KEY`:
+Isi seluruh variabel berikut di **Vercel -> Project Settings -> Environment Variables (Production)** — **jangan pernah** menambahkan `SUPABASE_SERVICE_ROLE_KEY`, dan **jangan pernah** memberi prefix `NEXT_PUBLIC_` pada `ADMIN_HOST`:
 
+- `PUBLIC_HOST=v-com.id`
+- `ADMIN_HOST=admin.v-com.id`
 - `NEXT_PUBLIC_SITE_URL=https://v-com.id`
 - `NEXT_PUBLIC_APP_URL=https://v-com.id`
 - `NEXT_PUBLIC_APP_NAME=V-com`
@@ -70,11 +76,11 @@ Jalankan `LAUNCH_STRICT=1 npm run check:prelaunch` di lingkungan yang memuat var
 
 ## 6. Verifikasi Pasca-Deploy (Hari H)
 
-1. Jalankan skrip verifikasi otomatis terhadap URL produksi:
+1. Jalankan skrip verifikasi otomatis terhadap **kedua host** produksi:
    ```bash
-   npm run check:deployed -- https://v-com.id
+   npm run check:deployed -- https://v-com.id --admin-url https://admin.v-com.id
    ```
-   Pastikan seluruh 14 pemeriksaan (HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy, `sin1`, `/admin`, `/en/admin`, `robots.txt`, `sitemap.xml`, 404, `/api/health`, cache aset statis) berstatus **PASS**.
+   Pastikan seluruh 20 pemeriksaan (host publik `/admin` 404, `robots.txt` tanpa `/admin`, HSTS, CSP publik & CSP admin, `noindex`/`no-store`/`no-referrer` host admin, `/robots.txt` admin `Disallow: /`, rute publik 404 di host admin, `/api/health` di keduanya, `sin1`, cache aset statis) berstatus **PASS**.
 2. Jalankan Playwright publik mode baca-saja terhadap produksi:
    ```bash
    E2E_READ_ONLY=1 BASE_URL=https://v-com.id npm run test:e2e:public

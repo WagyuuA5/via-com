@@ -38,11 +38,29 @@ flowchart TB
   Health -->|"Anon read (3s timeout)"| PG
 ```
 
-## 2. Routing & Internationalization
+## 2. Pemisahan Dua Host, Routing & Internationalization (Fase 10D)
 
-- **Public & Customer Routes (`src/app/[locale]/`)**: Managed by `next-intl` v4 with `localePrefix: "as-needed"`. Indonesian (`id`) is served at `/` without prefix; English (`en`) is served under `/en/...`.
-- **Admin Routes (`src/app/(admin)/admin/`)**: Single route tree in Indonesian only. Requests to `/en/admin` redirect to `/admin`. There is no duplicate admin route tree.
-- **Health Endpoint (`src/app/api/health/route.ts`)**: Dynamic, cookie-free JSON endpoint returning `{ status, db, time }` with `Cache-Control: no-store`, excluded from `robots.txt` and `sitemap.xml`.
+Satu kode dan satu proyek Vercel melayani **dua host terpisah** berdasarkan header `Host` (bukan `x-forwarded-host`) melalui [src/lib/surface.ts](../src/lib/surface.ts) dan [src/middleware.ts](../src/middleware.ts):
+
+```mermaid
+flowchart LR
+  Req["Incoming Request (Host header)"] --> Surf["resolveSurface(Host, env)"]
+  Surf -->|"Host == ADMIN_HOST"| AdmMW["Admin Host Pipeline (no next-intl)"]
+  Surf -->|"Host == PUBLIC_HOST / unknown"| PubMW["Public Host Pipeline (next-intl)"]
+  AdmMW -->|"/admin/*"| Redir308["308 -> /*"]
+  AdmMW -->|"/login, /lupa-password, /reset-password"| AuthRW["Rewrite -> /admin-auth/*"]
+  AdmMW -->|"Valid admin path (/ , /produk, ...)"| AdmRW["Rewrite -> /admin/* + getUser() + Admin CSP"]
+  AdmMW -->|"Public path (/sewa, /en, /blog/x)"| Adm404["404 Not Found"]
+  PubMW -->|"/admin, /en/admin, /ADMIN, //admin, /%61dmin (host mode)"| Pub404["404 Not Found"]
+  PubMW -->|"Public routes"| PubApp["[locale] ISR / Dynamic + Public CSP"]
+```
+
+- **Mode `host` (`ADMIN_HOST` terisi, wajib di produksi)**:
+  - Host admin (mis. `admin.v-com.id`) hanya melayani panel admin (URL bersih `/`, `/produk`, `/rfq`, ... lewat internal rewrite ke `/admin/...`), login admin khusus (`/login` -> `/admin-auth/login`), `/api/health`, `/api/auth/admin-callback`, dan `/robots.txt` (`Disallow: /`).
+  - Host publik (mis. `v-com.id`) dan host tak dikenal (`*.vercel.app`) mengembalikan **404** untuk seluruh varian `/admin`, `/en/admin`, `/ADMIN`, `//admin`, `/%61dmin`, dan `/admin-auth/*`, serta tidak mencantumkan `/admin` di `robots.txt`, `sitemap.xml`, maupun bundel klien.
+  - Cookie sesi Supabase bersifat **host-only** (atribut `Domain` dihapus eksplisit di `server.ts` & `supabase/middleware.ts`), sehingga sesi tidak pernah terbagi antara `v-com.id` dan `admin.v-com.id`.
+- **Mode `path` (`ADMIN_HOST` kosong — dev, preview, CI)**: mempertahankan perilaku `/admin` pada host yang sama agar pengujian dan preview tetap berjalan.
+- **Alternatif Jangka Panjang**: bila skala tim atau kebutuhan kepatuhan meningkat, pertimbangkan (1) memisahkan panel admin ke proyek Vercel terpisah agar kode admin tidak ikut ter-deploy ke proyek publik, atau (2) menambahkan pembatasan IP / Cloudflare Access / Vercel Firewall pada subdomain admin bila paket mendukung.
 
 ## 3. Authentication, Authorization & Defense in Depth
 

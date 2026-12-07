@@ -4,11 +4,14 @@ Panduan langkah demi langkah (SOP) bagi tim operasional V-com.id untuk mengelola
 
 ---
 
-## 1. Masuk & Keamanan MFA (`/admin/keamanan`)
+## 1. Alamat Panel Admin, Masuk & Keamanan MFA
 
-1. Buka `/login` menggunakan akun yang memiliki peran `admin`.
+- **Produksi (mode host):** akses melalui subdomain khusus **`https://admin.v-com.id`** (URL bersih `/`, `/produk`, `/rfq`, `/keamanan`). Jalur `/admin` di host publik `v-com.id` sengaja mengembalikan **404** dan sesi antara kedua host tidak pernah dibagi (cookie host-only).
+- **Pengembangan / Preview (mode path):** bila `ADMIN_HOST` tidak diset, panel tersedia di `/admin`.
+
+1. Buka `https://admin.v-com.id/login` (merek **V-com Admin**, Bahasa Indonesia, tanpa tautan pendaftaran) menggunakan akun berizin `admin`. Pengguna non-admin otomatis ditolak dan sesinya dibatalkan.
 2. Saat `admin_mfa_required` aktif, sistem akan meminta verifikasi kode TOTP 6 digit (`aal2`).
-3. Jika MFA belum terdaftar, buka `/admin/keamanan`, pindai QR code dengan aplikasi autentikator (Google Authenticator / Authy / 1Password), lalu masukkan kode verifikasi 6 digit.
+3. Jika MFA belum terdaftar, buka `/keamanan`, pindai QR code dengan aplikasi autentikator (Google Authenticator / Authy / 1Password), lalu masukkan kode verifikasi 6 digit.
 4. Jangan membagikan akun admin bersama; setiap staf wajib memakai akun pribadi agar **Log Audit** mencatat pelaku secara akurat.
 
 ---
