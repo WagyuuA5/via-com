@@ -1,7 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
-import { adminLogoutAction } from "@/features/admin/auth-actions";
+import { adminLogoutAction } from "@/features/auth/admin-actions";
 import { cn } from "@/lib/utils";
 
 export function AdminLogoutButton({ className }: { className?: string }) {

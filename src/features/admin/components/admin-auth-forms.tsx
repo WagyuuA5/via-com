@@ -18,7 +18,7 @@ import {
   adminForgotPasswordAction,
   adminLoginAction,
   adminResetPasswordAction,
-} from "../auth-actions";
+} from "@/features/auth/admin-actions";
 
 export function AdminLoginForm() {
   const router = useRouter();
