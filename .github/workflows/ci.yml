@@ -39,6 +39,9 @@ jobs:
       - name: Lint & Admin guard audit
         run: npm run lint
 
+      - name: RPC test coverage check
+        run: npm run check:rpc
+
       - name: TypeScript type-check
         run: npm run type-check
 

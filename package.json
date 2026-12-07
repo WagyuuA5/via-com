@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint . && npm run check:admin",
     "check:admin": "node scripts/check-admin-guards.mjs",
+    "check:rpc": "node scripts/check-rpc-coverage.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
