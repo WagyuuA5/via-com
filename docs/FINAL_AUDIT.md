@@ -4,12 +4,13 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 
 ---
 
-## 1. Ringkasan Status Keterlacakan (20 Item)
+## 1. Ringkasan Status Keterlacakan (22 Item)
 
 - **Selesai**: **13**
 - **Sebagian**: **3**
-- **PENDING**: **4**
-- **Total**: **20** (`13 + 3 + 4 = 20`)
+- **PENDING**: **5**
+- **Ditunda (Tidak Diimplementasikan)**: **1**
+- **Total**: **22** (`13 + 3 + 5 + 1 = 22`)
 
 ---
 
@@ -37,6 +38,8 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 | 18 | Replay Migration dari Nol (`0001`..`0031`) | `supabase/migrations/` | Docker & Supabase CLI tidak tersedia di mesin lokal; wajib dijalankan di lingkungan staging/Docker | **PENDING** |
 | 19 | Status Hijau GitHub Actions (Remote) | Tab Actions GitHub (`feat/phase-10c-release-readiness`) | Menunggu konfirmasi pemilik proyek di GitHub Actions setelah push | **PENDING** |
 | 20 | Konfigurasi Produksi, Data Nyata & Merge `v1.0.0` | `check:prelaunch`, `/admin/pengaturan`, `/admin/peluncuran`, `docs/MERGE_PLAN.md` | 6 env produksi belum diisi, 34 `PLACEHOLDER` fallback belum diganti data nyata, merge menunggu persetujuan pemilik | **PENDING** |
+| 21 | Target performa Lighthouse mobile >= 90 | Seluruh halaman publik produksi | Audit Lighthouse mobile nyata menunggu URL terdeploy di Vercel `sin1` | **PENDING** |
+| 22 | Dark mode opsional | Tema tampilan publik | Tidak diimplementasikan; keputusan produk: ditunda pasca rilis v1.0.0 | **Ditunda** |
 
 ---
 
@@ -64,3 +67,4 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 | R3 | 34 penanda `PLACEHOLDER` fallback & 6 env produksi belum terisi | Tinggi | Terdeteksi otomatis oleh `check:prelaunch` | Isi env produksi Vercel, ganti data di `/admin/pengaturan`, jalankan `LAUNCH_STRICT=1 npm run check:prelaunch` |
 | R4 | Suite E2E terautentikasi, uji live `admin-user-actions`, & replay migration dari nol belum dijalankan lokal | Sedang | Terdokumentasi (PENDING) | Isi `.env.test.local` & jalankan di staging/Docker sebelum merge ke `main` |
 | R5 | Advisori `postcss <=8.5.22` (build-time only di `next@15.5.29`) | Rendah | Dipantau via Dependabot & CI `audit` | Evaluasi upgrade Next.js 16 pasca rilis v1.0.0 |
+| R6 | Target skor Lighthouse mobile >= 90 belum terukur di URL produksi nyata | Sedang | PENDING (menunggu deploy) | Jalankan audit Lighthouse mobile pada URL preview/produksi sebelum go-live |
