@@ -12,10 +12,14 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
   test("Host publik menolak semua varian /admin (404), robots tanpa /admin, dan bundel tidak membocorkan ADMIN_HOST", async ({
     request,
   }) => {
-    for (const p of ["/admin", "/en/admin", "/ADMIN", "//admin", "/%61dmin", "/admin-auth/login"]) {
+    for (const p of ["/admin", "/en/admin", "/ADMIN", "/%61dmin", "/admin-auth/login"]) {
       const res = await request.get(`${PUBLIC_URL}${p}`, { maxRedirects: 0 });
       expect(res.status(), `Public ${p} must be 404`).toBe(404);
     }
+
+    // Next.js normalizes //admin -> /admin (308) before middleware; final response must be 404
+    const doubleSlashRes = await request.get(`${PUBLIC_URL}//admin`);
+    expect(doubleSlashRes.status(), "Public //admin final status must be 404").toBe(404);
 
     const robots = await request.get(`${PUBLIC_URL}/robots.txt`);
     expect(robots.status()).toBe(200);
@@ -94,7 +98,7 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
       waitUntil: "domcontentloaded",
     });
     expect(res?.status()).toBe(200);
-    await expect(page.getByText("V-com Admin")).toBeVisible();
+    await expect(page.getByText("V-com Admin", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Masuk Admin" })).toBeVisible();
     await expect(page.getByRole("link", { name: /daftar|register/i })).toHaveCount(0);
 
