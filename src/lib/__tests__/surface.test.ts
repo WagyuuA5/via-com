@@ -7,6 +7,7 @@ import {
   isAllowedAdminHostAppPath,
   isPublicAdminPathAttempt,
   resolveSurface,
+  sanitizeAdminNextPath,
 } from "@/lib/surface";
 import {
   buildAdminCsp,
@@ -25,7 +26,6 @@ vi.mock("next/cache", () => ({
 }));
 
 import { revalidateAdminPath } from "@/features/admin/revalidate";
-import { sanitizeAdminNextPath } from "@/features/auth/admin-actions";
 
 describe("src/lib/surface.ts (10D-A)", () => {
   const hostEnv = {

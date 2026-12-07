@@ -1,3 +1,5 @@
+import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
+
 /**
  * Modul murni pemisahan permukaan (surface) host publik vs host admin (Fase 10D).
  * - Hanya membaca variabel lingkungan sisi SERVER (ADMIN_HOST, PUBLIC_HOST), BUKAN NEXT_PUBLIC_*.
@@ -281,7 +283,18 @@ export const ADMIN_HOST_ROUTES = [
   "sistem",
 ] as const;
 
-const ADMIN_ROUTE_SET = new Set<string>(ADMIN_HOST_ROUTES);
+export function sanitizeAdminNextPath(
+  nextPath?: string | null,
+  envInput: SurfaceEnv = process.env
+): string {
+  const mode = getAdminMode(envInput);
+  const fallback = adminPath("/", mode);
+  const safe = sanitizeRedirectPath(nextPath ?? undefined, fallback);
+  if (mode === "host" && (safe === "/admin" || safe.startsWith("/admin/"))) {
+    return adminPath(safe, "host");
+  }
+  return safe;
+}
 
 export const ADMIN_AUTH_PATHS = new Set<string>([
   "/login",

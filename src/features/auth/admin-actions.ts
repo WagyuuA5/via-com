@@ -11,23 +11,17 @@ import {
 } from "@/features/auth/schemas";
 import type { AuthActionResult } from "@/features/auth/types";
 import { logServerError } from "@/lib/logging";
-import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
-import { adminOrigin, adminPath, getAdminMode } from "@/lib/surface";
+import {
+  adminOrigin,
+  adminPath,
+  getAdminMode,
+  sanitizeAdminNextPath,
+} from "@/lib/surface";
 import { createClient } from "@/lib/supabase/server";
 
 const GENERIC_LOGIN_ERROR = "Email atau kata sandi tidak valid.";
 const GENERIC_RESET_SENT =
   "Jika akun admin terdaftar, tautan pengaturan ulang kata sandi telah dikirim ke email Anda.";
-
-export function sanitizeAdminNextPath(nextPath?: string | null): string {
-  const mode = getAdminMode();
-  const fallback = adminPath("/", mode);
-  const safe = sanitizeRedirectPath(nextPath ?? undefined, fallback);
-  if (mode === "host" && (safe === "/admin" || safe.startsWith("/admin/"))) {
-    return adminPath(safe, "host");
-  }
-  return safe;
-}
 
 export async function adminLoginAction(
   input: LoginInput,
