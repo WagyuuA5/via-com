@@ -111,11 +111,19 @@ export async function handleMiddleware(
       );
     }
 
-    // Rewrite internal "/" -> "/admin", "/x" -> "/admin/x" (URL browser tetap bersih)
-    const internalTarget = new URL(
-      pathname === "/" ? `/admin${search}` : `/admin${pathname}${search}`,
-      request.url
-    );
+    // Rewrite internal:
+    // - /login, /lupa-password, /reset-password -> /admin-auth/* (tanpa AdminLayout requireAdmin)
+    // - "/" -> "/admin", "/x" -> "/admin/x" (URL browser tetap bersih)
+    const isAuthRoute =
+      pathname === "/login" ||
+      pathname === "/lupa-password" ||
+      pathname === "/reset-password";
+    const internalPath = isAuthRoute
+      ? `/admin-auth${pathname}`
+      : pathname === "/"
+        ? "/admin"
+        : `/admin${pathname}`;
+    const internalTarget = new URL(`${internalPath}${search}`, request.url);
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-vcom-area", "admin");
     requestHeaders.set("x-vcom-surface", "admin");
@@ -135,6 +143,20 @@ export async function handleMiddleware(
   // 2. HOST PUBLIK & HOST TAK DIKENAL (unknown-public)
   // =========================================================================
   const publicHeaders = buildSecurityHeaders("public", pathname, isProd);
+
+  // Blokir akses langsung /admin-auth/* di host publik pada SEMUA mode
+  if (pathname === "/admin-auth" || pathname.startsWith("/admin-auth/")) {
+    return applyHeaders(
+      new NextResponse("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      }),
+      publicHeaders
+    );
+  }
 
   // Mode host: blokir SEMUA percobaan jalur admin di host publik & host asing dengan 404
   if (mode === "host" && isPublicAdminPathAttempt(pathname)) {

@@ -176,6 +176,21 @@ export function adminPath(
     : `${INTERNAL_ADMIN_PREFIX}${clean}${suffix}`;
 }
 
+export function adminOrigin(envInput: SurfaceEnv = process.env): string {
+  const adminHost = normalizeHostSpec(envInput.ADMIN_HOST);
+  if (adminHost) {
+    const isLocal =
+      adminHost.startsWith("localhost") ||
+      adminHost.startsWith("127.0.0.1") ||
+      adminHost.includes(".localhost");
+    return `${isLocal ? "http" : "https"}://${adminHost}`;
+  }
+  return (envInput.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
+    /\/+$/,
+    ""
+  );
+}
+
 /**
  * Membangun URL absolut untuk panel admin (mis. untuk email staf & redirectTo auth).
  */
@@ -183,21 +198,8 @@ export function adminUrl(
   subPath = "/",
   envInput: SurfaceEnv = process.env
 ): string {
-  const adminHost = normalizeHostSpec(envInput.ADMIN_HOST);
-  if (adminHost) {
-    const isLocal =
-      adminHost.startsWith("localhost") ||
-      adminHost.startsWith("127.0.0.1") ||
-      adminHost.includes(".localhost");
-    const proto = isLocal ? "http" : "https";
-    return `${proto}://${adminHost}${adminPath(subPath, "host")}`;
-  }
-
-  const base = (envInput.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(
-    /\/+$/,
-    ""
-  );
-  return `${base}${adminPath(subPath, "path")}`;
+  const mode = getAdminMode(envInput);
+  return `${adminOrigin(envInput)}${adminPath(subPath, mode)}`;
 }
 
 /**
@@ -243,6 +245,8 @@ export function isPublicAdminPathAttempt(rawPathname: string): boolean {
   return (
     normalized === "/admin" ||
     normalized.startsWith("/admin/") ||
+    normalized === "/admin-auth" ||
+    normalized.startsWith("/admin-auth/") ||
     normalized === "/en/admin" ||
     normalized.startsWith("/en/admin/") ||
     normalized === "/id/admin" ||

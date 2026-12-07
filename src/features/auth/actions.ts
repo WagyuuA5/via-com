@@ -59,23 +59,12 @@ export async function loginAction(
     };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", data.user.id)
-    .maybeSingle<{ role: "user" | "admin" }>();
-
   const locale = await getLocale();
   const safeNext = sanitizeNextPath(nextPath, locale);
-  const defaultAccountPath = localizePath("/akun", locale);
-  const destination =
-    profile?.role === "admin" && safeNext === defaultAccountPath
-      ? "/admin"
-      : safeNext;
 
   return {
     success: true,
-    redirectTo: destination,
+    redirectTo: safeNext,
   };
 }
 

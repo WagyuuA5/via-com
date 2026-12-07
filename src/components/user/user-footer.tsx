@@ -44,7 +44,6 @@ export async function UserFooter() {
       links: [
         { href: "/syarat-ketentuan", label: t("footer.terms") },
         { href: "/kebijakan-privasi", label: t("footer.privacy") },
-        { href: "/admin", label: t("userLayout.adminLink") },
       ],
     },
   ];

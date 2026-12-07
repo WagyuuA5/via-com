@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
@@ -58,11 +57,6 @@ export default async function AccountPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {profile?.role === "admin" ? (
-            <Button variant="outline" size="sm" asChild>
-              <NextLink href="/admin">Buka V-com Admin</NextLink>
-            </Button>
-          ) : null}
           <LogoutButton />
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { adminPath, getAdminMode } from "@/lib/surface";
 import { createClient } from "@/lib/supabase/server";
 import type { AdminSessionContext } from "./types";
 
@@ -33,7 +34,9 @@ export async function requireAdmin(options?: {
     if (mode === "throw") {
       throw new AdminAuthError("Sesi tidak valid. Silakan masuk kembali.");
     }
-    redirect("/login?next=/admin");
+    const adminMode = getAdminMode();
+    const loginPath = adminMode === "host" ? adminPath("/login", "host") : "/login";
+    redirect(`${loginPath}?next=${encodeURIComponent(adminPath("/", adminMode))}`);
   }
 
   const { data: profile } = await supabase
@@ -46,7 +49,8 @@ export async function requireAdmin(options?: {
     if (mode === "throw") {
       throw new AdminAuthError("Akses ditolak: hanya untuk admin.");
     }
-    redirect("/");
+    const adminMode = getAdminMode();
+    redirect(adminMode === "host" ? adminPath("/login", "host") : "/");
   }
 
   const [{ data: mfaSetting }, { data: aalData }] = await Promise.all([
@@ -68,7 +72,7 @@ export async function requireAdmin(options?: {
         "Verifikasi MFA (AAL2) diwajibkan sebelum melakukan perubahan admin."
       );
     }
-    redirect("/admin/keamanan");
+    redirect(adminPath("/keamanan"));
   }
 
   return {
