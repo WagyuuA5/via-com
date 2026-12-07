@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,6 +45,7 @@ type Props = {
 };
 
 export function OrderDetailClient({ order, schedule }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
@@ -152,7 +155,7 @@ export function OrderDetailClient({ order, schedule }: Props) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/admin/pesanan/${order.id}/surat-jalan`}>
+            <Link href={toAdmin(`/pesanan/${order.id}/surat-jalan`)}>
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Surat Jalan</span>
             </Link>

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { DataTable, FilterBar } from "@/components/admin/data-table";
@@ -63,7 +64,7 @@ export default async function AdminProdukPage({
     if (filter.lowStock) sp.set("lowStock", "1");
     if (filter.sort !== "updated_desc") sp.set("sort", filter.sort);
     sp.set("page", String(nextPage));
-    return `/admin/produk?${sp.toString()}`;
+    return adminPath(`/produk?${sp.toString()}`);
   };
 
   return (
@@ -72,12 +73,12 @@ export default async function AdminProdukPage({
         title="Produk & Stok"
         description="Kelola daftar laptop, PC, harga jual/sewa, gambar, serta penyesuaian stok."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Produk & Stok" },
         ]}
         actions={
           <Button variant="primary" size="md" asChild>
-            <Link href="/admin/produk/baru">
+            <Link href={adminPath("/produk/baru")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Tambah Produk</span>
             </Link>
@@ -85,7 +86,7 @@ export default async function AdminProdukPage({
         }
       />
 
-      <form method="GET" action="/admin/produk">
+      <form method="GET" action={adminPath("/produk")}>
         <FilterBar>
           <div className="min-w-[200px] flex-1 space-y-1">
             <label htmlFor="f-q" className="text-xs font-medium text-muted-foreground">
@@ -180,7 +181,7 @@ export default async function AdminProdukPage({
             render: (p) => (
               <div>
                 <Link
-                  href={`/admin/produk/${p.id}`}
+                  href={adminPath(`/produk/${p.id}`)}
                   className="font-semibold text-foreground hover:text-primary hover:underline"
                 >
                   {p.name}
@@ -244,10 +245,10 @@ export default async function AdminProdukPage({
             render: (p) => (
               <div className="inline-flex gap-1.5">
                 <Button variant="outline" size="sm" asChild>
-                  <Link href={`/admin/produk/${p.id}`}>Ubah</Link>
+                  <Link href={adminPath(`/produk/${p.id}`)}>Ubah</Link>
                 </Button>
                 <Button variant="ghost" size="sm" asChild>
-                  <Link href={`/admin/produk/${p.id}/stok`}>Stok</Link>
+                  <Link href={adminPath(`/produk/${p.id}/stok`)}>Stok</Link>
                 </Button>
               </div>
             ),

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { DeliveryNotePrintView } from "@/features/admin/components/delivery-note-print";
 import { requireAdmin } from "@/features/admin/guard";
 import { getAdminDeliveryBoard } from "@/features/admin/queries-9b";
@@ -30,7 +31,7 @@ export default async function AdminDailyDeliveryPrintPage({
       orders={orders}
       title="DAFTAR PENGIRIMAN HARIAN"
       subtitle={`Tanggal: ${targetDate} · Total ${orders.length} pengiriman`}
-      backHref="/admin/pengantaran?tab=board"
+      backHref={adminPath("/pengantaran?tab=board")}
       backLabel="Kembali ke Papan Pengantaran"
       companyLegalName={settings.companyLegalName}
     />

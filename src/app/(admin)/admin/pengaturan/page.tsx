@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { SettingsManager } from "@/features/admin/components/settings-manager";
 import { requireAdmin } from "@/features/admin/guard";
@@ -13,7 +14,7 @@ export default async function AdminPengaturanPage() {
         title="Pengaturan Situs"
         description="Kelola profil perusahaan publik, metrik kepercayaan, ambang stok rendah, dan kebijakan MFA."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Pengaturan Situs" },
         ]}
       />

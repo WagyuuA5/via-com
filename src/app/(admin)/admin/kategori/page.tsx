@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { CategoryManager } from "@/features/admin/components/category-manager";
 import { requireAdmin } from "@/features/admin/guard";
@@ -13,7 +14,7 @@ export default async function AdminKategoriPage() {
         title="Kategori Produk"
         description="Kelola kategori induk, sub-kategori, urutan tampil, dan status aktif."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Kategori" },
         ]}
       />

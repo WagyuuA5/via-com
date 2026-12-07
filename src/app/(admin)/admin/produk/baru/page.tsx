@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductEditorForm } from "@/features/admin/components/product-editor-form";
 import { requireAdmin } from "@/features/admin/guard";
@@ -13,8 +14,8 @@ export default async function AdminProdukBaruPage() {
         title="Tambah Produk Baru"
         description="Lengkapi detail produk, spesifikasi, gambar, serta harga & stok jual/sewa."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Produk & Stok", href: "/admin/produk" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Produk & Stok", href: adminPath("/produk") },
           { label: "Tambah Baru" },
         ]}
       />

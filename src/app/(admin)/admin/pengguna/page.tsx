@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ export default async function AdminUsersPage({
       <PageHeader
         title="Pengguna & Peran"
         description="Lihat profil pelanggan & admin, status verifikasi email/MFA, serta kelola perubahan peran (wajib AAL2)."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Pengguna" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Pengguna" }]}
       />
 
       <form className="flex flex-wrap items-center gap-2" method="get">
@@ -95,7 +96,7 @@ export default async function AdminUsersPage({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button asChild size="sm" variant="outline">
-                      <Link href={`/admin/pengguna/${u.id}`}>Detail</Link>
+                      <Link href={adminPath(`/pengguna/${u.id}`)}>Detail</Link>
                     </Button>
                   </td>
                 </tr>
@@ -113,12 +114,12 @@ export default async function AdminUsersPage({
           <div className="flex gap-2">
             {page > 1 && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/pengguna?page=${page - 1}`}>Sebelumnya</Link>
+                <Link href={adminPath(`/pengguna?page=${page - 1}`)}>Sebelumnya</Link>
               </Button>
             )}
             {page < totalPages && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/pengguna?page=${page + 1}`}>Berikutnya</Link>
+                <Link href={adminPath(`/pengguna?page=${page + 1}`)}>Berikutnya</Link>
               </Button>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { StockAdjustPanel } from "@/features/admin/components/stock-adjust-panel";
@@ -20,9 +21,9 @@ export default async function AdminProdukStokPage({
         title={`Stok: ${detail.product.name}`}
         description="Sesuaikan stok jual/sewa dan pantau riwayat pergerakan stok."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Produk & Stok", href: "/admin/produk" },
-          { label: detail.product.name, href: `/admin/produk/${id}` },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Produk & Stok", href: adminPath("/produk") },
+          { label: detail.product.name, href: adminPath(`/produk/${id}`) },
           { label: "Riwayat Stok" },
         ]}
       />

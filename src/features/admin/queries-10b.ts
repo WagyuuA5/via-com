@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { createClient } from "@/lib/supabase/server";
 
 export interface EmailOutboxRow {
@@ -75,11 +76,21 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
   // Cek sisi aplikasi dari environment variables (TANPA menampilkan nilai rahasia)
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
   const saltLen = (process.env.WARRANTY_HASH_SALT ?? "").trim().length;
+  const adminHost = (process.env.ADMIN_HOST ?? "").trim();
   const turnstileReady =
     Boolean((process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim()) &&
     Boolean((process.env.TURNSTILE_SECRET_KEY ?? "").trim());
 
   const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "env_admin_host",
+      label: "Pemisahan host admin (ADMIN_HOST aktif, bukan mode path)",
+      status: adminHost ? "ok" : "block",
+      detail: adminHost
+        ? "Mode host aktif (ADMIN_HOST terkonfigurasi)."
+        : "ADMIN_HOST kosong (mode path aktif). Wajib diisi di produksi agar /admin tidak melayani di host publik.",
+      fix_path: adminPath("/peluncuran"),
+    },
     {
       key: "env_site_url",
       label: "Domain kanonis NEXT_PUBLIC_SITE_URL bukan localhost",
@@ -90,7 +101,7 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
       detail: siteUrl
         ? "Terisi (pastikan menggunakan https://v-com.id di produksi)."
         : "Belum diisi di environment variable Vercel.",
-      fix_path: "/admin/peluncuran",
+      fix_path: adminPath("/peluncuran"),
     },
     {
       key: "env_warranty_salt",
@@ -100,7 +111,7 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
         saltLen >= 32
           ? "Panjang memenuhi syarat (>= 32 karakter)."
           : "Belum memenuhi 32 karakter (wajib di produksi).",
-      fix_path: "/admin/peluncuran",
+      fix_path: adminPath("/peluncuran"),
     },
     {
       key: "env_turnstile",
@@ -109,7 +120,7 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
       detail: turnstileReady
         ? "Keduanya terdeteksi aktif di server."
         : "Belum diisi — wajib dilengkapi sebelum membuka form publik ke internet.",
-      fix_path: "/admin/peluncuran",
+      fix_path: adminPath("/peluncuran"),
     },
   ];
 

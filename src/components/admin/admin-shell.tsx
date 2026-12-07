@@ -28,7 +28,9 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { LogoutButton } from "@/features/auth/components/logout-button";
+import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
+import { useAdminMode, useAdminPath } from "@/components/admin/admin-surface-context";
+import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -45,49 +47,49 @@ type NavItem = {
 const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Ringkasan",
-    items: [{ label: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+    items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
   },
   {
     title: "Katalog",
     items: [
-      { label: "Produk & Stok", href: "/admin/produk", icon: Box },
-      { label: "Kategori", href: "/admin/kategori", icon: FolderTree },
+      { label: "Produk & Stok", href: "/produk", icon: Box },
+      { label: "Kategori", href: "/kategori", icon: FolderTree },
     ],
   },
   {
     title: "Transaksi",
     items: [
-      { label: "RFQ Sewa", href: "/admin/rfq", icon: FileText },
-      { label: "Pesanan B2C", href: "/admin/pesanan", icon: Package },
-      { label: "Pengantaran", href: "/admin/pengantaran", icon: Truck },
+      { label: "RFQ Sewa", href: "/rfq", icon: FileText },
+      { label: "Pesanan B2C", href: "/pesanan", icon: Package },
+      { label: "Pengantaran", href: "/pengantaran", icon: Truck },
     ],
   },
   {
     title: "Layanan & Operasional",
     items: [
-      { label: "Tiket Servis", href: "/admin/servis", icon: Wrench },
-      { label: "Garansi", href: "/admin/garansi", icon: Shield },
-      { label: "Pesan Kontak", href: "/admin/pesan", icon: MessageSquare },
-      { label: "Privasi (UU PDP)", href: "/admin/privasi", icon: Lock },
+      { label: "Tiket Servis", href: "/servis", icon: Wrench },
+      { label: "Garansi", href: "/garansi", icon: Shield },
+      { label: "Pesan Kontak", href: "/pesan", icon: MessageSquare },
+      { label: "Privasi (UU PDP)", href: "/privasi", icon: Lock },
     ],
   },
   {
     title: "Konten & Analitik",
     items: [
-      { label: "Blog CMS", href: "/admin/blog", icon: BookOpen },
-      { label: "Pengguna & Peran", href: "/admin/pengguna", icon: Users },
-      { label: "Laporan", href: "/admin/laporan", icon: BarChart3 },
+      { label: "Blog CMS", href: "/blog", icon: BookOpen },
+      { label: "Pengguna & Peran", href: "/pengguna", icon: Users },
+      { label: "Laporan", href: "/laporan", icon: BarChart3 },
     ],
   },
   {
     title: "Sistem",
     items: [
-      { label: "Email Outbox", href: "/admin/email", icon: Mail },
-      { label: "Berkas Yatim", href: "/admin/sistem/berkas", icon: HardDrive },
-      { label: "Kesiapan Launch", href: "/admin/peluncuran", icon: Rocket },
-      { label: "Log Audit", href: "/admin/log-audit", icon: ShieldCheck },
-      { label: "Pengaturan Situs", href: "/admin/pengaturan", icon: Settings },
-      { label: "Keamanan & MFA", href: "/admin/keamanan", icon: Lock },
+      { label: "Email Outbox", href: "/email", icon: Mail },
+      { label: "Berkas Yatim", href: "/sistem/berkas", icon: HardDrive },
+      { label: "Kesiapan Launch", href: "/peluncuran", icon: Rocket },
+      { label: "Log Audit", href: "/log-audit", icon: ShieldCheck },
+      { label: "Pengaturan Situs", href: "/pengaturan", icon: Settings },
+      { label: "Keamanan & MFA", href: "/keamanan", icon: Lock },
     ],
   },
 ];
@@ -104,6 +106,8 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const adminMode = useAdminMode();
+  const toAdmin = useAdminPath();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [idleWarning, setIdleWarning] = useState(false);
 
@@ -122,7 +126,8 @@ export function AdminShell({
           const supabase = createClient();
           await supabase.auth.signOut();
         } finally {
-          window.location.href = "/login?next=/admin";
+          const loginHref = adminMode === "host" ? toAdmin("/login") : "/login";
+          window.location.href = `${loginHref}?next=${encodeURIComponent(toAdmin("/"))}`;
         }
       }, INACTIVITY_LOGOUT_MS);
     };
@@ -140,7 +145,7 @@ export function AdminShell({
         window.removeEventListener(ev, resetTimers);
       }
     };
-  }, []);
+  }, [adminMode, toAdmin]);
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
@@ -176,14 +181,16 @@ export function AdminShell({
                   </span>
                 );
               }
+              const targetHref = toAdmin(item.href);
+              const rootHref = toAdmin("/");
               const active =
-                item.href === "/admin"
-                  ? pathname === "/admin"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+                targetHref === rootHref
+                  ? pathname === rootHref
+                  : pathname === targetHref || pathname.startsWith(`${targetHref}/`);
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={targetHref}
                   onClick={() => setDrawerOpen(false)}
                   className={cn(
                     "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
@@ -202,12 +209,12 @@ export function AdminShell({
       </nav>
 
       <div className="border-t border-border p-3.5">
-        <Link
-          href="/"
+        <a
+          href={env.siteUrl}
           className="block rounded-xl px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
         >
           ← Kembali ke Situs Pelanggan
-        </Link>
+        </a>
       </div>
     </div>
   );
@@ -267,7 +274,7 @@ export function AdminShell({
             <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
               {adminName}
             </span>
-            <LogoutButton className="py-1.5 text-xs" />
+            <AdminLogoutButton className="py-1.5 text-xs" />
           </div>
         </header>
 

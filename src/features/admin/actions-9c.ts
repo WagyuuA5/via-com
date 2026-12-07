@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidateAdminPath } from "./revalidate";
+
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
@@ -46,9 +48,9 @@ export async function adminSetTicketStatusAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { status: string };
-    revalidatePath("/admin/servis");
-    revalidatePath(`/admin/servis/${input.ticketId}`);
-    revalidatePath("/admin");
+    revalidateAdminPath("/servis");
+    revalidateAdminPath(`/servis/${input.ticketId}`);
+    revalidateAdminPath("/");
     return { ok: true, data: { status: saved.status } };
   } catch (err) {
     return fail(err);
@@ -74,7 +76,7 @@ export async function adminReplyTicketAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { id: string };
-    revalidatePath(`/admin/servis/${input.ticketId}`);
+    revalidateAdminPath(`/servis/${input.ticketId}`);
     return { ok: true, data: { id: saved.id } };
   } catch (err) {
     return fail(err);
@@ -105,8 +107,8 @@ export async function adminProposeEstimateAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { estimate_status: string };
-    revalidatePath(`/admin/servis/${parsed.data.ticketId}`);
-    revalidatePath("/admin/servis");
+    revalidateAdminPath(`/servis/${parsed.data.ticketId}`);
+    revalidateAdminPath("/servis");
     return { ok: true, data: { estimateStatus: saved.estimate_status } };
   } catch (err) {
     return fail(err);
@@ -133,9 +135,9 @@ export async function adminRegisterOrderWarrantiesAction(input: {
     } as never);
     if (error) return fail(error);
     const rows = (data as unknown as unknown[]) ?? [];
-    revalidatePath(`/admin/pesanan/${input.orderId}`);
-    revalidatePath("/admin/garansi");
-    revalidatePath("/admin");
+    revalidateAdminPath(`/pesanan/${input.orderId}`);
+    revalidateAdminPath("/garansi");
+    revalidateAdminPath("/");
     return { ok: true, data: { count: Array.isArray(rows) ? rows.length : 0 } };
   } catch (err) {
     return fail(err);
@@ -157,8 +159,8 @@ export async function adminSetWarrantyStatusAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { status: string };
-    revalidatePath("/admin/garansi");
-    revalidatePath("/admin");
+    revalidateAdminPath("/garansi");
+    revalidateAdminPath("/");
     return { ok: true, data: { status: saved.status } };
   } catch (err) {
     return fail(err);
@@ -180,8 +182,8 @@ export async function adminExtendWarrantyAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { end_date: string };
-    revalidatePath("/admin/garansi");
-    revalidatePath("/admin");
+    revalidateAdminPath("/garansi");
+    revalidateAdminPath("/");
     return { ok: true, data: { endDate: saved.end_date } };
   } catch (err) {
     return fail(err);
@@ -205,8 +207,8 @@ export async function adminSetMessageStatusAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { status: string };
-    revalidatePath("/admin/pesan");
-    revalidatePath("/admin");
+    revalidateAdminPath("/pesan");
+    revalidateAdminPath("/");
     return { ok: true, data: { status: saved.status } };
   } catch (err) {
     return fail(err);
@@ -232,8 +234,8 @@ export async function adminHandlePrivacyRequestAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { status: string };
-    revalidatePath("/admin/privasi");
-    revalidatePath("/admin");
+    revalidateAdminPath("/privasi");
+    revalidateAdminPath("/");
     return { ok: true, data: { status: saved.status } };
   } catch (err) {
     return fail(err);
@@ -295,8 +297,8 @@ export async function adminAnonymizeUserAction(input: {
     }
 
     if (!input.dryRun) {
-      revalidatePath("/admin/privasi");
-      revalidatePath("/admin/pengguna");
+      revalidateAdminPath("/privasi");
+      revalidateAdminPath("/pengguna");
     }
     return { ok: true, data: payload };
   } catch (err) {
@@ -342,7 +344,7 @@ export async function adminUpsertPostAction(input: {
     if (error) return fail(error);
     const saved = data as unknown as { id: string; slug: string; locale: string };
 
-    revalidatePath("/admin/blog");
+    revalidateAdminPath("/blog");
     revalidatePath("/id/blog");
     revalidatePath("/en/blog");
     revalidatePath(`/${saved.locale}/blog/${saved.slug}`);
@@ -361,7 +363,7 @@ export async function adminDeletePostAction(
     const supabase = await createClient();
     const { error } = await supabase.rpc("admin_remove_post", { p_id: id } as never);
     if (error) return fail(error);
-    revalidatePath("/admin/blog");
+    revalidateAdminPath("/blog");
     revalidatePath("/id/blog");
     revalidatePath("/en/blog");
     revalidatePath("/sitemap.xml");
@@ -451,8 +453,8 @@ export async function adminSetUserRoleAction(input: {
     } as never);
     if (error) return fail(error);
     const saved = data as unknown as { role: string };
-    revalidatePath("/admin/pengguna");
-    revalidatePath(`/admin/pengguna/${input.userId}`);
+    revalidateAdminPath("/pengguna");
+    revalidateAdminPath(`/pengguna/${input.userId}`);
     return { ok: true, data: { role: saved.role } };
   } catch (err) {
     return fail(err);

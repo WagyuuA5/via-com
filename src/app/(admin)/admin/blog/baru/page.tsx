@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/features/admin/guard";
 import { BlogEditorClient } from "@/features/admin/components/blog-editor-client";
@@ -11,8 +12,8 @@ export default async function AdminBlogNewPage() {
         title="Buat Artikel Baru"
         description="Tulis artikel markdown dengan pratinjau aman yang sama dengan situs publik."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Blog CMS", href: "/admin/blog" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Blog CMS", href: adminPath("/blog") },
           { label: "Baru" },
         ]}
       />

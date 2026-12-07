@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { DeliveryNotePrintView } from "@/features/admin/components/delivery-note-print";
 import { requireAdmin } from "@/features/admin/guard";
@@ -21,7 +22,7 @@ export default async function AdminOrderDeliveryNotePage({ params }: PageProps) 
     <DeliveryNotePrintView
       orders={[order]}
       title="SURAT JALAN PENGIRIMAN"
-      backHref={`/admin/pesanan/${order.id}`}
+      backHref={adminPath(`/pesanan/${order.id}`)}
       backLabel="Kembali ke Detail Pesanan"
       companyLegalName={settings.companyLegalName}
     />

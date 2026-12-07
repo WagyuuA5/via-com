@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateAdminPath } from "./revalidate";
+
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { AdminAuthError, requireAdmin } from "./guard";
@@ -28,7 +29,7 @@ export async function adminRetryEmailAction(
     } as never);
     if (error) return fail(error);
     const row = data as unknown as { id: string; status: string };
-    revalidatePath("/admin/email");
+    revalidateAdminPath("/email");
     return { ok: true, data: { id: row.id, status: row.status } };
   } catch (err) {
     return fail(err);
@@ -78,8 +79,8 @@ export async function adminFinalizeAuthAnonymizationAction(
       };
     }
 
-    revalidatePath("/admin/privasi");
-    revalidatePath("/admin/pengguna");
+    revalidateAdminPath("/privasi");
+    revalidateAdminPath("/pengguna");
     return {
       ok: true,
       data: {
@@ -149,7 +150,7 @@ export async function adminDeleteOrphanFilesAction(
     const { error } = await supabase.storage.from(bucket).remove(cleanPaths);
     if (error) return fail(error);
 
-    revalidatePath("/admin/sistem/berkas");
+    revalidateAdminPath("/sistem/berkas");
     return { ok: true, data: { removedCount: cleanPaths.length } };
   } catch (err) {
     return fail(err);
@@ -181,10 +182,10 @@ export async function adminPurgeDemoDataAction(
     );
     if (error) return fail(error);
     if (!dryRun) {
-      revalidatePath("/admin/peluncuran");
-      revalidatePath("/admin/produk");
-      revalidatePath("/admin/blog");
-      revalidatePath("/admin/garansi");
+      revalidateAdminPath("/peluncuran");
+      revalidateAdminPath("/produk");
+      revalidateAdminPath("/blog");
+      revalidateAdminPath("/garansi");
     }
     return { ok: true, data: data as unknown as DemoPurgeResult };
   } catch (err) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,6 +79,7 @@ export function ServiceDetailClient({
   warranty,
   signedPhotos,
 }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
@@ -183,7 +186,7 @@ export function ServiceDetailClient({
 
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild size="sm" variant="outline">
-          <Link href={`/admin/servis/${ticket.id}/tanda-terima`} target="_blank">
+          <Link href={toAdmin(`/servis/${ticket.id}/tanda-terima`)} target="_blank">
             <Printer className="mr-1.5 h-4 w-4" />
             Cetak Tanda Terima
           </Link>

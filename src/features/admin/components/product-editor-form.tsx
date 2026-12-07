@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -40,6 +42,7 @@ export function ProductEditorForm({
   categories: AdminCategoryRow[];
   hasReferences: boolean;
 }) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const isEditing = Boolean(initialProduct);
   const [draftProductId] = useState<string>(() =>
@@ -225,7 +228,7 @@ export function ProductEditorForm({
 
       setFeedback({ ok: true, text: res.message ?? "Produk disimpan." });
       if (!isEditing) {
-        router.push(`/admin/produk/${res.data.id}`);
+        router.push(toAdmin(`/produk/${res.data.id}`));
       } else {
         router.refresh();
       }
@@ -241,7 +244,7 @@ export function ProductEditorForm({
         setFeedback({ ok: false, text: res.error });
         return;
       }
-      router.push("/admin/produk");
+      router.push(toAdmin("/produk"));
     });
   }
 

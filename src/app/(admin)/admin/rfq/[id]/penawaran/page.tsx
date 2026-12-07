@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { RfqQuotePrintView } from "@/features/admin/components/rfq-quote-print";
 import { requireAdmin } from "@/features/admin/guard";
@@ -64,7 +65,7 @@ export default async function AdminRfqQuotePrintPage({ params }: PageProps) {
         createdAt: rfq.createdAt,
       }}
       seller={seller}
-      backHref={`/admin/rfq/${rfq.id}`}
+      backHref={adminPath(`/rfq/${rfq.id}`)}
       backLabel="Kembali ke Detail RFQ"
       pricesIncludeTax={commerce.prices_include_tax}
     />

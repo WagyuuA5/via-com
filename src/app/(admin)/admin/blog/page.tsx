@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
@@ -28,10 +29,10 @@ export default async function AdminBlogListPage({
       <PageHeader
         title="Blog CMS"
         description="Kelola artikel panduan & berita (mendukung pratinjau markdown aman, SEO, dan penjadwalan)."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Blog CMS" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Blog CMS" }]}
         actions={
           <Button asChild size="sm">
-            <Link href="/admin/blog/baru">
+            <Link href={adminPath("/blog/baru")}>
               <Plus className="mr-1.5 h-4 w-4" />
               Artikel Baru
             </Link>
@@ -118,7 +119,7 @@ export default async function AdminBlogListPage({
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/admin/blog/${p.id}`}>Sunting</Link>
+                        <Link href={adminPath(`/blog/${p.id}`)}>Sunting</Link>
                       </Button>
                     </td>
                   </tr>

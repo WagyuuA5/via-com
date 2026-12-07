@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -40,7 +41,7 @@ export default async function AdminDashboardPage() {
         breadcrumbs={[{ label: "Dashboard" }]}
         actions={
           <Button variant="outline" size="sm" asChild>
-            <Link href="/admin/peluncuran">
+            <Link href={adminPath("/peluncuran")}>
               Kesiapan Launch
               <Badge
                 variant={pendingLaunchChecks > 0 ? "warning" : "success"}
@@ -58,7 +59,7 @@ export default async function AdminDashboardPage() {
       {/* Kartu Ringkasan */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <Link
-          href="/admin/rfq?tab=needs_quote"
+          href={adminPath("/rfq?tab=needs_quote")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -72,7 +73,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/pesanan?tab=verify"
+          href={adminPath("/pesanan?tab=verify")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -92,7 +93,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/pengantaran?tab=board"
+          href={adminPath("/pengantaran?tab=board")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -108,7 +109,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/servis?status=action_needed"
+          href={adminPath("/servis?status=action_needed")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -124,7 +125,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/pesan?status=new"
+          href={adminPath("/pesan?status=new")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -140,7 +141,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/privasi?status=open"
+          href={adminPath("/privasi?status=open")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -156,7 +157,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/garansi?expiring=1"
+          href={adminPath("/garansi?expiring=1")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -172,7 +173,7 @@ export default async function AdminDashboardPage() {
         </Link>
 
         <Link
-          href="/admin/produk?lowStock=1"
+          href={adminPath("/produk?lowStock=1")}
           className="rounded-2xl border border-border bg-card p-5 space-y-2 transition hover:border-primary/50 hover:shadow-xs"
         >
           <div className="flex items-center justify-between">
@@ -214,7 +215,7 @@ export default async function AdminDashboardPage() {
                 </p>
               </div>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/admin/produk?lowStock=1">
+                <Link href={adminPath("/produk?lowStock=1")}>
                   <Box className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Periksa</span>
                 </Link>
@@ -231,7 +232,7 @@ export default async function AdminDashboardPage() {
                 </p>
               </div>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/admin/pengaturan">Buka</Link>
+                <Link href={adminPath("/pengaturan")}>Buka</Link>
               </Button>
             </div>
           </CardContent>

@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidateAdminPath } from "./revalidate";
+
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { buildCsvDocument } from "./csv";
@@ -18,12 +20,12 @@ import type {
 } from "./types";
 
 function revalidateRfqPaths(rfqId?: string) {
-  revalidatePath("/admin");
-  revalidatePath("/admin/rfq");
-  revalidatePath("/admin/log-audit");
+  revalidateAdminPath("/");
+  revalidateAdminPath("/rfq");
+  revalidateAdminPath("/log-audit");
   if (rfqId) {
-    revalidatePath(`/admin/rfq/${rfqId}`);
-    revalidatePath(`/admin/rfq/${rfqId}/penawaran`);
+    revalidateAdminPath(`/rfq/${rfqId}`);
+    revalidateAdminPath(`/rfq/${rfqId}/penawaran`);
     revalidatePath(`/akun/penawaran/${rfqId}`);
     revalidatePath(`/id/akun/penawaran/${rfqId}`);
     revalidatePath(`/en/akun/penawaran/${rfqId}`);
@@ -31,12 +33,12 @@ function revalidateRfqPaths(rfqId?: string) {
 }
 
 function revalidateOrderPaths(orderId?: string) {
-  revalidatePath("/admin");
-  revalidatePath("/admin/pesanan");
-  revalidatePath("/admin/pengantaran");
-  revalidatePath("/admin/log-audit");
+  revalidateAdminPath("/");
+  revalidateAdminPath("/pesanan");
+  revalidateAdminPath("/pengantaran");
+  revalidateAdminPath("/log-audit");
   if (orderId) {
-    revalidatePath(`/admin/pesanan/${orderId}`);
+    revalidateAdminPath(`/pesanan/${orderId}`);
     revalidatePath(`/akun/pesanan/${orderId}`);
     revalidatePath(`/id/akun/pesanan/${orderId}`);
     revalidatePath(`/en/akun/pesanan/${orderId}`);
@@ -388,7 +390,7 @@ export async function adminUpsertDeliveryZoneAction(
   }
 
   const saved = data as unknown as { id: string };
-  revalidatePath("/admin/pengantaran");
+  revalidateAdminPath("/pengantaran");
   revalidatePath("/pengantaran");
   revalidatePath("/[locale]/pengantaran", "page");
   return {
@@ -421,7 +423,7 @@ export async function adminSetZoneActiveAction(
     return { ok: false, error: mapAdminDbError(error) };
   }
 
-  revalidatePath("/admin/pengantaran");
+  revalidateAdminPath("/pengantaran");
   revalidatePath("/pengantaran");
   revalidatePath("/[locale]/pengantaran", "page");
   return {

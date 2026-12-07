@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
@@ -34,6 +36,7 @@ export function AuditLogsClient({
   actors,
   filters,
 }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [action, setAction] = useState(filters.action);
   const [entityType, setEntityType] = useState(filters.entityType);
@@ -52,7 +55,7 @@ export function AuditLogsClient({
     if (dateFrom) qs.set("dateFrom", dateFrom);
     if (dateTo) qs.set("dateTo", dateTo);
     if (nextPage > 1) qs.set("page", String(nextPage));
-    router.push(`/admin/log-audit${qs.toString() ? `?${qs.toString()}` : ""}`);
+    router.push(toAdmin(`/log-audit${qs.toString() ? `?${qs.toString()}` : ""}`));
   }
 
   return (

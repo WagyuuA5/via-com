@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -34,13 +35,13 @@ export default async function AdminReportsPage({
       <PageHeader
         title="Laporan & Analitik"
         description="Ringkasan pendapatan, konversi RFQ, top produk, dan performa servis (zona waktu Asia/Jakarta)."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Laporan" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Laporan" }]}
       />
 
       <div className="flex flex-wrap items-center gap-2">
         {[7, 30, 90].map((d) => (
           <Button key={d} asChild size="sm" variant="outline">
-            <Link href={`/admin/laporan?from=${isoDaysAgo(d)}&to=${today}`}>
+            <Link href={adminPath(`/laporan?from=${isoDaysAgo(d)}&to=${today}`)}>
               {d} Hari Terakhir
             </Link>
           </Button>

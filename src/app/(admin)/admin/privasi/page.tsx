@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export default async function AdminPrivacyPage({
       <PageHeader
         title="Permintaan Privasi (UU PDP)"
         description="Tangani permintaan ekspor data pribadi dan anonimisasi akun (wajib dry-run & konfirmasi frasa)."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Privasi" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Privasi" }]}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -40,7 +41,7 @@ export default async function AdminPrivacyPage({
             size="sm"
             variant={status === tab.key ? "primary" : "outline"}
           >
-            <Link href={`/admin/privasi?status=${tab.key}`}>{tab.label}</Link>
+            <Link href={adminPath(`/privasi?status=${tab.key}`)}>{tab.label}</Link>
           </Button>
         ))}
       </div>

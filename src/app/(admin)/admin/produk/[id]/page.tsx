@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
@@ -30,13 +31,13 @@ export default async function AdminProdukDetailPage({
         title={`Ubah: ${detail.product.name}`}
         description={`Slug: ${detail.product.slug}`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Produk & Stok", href: "/admin/produk" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Produk & Stok", href: adminPath("/produk") },
           { label: detail.product.name },
         ]}
         actions={
           <Button variant="outline" size="md" asChild>
-            <Link href={`/admin/produk/${id}/stok`}>Kelola & Riwayat Stok</Link>
+            <Link href={adminPath(`/produk/${id}/stok`)}>Kelola & Riwayat Stok</Link>
           </Button>
         }
       />

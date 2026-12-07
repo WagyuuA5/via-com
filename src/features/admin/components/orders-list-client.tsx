@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,7 @@ export function OrdersListClient({
   tabCounts,
   filters,
 }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [search, setSearch] = useState(filters.search);
   const [status, setStatus] = useState(filters.status);
@@ -70,7 +73,7 @@ export function OrdersListClient({
     if (df) qs.set("dateFrom", df);
     if (dt) qs.set("dateTo", dt);
     if (pg > 1) qs.set("page", String(pg));
-    router.push(`/admin/pesanan${qs.toString() ? `?${qs.toString()}` : ""}`);
+    router.push(toAdmin(`/pesanan${qs.toString() ? `?${qs.toString()}` : ""}`));
   }
 
   function handleExportCsv() {
@@ -289,7 +292,7 @@ export function OrdersListClient({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button variant="outline" size="sm" asChild>
-                      <Link href={`/admin/pesanan/${o.id}`}>Kelola</Link>
+                      <Link href={toAdmin(`/pesanan/${o.id}`)}>Kelola</Link>
                     </Button>
                   </td>
                 </tr>

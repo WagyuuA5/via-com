@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -44,7 +45,7 @@ export default async function AdminServiceListPage({
       <PageHeader
         title="Tiket Servis & Klaim Garansi"
         description="Kelola diagnosis, estimasi biaya, balasan pelanggan, dan tanda terima perangkat."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Tiket Servis" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Tiket Servis" }]}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -64,7 +65,7 @@ export default async function AdminServiceListPage({
             size="sm"
             variant={status === tab.key ? "primary" : "outline"}
           >
-            <Link href={`/admin/servis?status=${tab.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`}>
+            <Link href={adminPath(`/servis?status=${tab.key}${q ? `&q=${encodeURIComponent(q)}` : ""}`)}>
               {tab.label}
             </Link>
           </Button>
@@ -164,7 +165,7 @@ export default async function AdminServiceListPage({
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Button asChild size="sm" variant="outline">
-                      <Link href={`/admin/servis/${tk.id}`}>Kelola</Link>
+                      <Link href={adminPath(`/servis/${tk.id}`)}>Kelola</Link>
                     </Button>
                   </td>
                 </tr>
@@ -182,12 +183,12 @@ export default async function AdminServiceListPage({
           <div className="flex gap-2">
             {page > 1 && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/servis?status=${status}&page=${page - 1}`}>Sebelumnya</Link>
+                <Link href={adminPath(`/servis?status=${status}&page=${page - 1}`)}>Sebelumnya</Link>
               </Button>
             )}
             {page < totalPages && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/servis?status=${status}&page=${page + 1}`}>Berikutnya</Link>
+                <Link href={adminPath(`/servis?status=${status}&page=${page + 1}`)}>Berikutnya</Link>
               </Button>
             )}
           </div>

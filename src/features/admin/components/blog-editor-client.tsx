@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -33,6 +35,7 @@ interface PostInput {
 }
 
 export function BlogEditorClient({ initial }: { initial?: PostInput | null }) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
@@ -125,7 +128,7 @@ export function BlogEditorClient({ initial }: { initial?: PostInput | null }) {
       }
       setFeedback({ type: "ok", msg: "Artikel berhasil disimpan & halaman blog direvalidasi." });
       if (!initial?.id) {
-        router.push(`/admin/blog/${res.data.id}`);
+        router.push(toAdmin(`/blog/${res.data.id}`));
       } else {
         router.refresh();
       }
@@ -141,7 +144,7 @@ export function BlogEditorClient({ initial }: { initial?: PostInput | null }) {
         setFeedback({ type: "err", msg: res.error });
         return;
       }
-      router.push("/admin/blog");
+      router.push(toAdmin("/blog"));
       router.refresh();
     });
   }

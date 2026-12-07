@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { MfaSecurityManager } from "@/features/admin/components/mfa-manager";
 import { requireAdmin } from "@/features/admin/guard";
@@ -11,7 +12,7 @@ export default async function AdminKeamananPage() {
         title="Keamanan & MFA Admin"
         description="Kelola autentikasi dua faktor (TOTP) untuk melindungi akses panel admin."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Keamanan & MFA" },
         ]}
       />

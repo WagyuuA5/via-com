@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/features/admin/guard";
@@ -20,8 +21,8 @@ export default async function AdminBlogEditPage({
         title={`Sunting: ${post.title}`}
         description={`Slug: /${post.locale}/blog/${post.slug}`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Blog CMS", href: "/admin/blog" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Blog CMS", href: adminPath("/blog") },
           { label: post.slug },
         ]}
       />

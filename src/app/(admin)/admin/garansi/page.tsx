@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -33,24 +34,24 @@ export default async function AdminWarrantiesPage({
       <PageHeader
         title="Manajemen Garansi"
         description="Cari nomor seri, pantau garansi yang hampir berakhir, ubah status, atau perpanjang masa berlaku."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Garansi" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Garansi" }]}
       />
 
       <div className="flex flex-wrap items-center gap-2">
         <Button asChild size="sm" variant={!expiring30d && status === "all" ? "primary" : "outline"}>
-          <Link href="/admin/garansi">Semua</Link>
+          <Link href={adminPath("/garansi")}>Semua</Link>
         </Button>
         <Button asChild size="sm" variant={expiring30d ? "primary" : "outline"}>
-          <Link href="/admin/garansi?expiring=1">Kedaluwarsa ≤ 30 Hari</Link>
+          <Link href={adminPath("/garansi?expiring=1")}>Kedaluwarsa ≤ 30 Hari</Link>
         </Button>
         <Button asChild size="sm" variant={status === "active" && !expiring30d ? "primary" : "outline"}>
-          <Link href="/admin/garansi?status=active">Aktif</Link>
+          <Link href={adminPath("/garansi?status=active")}>Aktif</Link>
         </Button>
         <Button asChild size="sm" variant={status === "claimed" ? "primary" : "outline"}>
-          <Link href="/admin/garansi?status=claimed">Diklaim</Link>
+          <Link href={adminPath("/garansi?status=claimed")}>Diklaim</Link>
         </Button>
         <Button asChild size="sm" variant={status === "void" ? "primary" : "outline"}>
-          <Link href="/admin/garansi?status=void">Void</Link>
+          <Link href={adminPath("/garansi?status=void")}>Void</Link>
         </Button>
       </div>
 
@@ -76,12 +77,12 @@ export default async function AdminWarrantiesPage({
           <div className="flex gap-2">
             {page > 1 && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/garansi?page=${page - 1}`}>Sebelumnya</Link>
+                <Link href={adminPath(`/garansi?page=${page - 1}`)}>Sebelumnya</Link>
               </Button>
             )}
             {page < totalPages && (
               <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/garansi?page=${page + 1}`}>Berikutnya</Link>
+                <Link href={adminPath(`/garansi?page=${page + 1}`)}>Berikutnya</Link>
               </Button>
             )}
           </div>

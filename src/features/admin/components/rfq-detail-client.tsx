@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -50,6 +52,7 @@ type Props = {
 };
 
 export function RfqDetailClient({ rfq, defaultValidUntil }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
@@ -198,7 +201,7 @@ export function RfqDetailClient({ rfq, defaultValidUntil }: Props) {
         <div className="flex flex-wrap gap-2">
           {rfq.quoteVersion > 0 ? (
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/admin/rfq/${rfq.id}/penawaran`}>
+              <Link href={toAdmin(`/rfq/${rfq.id}/penawaran`)}>
                 <Printer className="h-4 w-4" aria-hidden="true" />
                 <span>Cetak Penawaran</span>
               </Link>

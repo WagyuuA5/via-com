@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,8 +27,8 @@ export default async function AdminUserDetailPage({
         title={user.full_name}
         description={`${user.email} · Peran: ${user.role}`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Pengguna", href: "/admin/pengguna" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Pengguna", href: adminPath("/pengguna") },
           { label: user.full_name },
         ]}
       />

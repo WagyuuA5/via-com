@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { OrderDetailClient } from "@/features/admin/components/order-detail-client";
@@ -56,8 +57,8 @@ export default async function AdminOrderDetailPage({ params }: PageProps) {
         title={`Pesanan ${order.orderNumber}`}
         description={`Pelanggan: ${order.customerName} (${order.customerEmail})`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Pesanan B2C", href: "/admin/pesanan" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Pesanan B2C", href: adminPath("/pesanan") },
           { label: order.orderNumber },
         ]}
       />

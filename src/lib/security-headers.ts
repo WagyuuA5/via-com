@@ -49,7 +49,7 @@ export function buildSecurityHeaders(
   pathname: string,
   isProd: boolean
 ): Record<string, string> {
-  const hsts = isProd
+  const hsts: Record<string, string> = isProd
     ? {
         "Strict-Transport-Security":
           "max-age=63072000; includeSubDomains; preload",

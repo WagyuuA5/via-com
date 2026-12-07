@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { RfqListClient } from "@/features/admin/components/rfq-list-client";
 import { requireAdmin } from "@/features/admin/guard";
@@ -39,7 +40,7 @@ export default async function AdminRfqListPage({ searchParams }: PageProps) {
         title="Manajemen RFQ Sewa Korporat"
         description="Tinjau permintaan penawaran sewa B2B, buat penawaran resmi berversi, dan kelola status negosiasi."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "RFQ Sewa" },
         ]}
       />

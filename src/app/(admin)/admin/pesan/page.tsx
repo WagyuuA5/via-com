@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export default async function AdminMessagesPage({
       <PageHeader
         title="Pesan Kontak"
         description="Daftar bawaan menyaring spam. Kelola status dibaca, arsip, spam, dan balas lewat email atau WhatsApp."
-        breadcrumbs={[{ label: "Dashboard", href: "/admin" }, { label: "Pesan Kontak" }]}
+        breadcrumbs={[{ label: "Dashboard", href: adminPath("/") }, { label: "Pesan Kontak" }]}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -48,7 +49,7 @@ export default async function AdminMessagesPage({
             size="sm"
             variant={status === tab.key ? "primary" : "outline"}
           >
-            <Link href={tab.key ? `/admin/pesan?status=${tab.key}` : "/admin/pesan"}>
+            <Link href={tab.key ? adminPath(`/pesan?status=${tab.key}`) : adminPath("/pesan")}>
               {tab.label}
             </Link>
           </Button>

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { DeliveryAdminClient } from "@/features/admin/components/delivery-admin-client";
 import { requireAdmin } from "@/features/admin/guard";
@@ -36,7 +37,7 @@ export default async function AdminDeliveryPage({ searchParams }: PageProps) {
         title="Pengantaran & Zona Jabodetabek"
         description="Kelola zona ongkos kirim, konfirmasi papan jadwal pengantaran harian, dan cetak surat jalan tanpa data pembayaran."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Pengantaran" },
         ]}
       />

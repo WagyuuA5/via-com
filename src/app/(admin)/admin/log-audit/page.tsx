@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { AuditLogsClient } from "@/features/admin/components/audit-logs-client";
 import { requireAdmin } from "@/features/admin/guard";
@@ -39,7 +40,7 @@ export default async function AdminAuditLogsPage({ searchParams }: PageProps) {
         title="Log Audit Admin"
         description="Catatan permanen (append-only) seluruh perubahan penting oleh admin. Field sensitif disaring otomatis."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Log Audit" },
         ]}
       />

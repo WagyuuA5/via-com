@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidateAdminPath } from "./revalidate";
+
 import { randomUUID } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
@@ -26,9 +28,9 @@ function revalidateCatalogPages(slug?: string) {
   revalidatePath("/beli");
   revalidatePath("/[locale]/beli", "page");
   revalidatePath("/sitemap.xml");
-  revalidatePath("/admin");
-  revalidatePath("/admin/produk");
-  revalidatePath("/admin/kategori");
+  revalidateAdminPath("/");
+  revalidateAdminPath("/produk");
+  revalidateAdminPath("/kategori");
   if (slug) {
     revalidatePath(`/sewa/${slug}`);
     revalidatePath(`/id/sewa/${slug}`);
@@ -179,7 +181,7 @@ export async function adminUpsertProductAction(
 
   const saved = data as unknown as { id: string; slug: string };
   revalidateCatalogPages(saved.slug);
-  revalidatePath(`/admin/produk/${saved.id}`);
+  revalidateAdminPath(`/produk/${saved.id}`);
 
   return {
     ok: true,
@@ -348,8 +350,8 @@ export async function adminAdjustStockAction(
 
   const res = data as unknown as { new_stock: number };
   revalidateCatalogPages();
-  revalidatePath(`/admin/produk/${parsed.data.productId}`);
-  revalidatePath(`/admin/produk/${parsed.data.productId}/stok`);
+  revalidateAdminPath(`/produk/${parsed.data.productId}`);
+  revalidateAdminPath(`/produk/${parsed.data.productId}/stok`);
 
   return {
     ok: true,
@@ -388,8 +390,8 @@ export async function adminSetSettingAction(input: {
 
   revalidateTag("app-settings");
   revalidatePath("/[locale]", "layout");
-  revalidatePath("/admin/pengaturan");
-  revalidatePath("/admin");
+  revalidateAdminPath("/pengaturan");
+  revalidateAdminPath("/");
   revalidatePath("/");
   revalidatePath("/kontak");
   revalidatePath("/tentang");
@@ -448,6 +450,6 @@ export async function adminUnenrollTotpAction(
     return { ok: false, error: unenrollErr.message };
   }
 
-  revalidatePath("/admin/keamanan");
+  revalidateAdminPath("/keamanan");
   return { ok: true, data: null, message: "Faktor TOTP telah dihapus." };
 }

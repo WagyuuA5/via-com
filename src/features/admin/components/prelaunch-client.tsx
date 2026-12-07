@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { CheckCircle2, AlertTriangle, XCircle, Trash2 } from "lucide-react";
@@ -14,6 +16,7 @@ import {
 import type { PrelaunchStatusData } from "../queries-10b";
 
 export function PrelaunchClient({ initial }: { initial: PrelaunchStatusData }) {
+  const toAdmin = useAdminPath();
   const [dryRunResult, setDryRunResult] = useState<DemoPurgeResult | null>(null);
   const [confirmPhrase, setConfirmPhrase] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -115,7 +118,7 @@ export function PrelaunchClient({ initial }: { initial: PrelaunchStatusData }) {
                       ? "Peringatan"
                       : "Blokir"}
                 </Badge>
-                {item.status !== "ok" && item.fix_path !== "/admin/peluncuran" ? (
+                {item.status !== "ok" && item.fix_path !== toAdmin("/peluncuran") ? (
                   <Button size="sm" variant="outline" asChild>
                     <Link href={item.fix_path}>Perbaiki</Link>
                   </Button>

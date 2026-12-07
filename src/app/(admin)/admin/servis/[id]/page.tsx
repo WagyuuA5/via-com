@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/features/admin/guard";
@@ -20,8 +21,8 @@ export default async function AdminServiceDetailPage({
         title={`Tiket ${detail.ticket.ticket_number}`}
         description={`${detail.ticket.brand} ${detail.ticket.model ?? detail.ticket.device_type} — status: ${detail.ticket.status}`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "Tiket Servis", href: "/admin/servis" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "Tiket Servis", href: adminPath("/servis") },
           { label: detail.ticket.ticket_number },
         ]}
       />

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { RfqDetailClient } from "@/features/admin/components/rfq-detail-client";
@@ -29,8 +30,8 @@ export default async function AdminRfqDetailPage({ params }: PageProps) {
         title={`Detail RFQ ${rfq.rfqNumber}`}
         description={`${rfq.companyName} · Diajukan oleh ${rfq.contactName}`}
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
-          { label: "RFQ Sewa", href: "/admin/rfq" },
+          { label: "Dashboard", href: adminPath("/") },
+          { label: "RFQ Sewa", href: adminPath("/rfq") },
           { label: rfq.rfqNumber },
         ]}
       />

@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -51,6 +53,7 @@ export function RfqListClient({
   statusCounts,
   filters,
 }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [search, setSearch] = useState(filters.search);
   const [status, setStatus] = useState(filters.status);
@@ -79,7 +82,7 @@ export function RfqListClient({
     if (df) qs.set("dateFrom", df);
     if (dt) qs.set("dateTo", dt);
     if (pg > 1) qs.set("page", String(pg));
-    router.push(`/admin/rfq${qs.toString() ? `?${qs.toString()}` : ""}`);
+    router.push(toAdmin(`/rfq${qs.toString() ? `?${qs.toString()}` : ""}`));
   }
 
   function handleExportCsv() {
@@ -265,7 +268,7 @@ export function RfqListClient({
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Button variant="outline" size="sm" asChild>
-                        <Link href={`/admin/rfq/${r.id}`}>Kelola</Link>
+                        <Link href={toAdmin(`/rfq/${r.id}`)}>Kelola</Link>
                       </Button>
                     </td>
                   </tr>

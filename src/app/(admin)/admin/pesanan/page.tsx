@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import { PageHeader } from "@/components/admin/page-header";
 import { OrdersListClient } from "@/features/admin/components/orders-list-client";
 import { requireAdmin } from "@/features/admin/guard";
@@ -41,7 +42,7 @@ export default async function AdminOrdersListPage({ searchParams }: PageProps) {
         title="Manajemen Pesanan B2C"
         description="Verifikasi bukti transfer manual, konfirmasi jadwal kirim, perbarui resi pengiriman, dan kelola pembatalan/refund."
         breadcrumbs={[
-          { label: "Dashboard", href: "/admin" },
+          { label: "Dashboard", href: adminPath("/") },
           { label: "Pesanan B2C" },
         ]}
       />

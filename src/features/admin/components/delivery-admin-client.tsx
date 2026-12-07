@@ -1,5 +1,7 @@
 "use client";
 
+import { useAdminPath } from "@/components/admin/admin-surface-context";
+
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,6 +44,7 @@ export function DeliveryAdminClient({
   initialTab,
   filters,
 }: Props) {
+  const toAdmin = useAdminPath();
   const router = useRouter();
   const [tab, setTab] = useState<"zones" | "board">(initialTab);
   const [isPending, startTransition] = useTransition();
@@ -175,7 +178,7 @@ export function DeliveryAdminClient({
     if (dateFrom) qs.set("dateFrom", dateFrom);
     if (dateTo) qs.set("dateTo", dateTo);
     if (cityFilter !== "all") qs.set("city", cityFilter);
-    router.push(`/admin/pengantaran?${qs.toString()}`);
+    router.push(toAdmin(`/pengantaran?${qs.toString()}`));
   }
 
   return (
@@ -213,7 +216,7 @@ export function DeliveryAdminClient({
             className="w-40"
           />
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/admin/pengantaran/cetak?date=${printDate}`}>
+            <Link href={toAdmin(`/pengantaran/cetak?date=${printDate}`)}>
               <Printer className="h-4 w-4" />
               <span>Cetak Daftar Harian</span>
             </Link>
@@ -299,7 +302,7 @@ export function DeliveryAdminClient({
                     <tr key={o.id} className="hover:bg-muted/20">
                       <td className="px-4 py-3">
                         <Link
-                          href={`/admin/pesanan/${o.id}`}
+                          href={toAdmin(`/pesanan/${o.id}`)}
                           className="font-mono text-xs font-semibold text-primary hover:underline"
                         >
                           {o.orderNumber}
@@ -346,7 +349,7 @@ export function DeliveryAdminClient({
                             </Button>
                           ) : null}
                           <Button variant="outline" size="sm" asChild>
-                            <Link href={`/admin/pesanan/${o.id}/surat-jalan`}>
+                            <Link href={toAdmin(`/pesanan/${o.id}/surat-jalan`)}>
                               Surat Jalan
                             </Link>
                           </Button>

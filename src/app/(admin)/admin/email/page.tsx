@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/surface";
 import Link from "next/link";
 import { requireAdmin } from "@/features/admin/guard";
 import { listAdminEmailOutbox } from "@/features/admin/queries-10b";
@@ -23,7 +24,7 @@ export default async function AdminEmailPage() {
           </p>
         </div>
         <Button variant="outline" asChild>
-          <Link href="/admin/pengaturan">Pengaturan Notifikasi</Link>
+          <Link href={adminPath("/pengaturan")}>Pengaturan Notifikasi</Link>
         </Button>
       </div>
 
