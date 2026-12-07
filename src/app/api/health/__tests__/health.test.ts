@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildHealthResponse } from "@/app/api/health/route";
+import { buildHealthResponse } from "@/lib/health";
 import { formatServerErrorLog } from "@/lib/logging";
 
 describe("GET /api/health", () => {
