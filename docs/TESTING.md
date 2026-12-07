@@ -1,91 +1,75 @@
 # Panduan Pengujian V-com.id (`docs/TESTING.md`)
 
-Dokumen ini merangkum cara menjalankan rangkaian tes otomatis pada repositori V-com.id (unit test aplikasi, paritas i18n, dan tes Row Level Security / RPC di database Supabase `v-com-id` ref `xxygmrowmxiutzynbojl`).
+Dokumen ini merangkum cara menjalankan seluruh rangkaian pengujian otomatis pada repositori V-com.id (unit test, audit guard admin, audit cakupan RPC, paritas i18n, secret scan, tes RLS/RPC database Supabase `v-com-id` ref `xxygmrowmxiutzynbojl`, dan E2E Playwright + aksesibilitas).
 
 ---
 
-## 1. Unit Test & Pemeriksaan Paritas i18n
+## 1. Pemeriksaan Statis & Unit Test
 
 Jalankan di terminal lokal:
 ```powershell
+npm run scan:secrets
 npm run i18n:check
-npm run check:admin
-npm run test
 npm run lint
+npm run check:rpc
 npm run type-check
+npm test
 ```
 
-- **`npm run check:admin`** ([scripts/check-admin-guards.mjs](file:///d:/V-com.id/scripts/check-admin-guards.mjs)): memindai seluruh berkas rute (`page.tsx`, `layout.tsx`, `route.ts`) di `src/app/(admin)` dan seluruh Server Action di `src/features/admin` untuk memastikan setiap titik masuk memanggil `requireAdmin()` secara langsung (gagal dengan exit code 1 bila ada yang terlewat). Ikut dijalankan otomatis pada `npm run lint`.
-  - **Hitungan akurat pasca-9C:** 30 berkas rute (1 `layout.tsx` + 29 `page.tsx`) dan 37 Server Action (`actions.ts`: 9, `actions-9b.ts`: 12, `actions-9c.ts`: 16).
-- **`npm run i18n:check`** ([scripts/check-i18n-parity.mjs](file:///d:/V-com.id/scripts/check-i18n-parity.mjs)): memastikan seluruh kunci pesan publik/pelanggan identik antara `src/messages/id.json` dan `src/messages/en.json`.
-  - **Pengecualian disengaja:** namespace tingkat atas `admin` dan `adminLayout` dikecualikan dari `i18n:check` karena panel `/admin` dikunci hanya menggunakan Bahasa Indonesia di luar prefix locale.
+- **`npm run scan:secrets`** ([scripts/scan-secrets.mjs](../scripts/scan-secrets.mjs)): memindai seluruh berkas terlacak Git untuk mendeteksi rahasia (`service_role` JWT, `sb_secret_`, private key, Resend/age key, file `.env` nyata, serta larangan `SUPABASE_SERVICE_ROLE_KEY` di `src/`, `.github/workflows/`, `vercel.json`, `.env.example`).
+- **`npm run check:admin`** ([scripts/check-admin-guards.mjs](../scripts/check-admin-guards.mjs)): memindai seluruh berkas rute di `src/app/(admin)` dan Server Action di `src/features/admin` untuk memastikan `requireAdmin()` selalu dipanggil. Ikut berjalan otomatis di `npm run lint`.
+  - **Hitungan akurat (Fase 10C):** **33 berkas rute** (1 `layout.tsx` + 32 `page.tsx`) dan **42 Server Action** (`actions.ts`: 9, `actions-9b.ts`: 12, `actions-9c.ts`: 16, `actions-10b.ts`: 5).
+- **`npm run check:rpc`** ([scripts/check-rpc-coverage.mjs](../scripts/check-rpc-coverage.mjs)): memastikan seluruh **60 fungsi client-callable** di schema `public` benar-benar dipanggil oleh tes fungsional di `supabase/tests/rls/` (dengan 12 fungsi internal terdokumentasi di [docs/RPC_COVERAGE.md](RPC_COVERAGE.md)).
+- **`npm run i18n:check`** ([scripts/check-i18n-parity.mjs](../scripts/check-i18n-parity.mjs)): memastikan 624 kunci publik/pelanggan identik antara `src/messages/id.json` dan `src/messages/en.json` (mengecualikan namespace khusus admin `admin`, `adminLayout`).
+- **`npm test`** (Vitest): menjalankan **18 file tes / 101 kasus** termasuk guard Edge Function (`edge-guards.test.ts`), templat email (`email-templates.test.ts`), dan endpoint `/api/health` (`health.test.ts`).
 
 ---
 
-## 2. Rangkaian Tes RLS & RPC (`supabase/tests/rls/`)
+## 2. Rangkaian Tes RLS, RPC & Analisis Statis PL/pgSQL (`supabase/tests/rls/`)
 
-Setiap file SQL di dalam `supabase/tests/rls/` bersifat **100% rollback-safe**: seluruh data uji dibuat di dalam blok `DO $$ ... END $$;` dan diakhiri dengan `RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;` sehingga PostgreSQL membatalkan (*rollback*) seluruh transaksi secara otomatis tanpa meninggalkan satu pun baris sampah di database.
+Seluruh **15 skrip** (`01`..`15`, total **205 kasus**) bersifat **100% rollback-safe**: diakhiri `RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;` sehingga PostgreSQL membatalkan transaksi secara otomatis tanpa meninggalkan data uji.
 
-### Daftar Skrip Tes RLS
-1. `01_profiles.sql` — Isolasi `profiles` & trigger anti-eskalasi `role = 'admin'`.
-2. `02_catalog.sql` — Akses baca `anon` pada produk aktif, blokir produk nonaktif, dan blokir tulis non-admin.
-3. `03_rfq.sql` — Isolasi `rfq`, blokir pembatalan silang pengguna, dan trigger pelindung status.
-4. `04_orders.sql` — Isolasi `orders`, blokir insert langsung tanpa RPC `create_order`, dan blokir pembatalan silang.
-5. `05_delivery.sql` — Baca publik `delivery_zones`, isolasi `addresses`, validasi koordinat, dan RPC `set_delivery_preference` (tolak Minggu & silang pengguna).
-6. `06_service_warranty.sql` — Isolasi `service_tickets` & `warranties`, blokir insert langsung, dan rate-limit `check_warranty_by_serial`.
-7. `07_content.sql` — Blokir artikel `draft`, isolasi `contact_messages` & `privacy_requests`, serta rate-limit `submit_contact_message`.
-8. `08_admin_9a.sql` — Guard MFA `is_admin()` (`aal1` vs `aal2`), `admin_audit_logs` & `stock_movements` append-only/no-direct-insert, lockout guard `admin_mfa_required`, storage bucket `product-images`, atomisitas `admin_upsert_product`, `admin_adjust_stock`, dan whitelist `app_settings`.
-9. `09_admin_9b.sql` — *(Fase 9B)* Seluruh RPC transaksi admin 9B (`admin_quote_rfq`, `admin_set_rfq_status`, `expire_stale_quotes`, `admin_verify_payment`, `admin_update_order_status`, `admin_cancel_order`, `admin_mark_refunded`, `admin_confirm_delivery`, `admin_upsert_delivery_zone`, `get_payment_instructions`), rekonsiliasi buku besar stok (`reconcile_sale_stock`), jadwal dinamis, MFA AAL2 pada seluruh keluarga RPC 9B, dan alur E2E RFQ & Pesanan.
-10. `10_function_privileges.sql` — *(Koreksi pra-9C)* Audit hak `EXECUTE` seluruh fungsi di schema `public` (tidak ada grant `PUBLIC`, whitelist `anon` hanya `check_warranty_by_serial(text,text)` dan `submit_contact_message`, trigger & fungsi internal tidak dapat dieksekusi klien, `reconcile_sale_stock()` menolak non-admin).
-11. `11_admin_9c.sql` — *(Fase 9C)* Seluruh RPC operasional 9C: servis (`ticket_events.is_internal`, matriks status, estimasi biaya & persetujuan pelanggan), registrasi garansi atomik & akhir bulan, pesan kontak spam, privasi (ekspor bersih & anonimisasi dry-run/nyata), peran (self/last-admin/MFA/email/aal2), laporan (366 hari & eksklusi batal), blog terjadwal/unpublish, dan blokir MFA `aal1`.
+1. `01_profiles.sql` (4 kasus) — Isolasi `profiles` & anti-eskalasi `role = 'admin'`.
+2. `02_catalog.sql` (4 kasus) — Baca `anon` produk aktif, blokir nonaktif, blokir tulis non-admin.
+3. `03_rfq.sql` (10 kasus) — Isolasi RFQ, blokir tamper status/total/owner, penawaran kedaluwarsa, rate limit 5/24 jam.
+4. `04_orders.sql` (15 kasus) — `create_order`, anti-overselling, pelepasan stok kedaluwarsa, `cancel_order`, batas hoarding 20 unit & 5 pesanan, `payment_code` unik, rekonsiliasi stok 0 selisih.
+5. `05_delivery.sql` (8 kasus) — Zona publik, validasi koordinat, ongkir independen dari pin, jadwal dinamis & isolasi preferensi.
+6. `06_service_warranty.sql` (13 kasus) — Tiket servis, rate limit 5 aktif & 10/24 jam, tautan garansi & klaim E2E, cek garansi publik & batas global 300/10 menit.
+7. `07_content.sql` (10 kasus) — Artikel draft/terjadwal tersembunyi, batas laju kontak 5/jam, batas duplikat & 3/24 jam `privacy_requests`.
+8. `08_admin_9a.sql` (17 kasus) — MFA `is_admin()` (`aal1` vs `aal2`), `admin_audit_logs` append-only, lockout guard MFA, storage `product-images`, atomisitas `admin_upsert_product`, `admin_adjust_stock`.
+9. `09_admin_9b.sql` (12 kasus) — Seluruh RPC transaksi admin 9B (RFQ quote/revisi/expire, verifikasi/tolak/ulang bukti bayar, batal/restock/refund, jadwal libur, zona, `get_payment_instructions`, MFA `aal1` ditolak).
+10. `10_function_privileges.sql` (6 kasus) — Audit hak `EXECUTE` seluruh fungsi di `public` (0 grant `PUBLIC`, whitelist `anon` ketat, 0 trigger/internal callable klien).
+11. `11_admin_9c.sql` (45 kasus) — Matriks transisi tiket 7x7 (49 pasangan), catatan internal vs publik, estimasi servis, garansi akhir bulan, privasi ekspor & anonimisasi dry-run/nyata, peran, laporan, blog terjadwal.
+12. `12_email.sql` (23 kasus) — Outbox email, penerima dari `auth.users`, payload tanpa PII sensitif, idempotensi, rate limit 30/jam, `claim_email_batch`, backoff 5x, `admin_retry_email`, serta 5 uji ketahanan transaksi (`EXCEPTION WHEN OTHERS`).
+13. `13_launch_readiness.sql` (13 kasus) — Pemindai berkas yatim (`admin_list_orphan_files`), status pra-peluncuran (`admin_prelaunch_status`), dan pembersihan data demo dry-run/nyata (`admin_purge_demo_data`).
+14. `14_plpgsql_lint.sql` (3 kasus) — Analisis statis `plpgsql_check` pada seluruh 68 fungsi reguler + 32 binding trigger PL/pgSQL di `public` (wajib 0 error).
+15. `15_rpc_coverage.sql` (22 kasus) — Menutup seluruh 14 fungsi client-callable tersisa termasuk uji lengkap `admin_handle_privacy_request` pasca migration `0031` (semua transisi sah & tidak sah, blokir non-admin & `aal1`, audit log, verifikasi kolom).
 
----
-
-## 3. Pengujian E2E Playwright (`tests/e2e/`)
-
-Suite E2E menggunakan `@playwright/test` ([playwright.config.ts](file:///d:/V-com.id/playwright.config.ts)):
-- `tests/e2e/admin-access.spec.ts` — uji akses anon, user biasa, admin, dan `/en/admin`.
-- `tests/e2e/revalidation.spec.ts` — uji revalidasi runtime `company_profile` dan produk pada build produksi (`next start`) tanpa build ulang.
-
-### Cara Menyiapkan Akun Uji & Menjalankan Playwright
-1. **Pengaman Lingkungan (Safety Guard):** [playwright.config.ts](file:///d:/V-com.id/playwright.config.ts) secara default **menolak berjalan** kecuali:
-   - `E2E_ALLOW_WRITES=1` (untuk suite yang login / menulis data uji), ATAU `E2E_READ_ONLY=1` (khusus suite baca publik & aksesibilitas `public-flows.spec.ts` / `a11y.spec.ts`), **DAN**
-   - `NEXT_PUBLIC_SUPABASE_URL` cocok dengan daftar izin proyek uji (`E2E_ALLOWED_SUPABASE_URLS`, default proyek pengembangan `xxygmrowmxiutzynbojl` atau Supabase lokal).
-2. Buat 2 akun uji di Supabase Auth (`v-com-id` / `xxygmrowmxiutzynbojl`): satu ber-role `user` dan satu ber-role `admin`.
-   - **Catatan MFA:** `admin_mfa_required = false` **hanya** untuk lingkungan uji/staging non-produksi agar Playwright dapat login admin otomatis. Di produksi, `admin_mfa_required` **WAJIB `true`** dan seluruh akun uji **WAJIB dihapus** sebelum launch (tercatat di [PRELAUNCH_CHECKLIST.md](file:///d:/V-com.id/docs/PRELAUNCH_CHECKLIST.md)).
-3. Salin [.env.test.example](file:///d:/V-com.id/.env.test.example) menjadi `.env.test.local` (diabaikan oleh `.gitignore`) dan isi `E2E_ALLOW_WRITES=1`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`.
-4. Pasang browser Chromium sekali saja: `npx playwright install chromium`.
-5. Jalankan server produksi lokal di terminal 1: `npm run build && npm run start -- -p 3005`.
-6. Jalankan suite E2E di terminal 2:
-   - Mode baca publik & a11y tanpa akun uji: `$env:E2E_READ_ONLY="1"; npx playwright test tests/e2e/public-flows.spec.ts tests/e2e/a11y.spec.ts`
-   - Mode penuh dengan akun uji: `npm run test:e2e`
+Menjalankan lokal via pooler (membutuhkan `.env.test.local` dengan `E2E_ALLOW_WRITES=1` dan `DATABASE_URL` proyek uji):
+```powershell
+$env:E2E_ALLOW_WRITES="1"; npm run db:test
+```
 
 ---
 
-## 4. Replay Migration dari Nol (Lingkungan Lokal / Staging)
+## 3. Pengujian E2E Playwright & Aksesibilitas (`tests/e2e/`)
 
-Karena mesin pengembangan saat ini tidak memasang Docker maupun Supabase CLI (`docker` & `supabase` tidak tersedia), replay migration dari nol tidak dapat dijalankan secara otomatis di sini dan berstatus **PENDING**. **JANGAN** menjalankan `db reset` pada project live `v-com-id` (`xxygmrowmxiutzynbojl`).
+Pengaman pada [playwright.config.ts](../playwright.config.ts):
+- Wajib `E2E_READ_ONLY=1` (suite publik/a11y, mendukung `BASE_URL` untuk URL deploy) atau `E2E_ALLOW_WRITES=1` (hanya `localhost`/`127.0.0.1` + allowlist Supabase uji).
+- Jalankan suite publik & aksesibilitas (`17` kasus, 0 pelanggaran WCAG `serious`/`critical`):
+  ```powershell
+  npm run build
+  # Terminal 1: npx next start -p 3005
+  # Terminal 2:
+  $env:E2E_READ_ONLY="1"; $env:PLAYWRIGHT_CHANNEL="chrome"; npm run test:e2e:public
+  ```
+- Jalankan suite penuh terautentikasi (membutuhkan `.env.test.local`):
+  ```powershell
+  $env:E2E_ALLOW_WRITES="1"; $env:PLAYWRIGHT_CHANNEL="chrome"; npm run test:e2e
+  ```
 
-### Prosedur Manual Replay Migration dari Nol
-1. Pasang [Docker Desktop](https://www.docker.com/products/docker-desktop/) dan [Supabase CLI](https://supabase.com/docs/guides/cli).
-2. Di root repositori, jalankan instance Postgres lokal baru:
-   ```powershell
-   supabase start
-   supabase db reset
-   ```
-   Perintah `supabase db reset` akan mengeksekusi seluruh 32 file migration di `supabase/migrations/` secara berurutan dari `0001_initial_schema.sql` sampai `0026b_fix_9c_column_names.sql` pada database kosong.
-3. Jalankan seluruh skrip tes RLS `supabase/tests/rls/01_profiles.sql` .. `11_admin_9c.sql` terhadap Postgres lokal (`postgresql://postgres:postgres@127.0.0.1:54322/postgres`) dan pastikan seluruh keluaran `RLS_TEST_RESULT` bernilai `"PASS"`.
-4. (Alternatif cloud) Buat Supabase project staging sementara yang kosong, tautkan (`supabase link --project-ref <staging-ref>`), jalankan `supabase db push`, lalu verifikasi semua 11 skrip RLS.
+---
 
-### Cara Menjalankan Skrip Tes RLS
-1. **Melalui SQL Editor Supabase (`v-com-id` / `xxygmrowmxiutzynbojl`):**
-   - Salin isi salah satu file `.sql` ke SQL Editor lalu klik **Run**.
-   - Pesan keluaran akan menampilkan `ERROR: P0001: RLS_TEST_RESULT:{"...": "PASS", ...}`. Pastikan seluruh nilai bernilai `"PASS"` (tidak ada `"FAIL"`).
-2. **Melalui Supabase MCP (`execute_sql`):**
-   - Pastikan parameter `project_id` adalah **`xxygmrowmxiutzynbojl`** (DILARANG menjalankan pada project lain).
-   - Kirim isi file SQL dan verifikasi seluruh kunci JSON pada `RLS_TEST_RESULT` bernilai `"PASS"`.
+## 4. Replay Migration dari Nol (PENDING Lokal)
 
-### Cara Menambah Kasus Baru
-- Gunakan UUID uji deterministik yang unik di blok `DECLARE`.
-- Simulasikan peran menggunakan `PERFORM set_config('request.jwt.claims', json_build_object('sub', v_uid::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);` dan `SET LOCAL ROLE authenticated;` (atau `SET LOCAL ROLE anon;`), lalu kembalikan dengan `RESET ROLE;`.
-- Akhiri blok dengan `RAISE EXCEPTION 'RLS_TEST_RESULT:%', v_report::text;` agar transaksi selalu di-rollback bersih.
+Karena Docker dan Supabase CLI belum terpasang di mesin pengembangan lokal, replay migration dari nol (`supabase start && supabase db reset`) untuk seluruh 31 migration (`0001`..`0031`) berstatus **PENDING** dan dijalankan pemilik proyek di lingkungan Docker/staging sebelum rilis produksi. **Jangan** menjalankan `db reset` pada `xxygmrowmxiutzynbojl`.

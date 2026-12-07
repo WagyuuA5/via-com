@@ -9,6 +9,7 @@
 - **Fail-closed `send-emails` & unit test guard (`supabase/functions/_shared/guards.ts`)**: `verifyCronSecret` menolak dengan HTTP `503` jika `EMAIL_CRON_SECRET` kosong atau `< 32` karakter, dan HTTP `401` jika header kosong/`"undefined"`/tidak cocok. Redeployed ke `v-com-id` (`xxygmrowmxiutzynbojl`).
 - **Keamanan transaksi trigger email (`0030_email_trigger_safety.sql`)**: Membungkus 3 fungsi enqueue dan 7 trigger email dengan `EXCEPTION WHEN OTHERS` serta memasang ekstensi `plpgsql_check`. Ditambah 5 uji fault-tolerance di `12_email.sql` (23/23 PASS).
 - **Analisis statis PL/pgSQL (`14_plpgsql_lint.sql` & `0031_fix_admin_handle_privacy_request.sql`)**: Menemukan bug kolom `updated_at` yang tidak ada di `public.privacy_requests` pada `admin_handle_privacy_request`; diperbaiki via migration `0031` hingga 0 error pada 68 fungsi reguler + 32 binding trigger.
+- **Matriks cakupan RPC 100% (`scripts/check-rpc-coverage.mjs`, `docs/RPC_COVERAGE.md`, `15_rpc_coverage.sql`)**: Menemukan 14 fungsi client-callable yang belum memiliki tes fungsional dan menutup seluruhnya (termasuk 9 kasus khusus `admin_handle_privacy_request`), mencapai **60/60 client-callable RPC tertutup** dan **205/205 kasus lulus** pada `01`..`15` di `xxygmrowmxiutzynbojl`.
 - **Dokumentasi status infrastruktur email jujur** pada `docs/OPERATIONS.md`.
 
 ### Bagian 2 — Fase 10C

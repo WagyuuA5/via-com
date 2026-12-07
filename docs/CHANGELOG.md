@@ -24,6 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
   - Fail-closed `verifyCronSecret` (>= 32 chars, HTTP 503 when unset) and unit-tested `handleAdminUserAction` guard module (`supabase/functions/_shared/guards.ts`).
   - Migration `0030` wrapping all email enqueue functions and triggers in `EXCEPTION WHEN OTHERS` plus `plpgsql_check` extension.
   - Migration `0031` fixing invalid `updated_at` reference in `admin_handle_privacy_request` caught by `plpgsql_check` (`14_plpgsql_lint.sql`).
+  - Complete RPC test coverage checker (`scripts/check-rpc-coverage.mjs`, `docs/RPC_COVERAGE.md`) and `supabase/tests/rls/15_rpc_coverage.sql` (22 cases, 60/60 client-callable RPCs covered, 205/205 total RLS/RPC cases passing on `xxygmrowmxiutzynbojl`).
   - GitHub Actions CI (`ci.yml`), weekly encrypted backup workflow (`backup.yml`, disabled by default), secret scanner (`scan:secrets`), Dependabot, PR/Issue templates, and CODEOWNERS.
   - Dynamic `GET /api/health` endpoint (`no-store`, 3s DB timeout), structured zero-PII server error logger (`src/lib/logging.ts`), and deployed URL verification script (`scripts/check-deployed.mjs`).
   - Final documentation suite (`README.md`, `README.id.md`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/ADMIN_GUIDE.md`, `docs/LAUNCH.md`, `docs/FINAL_AUDIT.md`, `docs/MERGE_PLAN.md`).
