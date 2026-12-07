@@ -72,11 +72,17 @@ export function constantTimeEqual(a: string, b: string): boolean {
 function buildActionUrl(
   siteUrl: string,
   linkPath: string,
-  locale: EmailLocale
+  locale: EmailLocale,
+  adminUrl?: string
 ): string {
   const base = siteUrl.replace(/\/+$/, "");
   const cleanPath = linkPath.startsWith("/") ? linkPath : `/${linkPath}`;
-  if (cleanPath.startsWith("/admin")) {
+  if (cleanPath === "/admin" || cleanPath.startsWith("/admin/")) {
+    const cleanAdminBase = (adminUrl ?? "").trim().replace(/\/+$/, "");
+    if (cleanAdminBase) {
+      const sub = cleanPath === "/admin" ? "/" : cleanPath.slice(6);
+      return `${cleanAdminBase}${sub}`;
+    }
     return `${base}${cleanPath}`;
   }
   if (locale === "en" && !cleanPath.startsWith("/en/")) {
@@ -138,13 +144,14 @@ export function renderEmailTemplate(
   template: string,
   localeInput: string,
   payload: Record<string, unknown>,
-  siteUrl: string
+  siteUrl: string,
+  adminUrl?: string
 ): RenderedEmail {
   const locale: EmailLocale = localeInput === "en" ? "en" : "id";
   const ref = String(payload.ref_number ?? "-");
   const status = String(payload.status ?? "");
   const linkPath = String(payload.link_path ?? "/akun");
-  const actionUrl = buildActionUrl(siteUrl, linkPath, locale);
+  const actionUrl = buildActionUrl(siteUrl, linkPath, locale, adminUrl);
 
   const r = escapeHtml(ref);
   const st = escapeHtml(status);

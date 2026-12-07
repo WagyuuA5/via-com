@@ -39,6 +39,7 @@ Deno.serve(async (req: Request) => {
   const resendApiKey = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
   const emailFrom = (Deno.env.get("EMAIL_FROM") ?? "V-com <notifikasi@v-com.id>").trim();
   const siteUrl = (Deno.env.get("SITE_URL") ?? "https://v-com.id").trim();
+  const adminUrl = (Deno.env.get("ADMIN_URL") ?? "").trim() || undefined;
 
   if (!supabaseUrl || !serviceRoleKey || !resendApiKey) {
     return new Response(
@@ -74,7 +75,8 @@ Deno.serve(async (req: Request) => {
         row.template,
         row.locale,
         row.payload ?? {},
-        siteUrl
+        siteUrl,
+        adminUrl
       );
       await provider.send({
         to: row.to_email,

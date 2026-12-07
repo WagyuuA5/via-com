@@ -49,19 +49,29 @@ describe("Transactional Email Templates & Secret Comparison (10B-A)", () => {
     }
   });
 
-  it("merender seluruh 5 templat staf dan melakukan escape HTML pada data pengguna", () => {
+  it("merender seluruh 5 templat staf memakai ADMIN_URL di mode host, fallback SITE_URL di mode path, dan escape HTML", () => {
     expect(STAFF_TEMPLATES.length).toBe(5);
     expect(ALL_EMAIL_TEMPLATES.length).toBe(20);
     for (const tpl of STAFF_TEMPLATES) {
-      const out = renderEmailTemplate(
+      const hostOut = renderEmailTemplate(
+        tpl,
+        "id",
+        { ...samplePayload, link_path: "/admin/rfq/111" },
+        "https://v-com.id",
+        "https://admin.v-com.id"
+      );
+      expect(hostOut.subject).toContain("VCOM-2026-0099");
+      expect(hostOut.html).not.toContain("<script>");
+      expect(hostOut.html).toContain("https://admin.v-com.id/rfq/111");
+      expect(hostOut.html).not.toContain("https://v-com.id/admin");
+
+      const pathOut = renderEmailTemplate(
         tpl,
         "id",
         { ...samplePayload, link_path: "/admin/rfq/111" },
         "https://v-com.id"
       );
-      expect(out.subject).toContain("VCOM-2026-0099");
-      expect(out.html).not.toContain("<script>");
-      expect(out.html).toContain("https://v-com.id/admin/rfq/111");
+      expect(pathOut.html).toContain("https://v-com.id/admin/rfq/111");
     }
     expect(escapeHtml(`<img src=x onerror="alert('x')">&`)).toBe(
       "&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt;&amp;"

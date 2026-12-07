@@ -234,12 +234,15 @@ describe("1.3 admin-user-actions pure guard & mocked Admin API", () => {
     expect(deps.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("CORS membatasi Access-Control-Allow-Origin ke domain situs (menolak origin asing)", () => {
-    const evilCors = buildRestrictedCorsHeaders("https://evil.com", "https://v-com.id");
-    expect(evilCors["Access-Control-Allow-Origin"]).toBe("https://v-com.id");
+  it("CORS membatasi Access-Control-Allow-Origin hanya ke host admin (menolak origin publik & asing)", () => {
+    const evilCors = buildRestrictedCorsHeaders("https://evil.com", "https://admin.v-com.id");
+    expect(evilCors["Access-Control-Allow-Origin"]).toBe("https://admin.v-com.id");
     expect(evilCors["Access-Control-Allow-Methods"]).toBe("POST, OPTIONS");
 
-    const okCors = buildRestrictedCorsHeaders("https://v-com.id", "https://v-com.id");
-    expect(okCors["Access-Control-Allow-Origin"]).toBe("https://v-com.id");
+    const publicOriginCors = buildRestrictedCorsHeaders("https://v-com.id", "https://admin.v-com.id");
+    expect(publicOriginCors["Access-Control-Allow-Origin"]).toBe("https://admin.v-com.id");
+
+    const okCors = buildRestrictedCorsHeaders("https://admin.v-com.id", "https://admin.v-com.id");
+    expect(okCors["Access-Control-Allow-Origin"]).toBe("https://admin.v-com.id");
   });
 });

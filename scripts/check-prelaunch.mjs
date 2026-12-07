@@ -52,6 +52,8 @@ const requiredProdVars = [
   "WARRANTY_HASH_SALT",
   "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
   "TURNSTILE_SECRET_KEY",
+  "ADMIN_HOST",
+  "PUBLIC_HOST",
 ];
 
 for (const key of requiredProdVars) {

@@ -9,11 +9,15 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function corsHeaders(origin: string | null): Record<string, string> {
-  const allowed = (Deno.env.get("SITE_URL") ?? "https://v-com.id")
+  // CORS hanya mengizinkan host admin (ADMIN_URL), bukan host publik
+  const allowed = (Deno.env.get("ADMIN_URL") ?? "https://admin.v-com.id")
     .trim()
     .replace(/\/+$/, "");
   const allowOrigin =
-    origin && (origin === allowed || origin === "http://localhost:3000" || origin === "http://localhost:3005")
+    origin &&
+    (origin === allowed ||
+      origin === "http://admin.localhost:3000" ||
+      origin === "http://admin.localhost:3005")
       ? origin
       : allowed;
   return {

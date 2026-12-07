@@ -64,15 +64,16 @@ export function verifyCronSecret(
 
 export function buildRestrictedCorsHeaders(
   origin: string | null | undefined,
-  siteUrl: string | null | undefined
+  adminUrl: string | null | undefined
 ): Record<string, string> {
-  const allowed = (siteUrl ?? "https://v-com.id").trim().replace(/\/+$/, "");
+  // CORS admin-user-actions hanya mengizinkan host admin (ADMIN_URL), BUKAN host publik
+  const allowed = (adminUrl ?? "https://admin.v-com.id").trim().replace(/\/+$/, "");
   const cleanOrigin = (origin ?? "").trim().replace(/\/+$/, "");
   const allowOrigin =
     cleanOrigin &&
     (cleanOrigin === allowed ||
-      cleanOrigin === "http://localhost:3000" ||
-      cleanOrigin === "http://localhost:3005")
+      cleanOrigin === "http://admin.localhost:3000" ||
+      cleanOrigin === "http://admin.localhost:3005")
       ? cleanOrigin
       : allowed;
 
