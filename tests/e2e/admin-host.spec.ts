@@ -37,7 +37,16 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
   test("Host admin: redirect login, 308 /admin/x -> /x, 404 rute publik, robots Disallow /, header ketat, cookie host-only", async ({
     request,
   }) => {
-    const rootRes = await request.get(`${ADMIN_URL}/`, { maxRedirects: 0 });
+    const adminParsed = new URL(ADMIN_URL);
+    const adminFetchBase = adminParsed.hostname.endsWith(".localhost")
+      ? `http://127.0.0.1:${adminParsed.port || "80"}`
+      : ADMIN_URL;
+    const adminHeaders = { host: adminParsed.host };
+
+    const rootRes = await request.get(`${adminFetchBase}/`, {
+      maxRedirects: 0,
+      headers: adminHeaders,
+    });
     expect([302, 307]).toContain(rootRes.status());
     expect(rootRes.headers()["location"]).toContain("/login");
     expect(rootRes.headers()["x-robots-tag"]).toBe("noindex, nofollow");
@@ -50,22 +59,30 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
     const setCookie = rootRes.headers()["set-cookie"] ?? "";
     expect(setCookie.toLowerCase()).not.toContain("domain=");
 
-    const canonRes = await request.get(`${ADMIN_URL}/admin/produk`, {
+    const canonRes = await request.get(`${adminFetchBase}/admin/produk`, {
       maxRedirects: 0,
+      headers: adminHeaders,
     });
     expect(canonRes.status()).toBe(308);
     expect(canonRes.headers()["location"]).toMatch(/\/produk$/);
 
     for (const pubPath of ["/sewa", "/beli", "/en", "/blog/x", "/penawaran"]) {
-      const r = await request.get(`${ADMIN_URL}${pubPath}`, { maxRedirects: 0 });
+      const r = await request.get(`${adminFetchBase}${pubPath}`, {
+        maxRedirects: 0,
+        headers: adminHeaders,
+      });
       expect(r.status(), `Admin host ${pubPath} must be 404`).toBe(404);
     }
 
-    const robots = await request.get(`${ADMIN_URL}/robots.txt`);
+    const robots = await request.get(`${adminFetchBase}/robots.txt`, {
+      headers: adminHeaders,
+    });
     expect(robots.status()).toBe(200);
     expect((await robots.text()).trim()).toBe("User-agent: *\nDisallow: /");
 
-    const health = await request.get(`${ADMIN_URL}/api/health`);
+    const health = await request.get(`${adminFetchBase}/api/health`, {
+      headers: adminHeaders,
+    });
     expect(health.status()).toBe(200);
     expect(health.headers()["cache-control"]).toContain("no-store");
   });

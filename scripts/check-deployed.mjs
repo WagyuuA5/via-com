@@ -5,6 +5,8 @@
  *   Mode path: node scripts/check-deployed.mjs https://preview.v-com.id
  *   Mode host: node scripts/check-deployed.mjs https://v-com.id --admin-url https://admin.v-com.id
  */
+import http from "node:http";
+
 const args = process.argv.slice(2);
 let rawPublicUrl = "";
 let rawAdminUrl = "";
@@ -41,6 +43,45 @@ function record(name, pass, detail) {
 }
 
 async function fetchNoRedirect(origin, path) {
+  const parsed = new URL(`${origin}${path}`);
+  // RFC 6761 fallback di Windows Node: *.localhost diarahkan ke 127.0.0.1 dengan header Host asli
+  if (parsed.protocol === "http:" && parsed.hostname.endsWith(".localhost")) {
+    return new Promise((resolve, reject) => {
+      const req = http.request(
+        {
+          hostname: "127.0.0.1",
+          port: Number(parsed.port) || 80,
+          path: `${parsed.pathname}${parsed.search}`,
+          method: "GET",
+          headers: {
+            Host: parsed.host,
+            "User-Agent": "VcomDeployChecker/1.1",
+          },
+        },
+        (res) => {
+          const chunks = [];
+          res.on("data", (c) => chunks.push(c));
+          res.on("end", () => {
+            const body = Buffer.concat(chunks).toString("utf8");
+            const headers = new Headers();
+            for (const [k, v] of Object.entries(res.headers)) {
+              if (Array.isArray(v)) headers.set(k, v.join(", "));
+              else if (typeof v === "string") headers.set(k, v);
+            }
+            resolve({
+              status: res.statusCode ?? 0,
+              headers,
+              text: async () => body,
+              json: async () => JSON.parse(body),
+            });
+          });
+        }
+      );
+      req.on("error", reject);
+      req.end();
+    });
+  }
+
   return fetch(`${origin}${path}`, {
     redirect: "manual",
     headers: { "User-Agent": "VcomDeployChecker/1.1" },
