@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env, hasSupabaseEnv } from "@/lib/env";
+import { adminPath, isAdminAuthPath, type AdminMode, type Surface } from "@/lib/surface";
 import type { Database } from "@/types/database.types";
 
 type CookieToSet = {
@@ -31,17 +32,40 @@ function isProtectedUserPath(normalizedPath: string): boolean {
   );
 }
 
+/**
+ * Menghapus atribut `domain` dari opsi cookie agar sesi Supabase selalu host-only.
+ */
+export function toHostOnlyCookieOptions(
+  options?: CookieOptions
+): CookieOptions {
+  if (!options) return {};
+  const copy = { ...options };
+  delete copy.domain;
+  return copy;
+}
+
 export async function updateSession(
   request: NextRequest,
-  baseResponse?: NextResponse
+  baseResponse?: NextResponse,
+  options?: {
+    surface?: Surface;
+    mode?: AdminMode;
+    skipAuthGate?: boolean;
+  }
 ) {
+  const surface = options?.surface ?? "public";
+  const mode = options?.mode ?? "path";
   const { pathname } = request.nextUrl;
   const { locale, normalizedPath } = stripLocalePrefix(pathname);
-  const isAdminPath =
-    normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
+  const isAdminArea =
+    surface === "admin" ||
+    normalizedPath === "/admin" ||
+    normalizedPath.startsWith("/admin/");
+  const isAuthPage = isAdminArea && isAdminAuthPath(pathname);
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-vcom-area", isAdminPath ? "admin" : "user");
+  requestHeaders.set("x-vcom-area", isAdminArea ? "admin" : "user");
+  requestHeaders.set("x-vcom-surface", surface);
 
   let response =
     baseResponse ??
@@ -74,8 +98,8 @@ export async function updateSession(
               },
             });
           }
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
+          cookiesToSet.forEach(({ name, value, options: cookieOpts }) => {
+            response.cookies.set(name, value, toHostOnlyCookieOptions(cookieOpts));
           });
         },
       },
@@ -87,10 +111,22 @@ export async function updateSession(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (isAdminPath) {
+  if (options?.skipAuthGate) {
+    return response;
+  }
+
+  if (isAdminArea && !isAuthPage) {
     if (!user) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("next", "/admin");
+      const loginTarget =
+        mode === "host"
+          ? adminPath("/login", "host")
+          : "/login";
+      const nextTarget =
+        mode === "host"
+          ? pathname === "/" ? "/" : pathname
+          : pathname;
+      const loginUrl = new URL(loginTarget, request.url);
+      loginUrl.searchParams.set("next", nextTarget);
       return NextResponse.redirect(loginUrl);
     }
 
@@ -101,11 +137,14 @@ export async function updateSession(
       .maybeSingle<{ role: "user" | "admin" }>();
 
     if (profile?.role !== "admin") {
+      if (mode === "host") {
+        return NextResponse.redirect(new URL(adminPath("/login", "host"), request.url));
+      }
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
-  if (isProtectedUserPath(normalizedPath) && !user) {
+  if (!isAdminArea && isProtectedUserPath(normalizedPath) && !user) {
     const loginPath = locale === "en" ? "/en/login" : "/login";
     const loginUrl = new URL(loginPath, request.url);
     loginUrl.searchParams.set("next", pathname);

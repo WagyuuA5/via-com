@@ -1,8 +1,15 @@
+import { assertAdminHostInProduction } from "@/lib/surface";
+
 const rawSiteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   "http://localhost:3000"
 ).replace(/\/+$/, "");
+
+// Fail-fast di sisi server saat produksi bila ADMIN_HOST kosong
+if (typeof window === "undefined") {
+  assertAdminHostInProduction(process.env);
+}
 
 export const env = {
   siteUrl: rawSiteUrl,

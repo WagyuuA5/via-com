@@ -36,8 +36,12 @@ const allowedActionOrigins = Array.from(
       "www.v-com.id",
       "localhost:3000",
       "127.0.0.1:3000",
+      "admin.localhost:3000",
       "localhost:3005",
       "127.0.0.1:3005",
+      "admin.localhost:3005",
+      ...(process.env.PUBLIC_HOST ? [process.env.PUBLIC_HOST.trim()] : []),
+      ...(process.env.ADMIN_HOST ? [process.env.ADMIN_HOST.trim()] : []),
       ...(process.env.NEXT_PUBLIC_SITE_URL
         ? [new URL(process.env.NEXT_PUBLIC_SITE_URL).host]
         : []),

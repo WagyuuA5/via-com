@@ -21,7 +21,10 @@ export async function createClient() {
       setAll(cookiesToSet: CookieToSet[]) {
         try {
           cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
+            // Pastikan cookie sesi selalu host-only (tanpa atribut Domain) agar host publik & admin tidak berbagi sesi
+            const hostOnlyOptions = options ? { ...options } : {};
+            delete hostOnlyOptions.domain;
+            cookieStore.set(name, value, hostOnlyOptions);
           });
         } catch {
           // Dipanggil dari Server Component (read-only cookie);

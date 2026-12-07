@@ -1,6 +1,20 @@
 import createIntlMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { env } from "@/lib/env";
 import { routing } from "@/lib/i18n/routing";
+import {
+  buildRobotsTxt,
+  buildSecurityHeaders,
+} from "@/lib/security-headers";
+import {
+  adminPath,
+  getAdminMode,
+  isAdminHostPassthroughPath,
+  isAllowedAdminHostAppPath,
+  isPublicAdminPathAttempt,
+  resolveSurface,
+  type SurfaceEnv,
+} from "@/lib/surface";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const handleI18nRouting = createIntlMiddleware(routing);
@@ -22,27 +36,165 @@ function isNonLocalizedPath(pathname: string): boolean {
   );
 }
 
-export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+function applyHeaders(
+  response: NextResponse,
+  headers: Record<string, string>
+): NextResponse {
+  for (const [key, value] of Object.entries(headers)) {
+    response.headers.set(key, value);
+  }
+  return response;
+}
 
-  // Panel /admin tetap hanya Bahasa Indonesia di luar prefix; arahkan /en/admin aman ke /admin
+export async function handleMiddleware(
+  request: NextRequest,
+  envInput: SurfaceEnv = process.env,
+  deps?: {
+    runUpdateSession?: typeof updateSession;
+  }
+): Promise<NextResponse> {
+  const runSession = deps?.runUpdateSession ?? updateSession;
+  const isProd = envInput.NODE_ENV === "production";
+  const mode = getAdminMode(envInput);
+  // BACA HANYA header Host (JANGAN x-forwarded-host)
+  const hostHeader = request.headers.get("host");
+  const surface = resolveSurface(hostHeader, envInput);
+  const { pathname, search } = request.nextUrl;
+
+  // =========================================================================
+  // 1. HOST ADMIN (hanya aktif bila mode === "host" dan Host === ADMIN_HOST)
+  // =========================================================================
+  if (surface === "admin") {
+    const adminHeaders = buildSecurityHeaders("admin", pathname, isProd);
+
+    // robots.txt khusus host admin: Disallow: /
+    if (pathname === "/robots.txt") {
+      return applyHeaders(
+        new NextResponse(buildRobotsTxt("admin", env.siteUrl), {
+          status: 200,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        }),
+        adminHeaders
+      );
+    }
+
+    // Rute pass-through tanpa rewrite /admin (/api/health, /api/auth/admin-callback, icon)
+    if (isAdminHostPassthroughPath(pathname)) {
+      const res =
+        pathname === "/api/health"
+          ? NextResponse.next()
+          : await runSession(request, undefined, {
+              surface: "admin",
+              mode: "host",
+              skipAuthGate: true,
+            });
+      return applyHeaders(res, adminHeaders);
+    }
+
+    // Hindari dua alamat: /admin atau /admin/x -> 308 permanen ke / atau /x
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      const cleanTarget = `${adminPath(pathname, "host")}${search}`;
+      return applyHeaders(
+        NextResponse.redirect(new URL(cleanTarget, request.url), 308),
+        adminHeaders
+      );
+    }
+
+    // Tolak seluruh rute publik (/sewa, /beli, /en/..., /blog/x, dsb.) dengan 404 generik
+    if (!isAllowedAdminHostAppPath(pathname)) {
+      return applyHeaders(
+        new NextResponse("Not Found", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        }),
+        adminHeaders
+      );
+    }
+
+    // Rewrite internal "/" -> "/admin", "/x" -> "/admin/x" (URL browser tetap bersih)
+    const internalTarget = new URL(
+      pathname === "/" ? `/admin${search}` : `/admin${pathname}${search}`,
+      request.url
+    );
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-vcom-area", "admin");
+    requestHeaders.set("x-vcom-surface", "admin");
+
+    const rewriteRes = NextResponse.rewrite(internalTarget, {
+      request: { headers: requestHeaders },
+    });
+
+    const sessionRes = await runSession(request, rewriteRes, {
+      surface: "admin",
+      mode: "host",
+    });
+    return applyHeaders(sessionRes, adminHeaders);
+  }
+
+  // =========================================================================
+  // 2. HOST PUBLIK & HOST TAK DIKENAL (unknown-public)
+  // =========================================================================
+  const publicHeaders = buildSecurityHeaders("public", pathname, isProd);
+
+  // Mode host: blokir SEMUA percobaan jalur admin di host publik & host asing dengan 404
+  if (mode === "host" && isPublicAdminPathAttempt(pathname)) {
+    return applyHeaders(
+      new NextResponse("Not Found", {
+        status: 404,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      }),
+      publicHeaders
+    );
+  }
+
+  // robots.txt publik (tanpa penyebutan /admin)
+  if (pathname === "/robots.txt") {
+    return applyHeaders(
+      new NextResponse(buildRobotsTxt("public", env.siteUrl), {
+        status: 200,
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      }),
+      publicHeaders
+    );
+  }
+
+  // Mode path (pengembangan / preview / CI): pertahankan perilaku /admin & /en/admin
   if (pathname === "/en/admin" || pathname.startsWith("/en/admin/")) {
     const target = pathname.slice(3) || "/admin";
     return NextResponse.redirect(new URL(target, request.url));
   }
 
   if (isNonLocalizedPath(pathname)) {
-    return updateSession(request);
+    const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+    const res = await runSession(request, undefined, {
+      surface: isAdminPath ? "admin" : "public",
+      mode,
+    });
+    return applyHeaders(
+      res,
+      isAdminPath ? buildSecurityHeaders("admin", pathname, isProd) : publicHeaders
+    );
   }
 
   const intlResponse = handleI18nRouting(request);
 
   // Jika next-intl melakukan redirect (mis. /id/sewa -> /sewa), langsung kembalikan
   if (intlResponse.headers.get("location")) {
-    return intlResponse;
+    return applyHeaders(intlResponse, publicHeaders);
   }
 
-  return updateSession(request, intlResponse);
+  const res = await runSession(request, intlResponse, {
+    surface: "public",
+    mode,
+  });
+  return applyHeaders(res, publicHeaders);
+}
+
+export async function middleware(request: NextRequest) {
+  return handleMiddleware(request);
 }
 
 export const config = {

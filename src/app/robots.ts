@@ -3,8 +3,6 @@ import { env } from "@/lib/env";
 
 export default function robots(): MetadataRoute.Robots {
   const disallow = [
-    "/admin",
-    "/admin/",
     "/akun",
     "/akun/",
     "/en/akun",
