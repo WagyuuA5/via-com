@@ -20,5 +20,5 @@ console.log("");
 console.log("Cara menjalankan:");
 console.log("  1. Supabase SQL Editor (project v-com-id / xxygmrowmxiutzynbojl): tempel & Run tiap skrip.");
 console.log("  2. Postgres lokal (setelah `supabase start`):");
-console.log("     for f in supabase/tests/rls/*.sql; do psql $DB_URL -f \"$f\"; done");
+console.log("     for f in supabase/tests/rls/*.sql; do psql \"$DATABASE_URL\" -f \"$f\"; done");
 console.log("  Pastikan seluruh kunci pada keluaran RLS_TEST_RESULT bernilai \"PASS\".");
