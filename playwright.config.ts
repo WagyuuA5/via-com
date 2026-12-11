@@ -128,6 +128,7 @@ export default defineConfig({
   testDir: "./tests/e2e",
   timeout: 60_000,
   fullyParallel: false,
+  workers: 1,
   retries: 0,
   reporter: [["list"]],
   use: {
@@ -140,9 +141,9 @@ export default defineConfig({
     ? {
         webServer: {
           command: "node scripts/playwright-webserver.mjs",
-          url: `http://127.0.0.1:${e2ePort}/api/health`,
+          port: e2ePort,
           reuseExistingServer: false,
-          timeout: 180_000,
+          timeout: 240_000,
           stdout: "pipe",
           stderr: "pipe",
           env: webServerEnv,

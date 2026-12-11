@@ -93,6 +93,13 @@ const nextBin = path.resolve(
   "bin",
   "next"
 );
+const playwrightBin = path.resolve(
+  process.cwd(),
+  "node_modules",
+  "@playwright",
+  "test",
+  "cli.js"
+);
 const child =
   cmd === "next"
     ? spawn(process.execPath, [nextBin, ...cmdArgs], {
@@ -100,12 +107,24 @@ const child =
         env,
         windowsHide: false,
       })
-    : spawn(cmd, cmdArgs, {
-        stdio: "inherit",
-        env,
-        shell: isWin,
-        windowsHide: false,
-      });
+    : cmd === "playwright"
+      ? spawn(process.execPath, [playwrightBin, ...cmdArgs], {
+          stdio: "inherit",
+          env,
+          windowsHide: false,
+        })
+      : cmd === "node"
+        ? spawn(process.execPath, cmdArgs, {
+            stdio: "inherit",
+            env,
+            windowsHide: false,
+          })
+        : spawn(cmd, cmdArgs, {
+            stdio: "inherit",
+            env,
+            shell: isWin,
+            windowsHide: false,
+          });
 
 function killChildTree() {
   if (!child.pid || child.killed) return;
