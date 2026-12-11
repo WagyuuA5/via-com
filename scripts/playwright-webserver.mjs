@@ -6,6 +6,7 @@
  * 3. Menjalankan `next start -p <port>` dan mematikan seluruh pohon proses anak saat selesai/gagal
  */
 import { spawn, execFileSync } from "node:child_process";
+import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 
@@ -61,6 +62,22 @@ env[pathKey] = env[pathKey]
   ? `${binDir}${path.delimiter}${env[pathKey]}`
   : binDir;
 
+const tsconfigPath = path.resolve(process.cwd(), "tsconfig.json");
+const originalTsconfig = fs.existsSync(tsconfigPath)
+  ? fs.readFileSync(tsconfigPath, "utf8")
+  : null;
+
+function restoreTsconfigIfMutated() {
+  if (originalTsconfig === null) return;
+  try {
+    if (fs.readFileSync(tsconfigPath, "utf8") !== originalTsconfig) {
+      fs.writeFileSync(tsconfigPath, originalTsconfig, "utf8");
+    }
+  } catch {
+    // Abaikan
+  }
+}
+
 let activeChild = null;
 let cleaningUp = false;
 
@@ -87,6 +104,7 @@ function shutdown(exitCode = 0) {
   if (cleaningUp) return;
   cleaningUp = true;
   killTree(activeChild);
+  restoreTsconfigIfMutated();
   process.exit(exitCode);
 }
 
@@ -95,6 +113,7 @@ for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 }
 process.on("exit", () => {
   killTree(activeChild);
+  restoreTsconfigIfMutated();
 });
 
 // Tutup juga jika parent Playwright memutus stdin/IPC
@@ -102,11 +121,19 @@ process.stdin.resume();
 process.stdin.on("end", () => shutdown(0));
 process.stdin.on("close", () => shutdown(0));
 
+const nextBin = path.resolve(
+  process.cwd(),
+  "node_modules",
+  "next",
+  "dist",
+  "bin",
+  "next"
+);
+
 function runNext(args) {
-  return spawn("next", args, {
+  return spawn(process.execPath, [nextBin, ...args], {
     stdio: "inherit",
     env,
-    shell: isWin,
     detached: !isWin,
   });
 }

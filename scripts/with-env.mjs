@@ -11,6 +11,7 @@
  *   KEY?=VAL  Hanya mengatur jika process.env[KEY] belum terisi (dan di Vercel, NEXT_DIST_DIR tetap ".next")
  */
 import { spawn, execFileSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 
 const rawArgs = process.argv.slice(2);
@@ -62,13 +63,49 @@ for (const pair of envPairs) {
   }
 }
 
+const tsconfigPath = path.resolve(process.cwd(), "tsconfig.json");
+const shouldProtectTsconfig =
+  Boolean(env.NEXT_DIST_DIR) &&
+  env.NEXT_DIST_DIR !== ".next" &&
+  fs.existsSync(tsconfigPath);
+const originalTsconfig = shouldProtectTsconfig
+  ? fs.readFileSync(tsconfigPath, "utf8")
+  : null;
+
+function restoreTsconfigIfMutated() {
+  if (!shouldProtectTsconfig || originalTsconfig === null) return;
+  try {
+    const current = fs.readFileSync(tsconfigPath, "utf8");
+    if (current !== originalTsconfig) {
+      fs.writeFileSync(tsconfigPath, originalTsconfig, "utf8");
+    }
+  } catch {
+    // Abaikan jika tidak bisa membaca/menulis
+  }
+}
+
 const isWin = process.platform === "win32";
-const child = spawn(cmd, cmdArgs, {
-  stdio: "inherit",
-  env,
-  shell: isWin,
-  windowsHide: false,
-});
+const nextBin = path.resolve(
+  process.cwd(),
+  "node_modules",
+  "next",
+  "dist",
+  "bin",
+  "next"
+);
+const child =
+  cmd === "next"
+    ? spawn(process.execPath, [nextBin, ...cmdArgs], {
+        stdio: "inherit",
+        env,
+        windowsHide: false,
+      })
+    : spawn(cmd, cmdArgs, {
+        stdio: "inherit",
+        env,
+        shell: isWin,
+        windowsHide: false,
+      });
 
 function killChildTree() {
   if (!child.pid || child.killed) return;
@@ -88,16 +125,19 @@ function killChildTree() {
 for (const sig of ["SIGINT", "SIGTERM"]) {
   process.on(sig, () => {
     killChildTree();
+    restoreTsconfigIfMutated();
     process.exit(130);
   });
 }
 
 child.on("error", (err) => {
+  restoreTsconfigIfMutated();
   console.error(`[with-env] Gagal menjalankan "${cmd}": ${err.message}`);
   process.exit(1);
 });
 
 child.on("exit", (code, signal) => {
+  restoreTsconfigIfMutated();
   if (signal) {
     process.exit(1);
   }
