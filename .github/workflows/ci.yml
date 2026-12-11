@@ -33,6 +33,12 @@ jobs:
       - name: Secret scan
         run: node scripts/scan-secrets.mjs
 
+      - name: Env variable naming check
+        run: npm run check:env-names
+
+      - name: Route inventory freshness check
+        run: npm run check:routes
+
       - name: i18n parity check
         run: npm run i18n:check
 
@@ -118,11 +124,5 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
 
-      - name: Build & start Next.js server
-        run: |
-          npm run build
-          npx next start -p 3005 &
-          npx wait-on http://127.0.0.1:3005/api/health --timeout 30000 || sleep 5
-
-      - name: Run public & a11y Playwright suite
+      - name: Run public & a11y Playwright suite (managed isolated webServer)
         run: npm run test:e2e:public

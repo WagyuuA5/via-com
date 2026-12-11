@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const DEFAULT_PORT = process.env.E2E_PORT ?? "3006";
 const PUBLIC_URL = (
-  process.env.PUBLIC_BASE_URL ?? "http://localhost:3005"
+  process.env.PUBLIC_BASE_URL ?? `http://localhost:${DEFAULT_PORT}`
 ).replace(/\/+$/, "");
 const ADMIN_URL = (
-  process.env.ADMIN_BASE_URL ?? "http://admin.localhost:3005"
+  process.env.ADMIN_BASE_URL ?? `http://admin.localhost:${DEFAULT_PORT}`
 ).replace(/\/+$/, "");
 
 test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", () => {

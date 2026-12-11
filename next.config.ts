@@ -49,7 +49,10 @@ const allowedActionOrigins = Array.from(
   )
 );
 
+const distDir = process.env.NEXT_DIST_DIR?.trim() || ".next";
+
 const nextConfig: NextConfig = {
+  distDir,
   reactStrictMode: true,
   experimental: {
     serverActions: {
