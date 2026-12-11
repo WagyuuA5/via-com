@@ -9,6 +9,8 @@ Dokumen ini merangkum cara menjalankan seluruh rangkaian pengujian otomatis pada
 Jalankan di terminal lokal:
 ```powershell
 npm run scan:secrets
+npm run check:env-names
+npm run check:routes
 npm run i18n:check
 npm run lint
 npm run check:rpc
@@ -17,6 +19,8 @@ npm test
 ```
 
 - **`npm run scan:secrets`** ([scripts/scan-secrets.mjs](../scripts/scan-secrets.mjs)): memindai seluruh berkas terlacak Git untuk mendeteksi rahasia (`service_role` JWT, `sb_secret_`, private key, Resend/age key, file `.env` nyata, serta larangan `SUPABASE_SERVICE_ROLE_KEY` di `src/`, `.github/workflows/`, `vercel.json`, `.env.example`).
+- **`npm run check:env-names`** ([scripts/check-env-names.mjs](../scripts/check-env-names.mjs)): memastikan tidak ada kemunculan nama variabel koneksi DB lama yang sudah dihapus — seluruh skrip dan dokumentasi uji konsisten memakai `DATABASE_URL`.
+- **`npm run check:routes`** ([scripts/generate-route-inventory.mjs](../scripts/generate-route-inventory.mjs)): memastikan [docs/ROUTE_INVENTORY.md](ROUTE_INVENTORY.md) selalu mutakhir terhadap `src/app` (perbarui lewat `npm run docs:routes`).
 - **`npm run check:admin`** ([scripts/check-admin-guards.mjs](../scripts/check-admin-guards.mjs)): memindai seluruh berkas rute di `src/app/(admin)` dan Server Action di `src/features/admin` untuk memastikan `requireAdmin()` selalu dipanggil. Ikut berjalan otomatis di `npm run lint`.
   - **Hitungan akurat (Fase 10C):** **33 berkas rute** (1 `layout.tsx` + 32 `page.tsx`) dan **42 Server Action** (`actions.ts`: 9, `actions-9b.ts`: 12, `actions-9c.ts`: 16, `actions-10b.ts`: 5).
 - **`npm run check:rpc`** ([scripts/check-rpc-coverage.mjs](../scripts/check-rpc-coverage.mjs)): memastikan seluruh **60 fungsi client-callable** di schema `public` benar-benar dipanggil oleh tes fungsional di `supabase/tests/rls/` (dengan 12 fungsi internal terdokumentasi di [docs/RPC_COVERAGE.md](RPC_COVERAGE.md)).
@@ -52,16 +56,22 @@ $env:E2E_ALLOW_WRITES="1"; npm run db:test
 
 ---
 
-## 3. Pengujian E2E Playwright & Aksesibilitas (`tests/e2e/`)
+## 3. Pengujian E2E Playwright, Aksesibilitas & Uji Asap Dev (`tests/e2e/`)
 
 Pengaman pada [playwright.config.ts](../playwright.config.ts):
 - Wajib `E2E_READ_ONLY=1` (suite publik/a11y, mendukung `BASE_URL` untuk URL deploy) atau `E2E_ALLOW_WRITES=1` (hanya `localhost`/`127.0.0.1` + allowlist Supabase uji).
-- Jalankan suite publik & aksesibilitas (`17` kasus, 0 pelanggaran WCAG `serious`/`critical`):
+- Seluruh perintah E2E dan build memakai folder build terpisah (`NEXT_DIST_DIR`: `.next-build`, `.next-e2e`, `.next-e2e-host`) lewat `scripts/with-env.mjs`, serta `webServer` terkelola (`scripts/playwright-webserver.mjs`, `reuseExistingServer: false`) yang mematikan seluruh pohon proses anak saat selesai/gagal agar tidak mengganggu `npm run dev` (`.next`). Lihat [docs/DEV.md](DEV.md).
+- Uji asap server dev terisolasi (port `3100`, `.next-dev-smoke`, mode jalur + mode dua host):
   ```powershell
-  npm run build
-  # Terminal 1: npx next start -p 3005
-  # Terminal 2:
-  $env:E2E_READ_ONLY="1"; $env:PLAYWRIGHT_CHANNEL="chrome"; npm run test:e2e:public
+  npm run dev:smoke
+  ```
+- Jalankan suite publik & aksesibilitas mode jalur (`17` kasus, port `3005`, `.next-e2e`, 0 pelanggaran WCAG `serious`/`critical`):
+  ```powershell
+  $env:PLAYWRIGHT_CHANNEL="chrome"; npm run test:e2e:public
+  ```
+- Jalankan suite dua host publik + admin (`3` kasus, port `3006`, `.next-e2e-host`):
+  ```powershell
+  $env:PLAYWRIGHT_CHANNEL="chrome"; npm run test:e2e:two-host
   ```
 - Jalankan suite penuh terautentikasi (membutuhkan `.env.test.local`):
   ```powershell

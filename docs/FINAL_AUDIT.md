@@ -1,16 +1,16 @@
 # Final Release Audit (`docs/FINAL_AUDIT.md`)
 
-Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
+Audit tanggal: **2026-12-11** | Branch: `feat/phase-10d-admin-host` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
 
 ---
 
-## 1. Ringkasan Status Keterlacakan (23 Item)
+## 1. Ringkasan Status Keterlacakan (24 Item)
 
-- **Selesai**: **13**
+- **Selesai**: **14**
 - **Sebagian**: **4**
 - **PENDING**: **5**
 - **Ditunda (Tidak Diimplementasikan)**: **1**
-- **Total**: **23** (`13 + 4 + 5 + 1 = 23`)
+- **Total**: **24** (`14 + 4 + 5 + 1 = 24`)
 
 ---
 
@@ -41,6 +41,7 @@ Audit tanggal: **2026-12-07** | Branch: `feat/phase-10c-release-readiness` | Pro
 | 21 | Target performa Lighthouse mobile >= 90 | Seluruh halaman publik produksi | Audit Lighthouse mobile nyata menunggu URL terdeploy di Vercel `sin1` | **PENDING** |
 | 22 | Dark mode opsional | Tema tampilan publik | Tidak diimplementasikan; keputusan produk: ditunda pasca rilis v1.0.0 | **Ditunda** |
 | 23 | Pemisahan URL admin (dua host) | `src/lib/surface.ts`, `src/middleware.ts`, `admin-auth`, `check-deployed.mjs --admin-url` | 32 unit/middleware test PASS + E2E dua host anonim PASS + `check-deployed --admin-url` 20/20 PASS; DNS/Vercel/Supabase Redirect URLs & uji sesi dua host terautentikasi menunggu pemilik | **Sebagian** |
+| 24 | Stabilitas lingkungan dev | `next.config.ts` (`NEXT_DIST_DIR`), `scripts/with-env.mjs`, `scripts/playwright-webserver.mjs`, `scripts/dev-doctor.mjs`, `scripts/dev-clean.mjs`, `scripts/dev-smoke.mjs`, `scripts/check-env-names.mjs`, `scripts/generate-route-inventory.mjs`, `docs/DEV.md`, `docs/ROUTE_INVENTORY.md`, `docs/MANUAL_AUDIT.md`, `docs/AUDIT_FINDINGS_TEMPLATE.md` | Isolasi `.next` vs `.next-build`/`.next-e2e`/`.next-e2e-host`/`.next-dev-smoke`, `dev-smoke` 2x (dingin+hangat) 0 `MODULE_NOT_FOUND`/`ENOENT`, Playwright `webServer` tanpa proses sisa, `check:env-names` & `check:routes` PASS | **Selesai** |
 
 ---
 

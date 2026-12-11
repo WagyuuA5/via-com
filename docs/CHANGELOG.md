@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Fixed & Improved (Dev Environment Stability & Manual Audit Tooling)
+- **Isolated Next.js Build Directories**: `next.config.ts` reads `NEXT_DIST_DIR` (default `.next`); cross-platform wrapper `scripts/with-env.mjs` keeps `npm run dev` / `npm run dev:two-host` strictly on `.next` while isolating `build`/`start` (`.next-build`), `test:e2e`/`test:e2e:public` (`.next-e2e`), `test:e2e:two-host` (`.next-e2e-host`), and `dev:smoke` (`.next-dev-smoke`). Added `.next-*` to `.gitignore`, ESLint, and TypeScript exclusions.
+- **Managed Playwright WebServer**: `playwright.config.ts` + `scripts/playwright-webserver.mjs` start isolated builds with port-availability checks, `reuseExistingServer: false`, and full Windows process-tree teardown (`taskkill /T /F`) on pass or failure.
+- **Dev Diagnostics, Cleanup & Smoke Suite**: added `npm run doctor` (`scripts/dev-doctor.mjs`), `npm run clean` (`scripts/dev-clean.mjs`, guards live port 3000 unless `--force`), `npm run dev:two-host`, and `npm run dev:smoke` (`scripts/dev-smoke.mjs`, cold & warm cache verification for path and two-host modes).
+- **Test Env Consistency**: unified DB test env naming to `DATABASE_URL` and added `npm run check:env-names` (`scripts/check-env-names.mjs`) in CI.
+- **Manual Audit & Documentation**: added auto-generated `docs/ROUTE_INVENTORY.md` (`npm run docs:routes` & CI `npm run check:routes`), `docs/MANUAL_AUDIT.md`, `docs/AUDIT_FINDINGS_TEMPLATE.md`, `docs/DEV.md`, updated `docs/TESTING.md` & `docs/FINAL_AUDIT.md`, and created `docs/pr/PR_PHASE_10D_FIX.md`.
+
 ## [1.0.0-rc.1] - 2026-12-07
 
 ### Added
