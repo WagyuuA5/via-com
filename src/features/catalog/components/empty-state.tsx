@@ -1,23 +1,17 @@
 import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { MessageCircle, RotateCcw, SearchX } from "lucide-react";
+import { RotateCcw, SearchX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { env } from "@/lib/env";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 
 type EmptyStateProps = {
   basePath: "/sewa" | "/beli";
   whatsappNumber?: string;
 };
 
-export function EmptyState({ basePath, whatsappNumber }: EmptyStateProps) {
+export function EmptyState({ basePath }: EmptyStateProps) {
   const t = useTranslations("catalog");
-  const tWa = useTranslations("whatsapp");
-  const raw = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
-  const cleanPhone = raw.replace(/\D/g, "");
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(tWa("prefill"))}`
-    : "/kontak";
 
   return (
     <Card>
@@ -41,12 +35,12 @@ export function EmptyState({ basePath, whatsappNumber }: EmptyStateProps) {
               <span>{t("emptyClearFilter")}</span>
             </Link>
           </Button>
-          <Button variant="outline" size="sm" asChild>
-            <a href={waHref} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>{t("emptyContactWa")}</span>
-            </a>
-          </Button>
+          <WhatsAppContactButton
+            variant="outline"
+            size="sm"
+            context={{ type: "general" }}
+            label={t("emptyContactWa")}
+          />
         </div>
       </CardContent>
     </Card>

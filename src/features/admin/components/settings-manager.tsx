@@ -6,6 +6,8 @@ import { Clock, ShieldAlert } from "lucide-react";
 import { FormSection } from "@/components/admin/form-section";
 import { ToastBanner } from "@/components/admin/status-ui";
 import { Settings9bSections } from "./settings-9b-sections";
+import { WhatsAppContactsSettings } from "./whatsapp-contacts-settings";
+import type { WhatsAppContact } from "@/lib/whatsapp";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -94,6 +96,17 @@ export function SettingsManager({
   return (
     <div className="space-y-6">
       <ToastBanner ok={feedback?.ok ?? false} message={feedback?.text ?? null} />
+
+      {/* 0. Kontak WhatsApp Resmi (Fase 11B) */}
+      <WhatsAppContactsSettings
+        initialContacts={
+          Array.isArray(settings.whatsapp_contacts?.value)
+            ? (settings.whatsapp_contacts.value as WhatsAppContact[])
+            : null
+        }
+        isPending={isPending}
+        onSave={(contacts) => saveSetting("whatsapp_contacts", contacts)}
+      />
 
       {/* 1. Profil Perusahaan & Kontak */}
       <form

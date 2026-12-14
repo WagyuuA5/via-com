@@ -116,12 +116,15 @@ export function buildOpenStreetMapUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${latStr}&mlon=${lngStr}#map=16/${latStr}/${lngStr}`;
 }
 
+import { buildWaLink, DEFAULT_WHATSAPP_CONTACTS } from "@/lib/whatsapp";
+
 export function buildDeliveryWhatsAppUrl(
   message: string,
   whatsappNumber?: string
 ): string | null {
-  const raw = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
-  const cleanPhone = raw.replace(/\D/g, "");
-  if (!cleanPhone) return null;
-  return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+  const raw =
+    whatsappNumber?.trim() ||
+    DEFAULT_WHATSAPP_CONTACTS[0]?.number ||
+    env.whatsappNumber;
+  return buildWaLink(raw, message);
 }

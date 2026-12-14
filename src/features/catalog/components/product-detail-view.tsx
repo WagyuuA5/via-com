@@ -1,11 +1,11 @@
 import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { FileText, MessageCircle } from "lucide-react";
+import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { env } from "@/lib/env";
-import { getPublicSiteSettings } from "@/lib/public-settings";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import type { CatalogMode, CatalogProduct } from "../types";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ImageGallery } from "./image-gallery";
@@ -25,24 +25,19 @@ export async function ProductDetailView({
   product,
   similarProducts,
 }: ProductDetailViewProps) {
-  const [t, tNav, settings] = await Promise.all([
+  const [t, tNav] = await Promise.all([
     getTranslations("catalog"),
     getTranslations("nav"),
-    getPublicSiteSettings(),
   ]);
 
   const basePath = mode === "rent" ? "/sewa" : "/beli";
   const listLabel = mode === "rent" ? tNav("rent") : tNav("buy");
   const productUrl = `${env.appUrl}${basePath}/${product.slug}`;
 
-  const cleanPhone = settings.whatsappNumber.replace(/\D/g, "");
   const waMessage = t("waProductPrefill", {
     name: product.name,
     url: productUrl,
   });
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`
-    : "/kontak";
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -147,12 +142,19 @@ export async function ProductDetailView({
                   productId={product.id}
                   disabled={product.stockSale <= 0}
                 />
-                <Button variant="outline" size="lg" asChild className="flex-1">
-                  <a href={waHref} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("askWhatsapp")}</span>
-                  </a>
-                </Button>
+                <WhatsAppContactButton
+                  variant="outline"
+                  size="lg"
+                  context={{
+                    type: "product",
+                    productName: product.name,
+                    productUrl,
+                    mode,
+                  }}
+                  customMessage={waMessage}
+                  label={t("askWhatsapp")}
+                  className="flex-1"
+                />
               </>
             )}
           </div>

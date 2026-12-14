@@ -42,6 +42,17 @@ export default async function HomePage() {
     url: env.appUrl,
     email: settings.email,
     areaServed: "Jabodetabek, Indonesia",
+    ...(settings.whatsappContacts.length > 0
+      ? {
+          contactPoint: settings.whatsappContacts.map((c) => ({
+            "@type": "ContactPoint",
+            telephone: `+${c.number}`,
+            contactType: c.role || "customer service",
+            name: c.label,
+            availableLanguage: ["Indonesian", "English"],
+          })),
+        }
+      : {}),
   };
 
   return (

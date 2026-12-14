@@ -8,7 +8,6 @@ import {
   AlertCircle,
   CalendarClock,
   MapPin,
-  MessageCircle,
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,7 @@ import {
   getJakartaTodayIso,
 } from "@/features/delivery/schemas";
 import type { DeliveryWindow } from "@/features/delivery/types";
-import { env } from "@/lib/env";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { placeOrderAction } from "../actions";
@@ -46,7 +45,6 @@ type CheckoutClientProps = {
 export function CheckoutClient({
   addresses,
   zones,
-  whatsappNumber,
 }: CheckoutClientProps) {
   const t = useTranslations("orders");
   const tCart = useTranslations("cart");
@@ -143,14 +141,6 @@ export function CheckoutClient({
   );
   const shippingFee = shippingQuote?.supported ? shippingQuote.fee : 0;
   const estimatedTotal = subtotal + shippingFee;
-
-  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
-  const cleanPhone = rawPhone.replace(/\D/g, "");
-  const waOutsideHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-        "Halo tim V-com, saya ingin membeli laptop untuk pengiriman di luar area Jabodetabek."
-      )}`
-    : "/kontak";
 
   const handlePlaceOrder = () => {
     setErrorMsg(null);
@@ -317,16 +307,13 @@ export function CheckoutClient({
                 <p className="text-xs leading-relaxed text-warning-foreground">
                   {t("outsideZoneDesc")}
                 </p>
-                <Button variant="outline" size="sm" asChild>
-                  <a
-                    href={waOutsideHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("contactWaBtn")}</span>
-                  </a>
-                </Button>
+                <WhatsAppContactButton
+                  variant="outline"
+                  size="sm"
+                  context={{ type: "delivery", location: "luar Jabodetabek" }}
+                  customMessage="Halo tim V-com, saya ingin membeli laptop untuk pengiriman di luar area Jabodetabek."
+                  label={t("contactWaBtn")}
+                />
               </div>
             ) : null}
           </CardContent>

@@ -436,6 +436,7 @@ export async function getAdminSettingsData(): Promise<{
     delivery_schedule: null,
     rfq_quote_validity_days: null,
     commerce_settings: null,
+    whatsapp_contacts: null,
   };
 
   for (const r of (rows ?? []) as Array<{

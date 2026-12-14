@@ -7,14 +7,13 @@ import {
   CheckCircle2,
   Clock,
   FileUp,
-  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
 import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
-import { env } from "@/lib/env";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import { uploadPaymentProofAction } from "../actions";
 import { manualTransferProvider } from "../payment/manual-transfer";
 import { validatePaymentProofFile } from "../schemas";
@@ -33,7 +32,6 @@ function formatRemaining(ms: number): string {
 
 export function PaymentInstructionsView({
   order,
-  whatsappNumber,
   bankAccounts,
 }: {
   order: OrderDetailData;
@@ -82,14 +80,6 @@ export function PaymentInstructionsView({
       order.paymentStatus === "proof_submitted" ||
       order.paymentStatus === "failed") &&
     !isExpired;
-
-  const rawPhone = whatsappNumber?.trim() ? whatsappNumber : env.whatsappNumber;
-  const cleanPhone = rawPhone.replace(/\D/g, "");
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-        t("waOrderPrefill", { orderNumber: order.orderNumber })
-      )}`
-    : "/kontak";
 
   const handleUpload = (e: React.FormEvent) => {
     e.preventDefault();
@@ -253,12 +243,15 @@ export function PaymentInstructionsView({
                 >
                   {isPending ? t("uploadingProofBtn") : t("uploadProofBtn")}
                 </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <a href={waHref} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("confirmWaBtn")}</span>
-                  </a>
-                </Button>
+                <WhatsAppContactButton
+                  variant="outline"
+                  size="lg"
+                  context={{ type: "order", orderNumber: order.orderNumber }}
+                  customMessage={t("waOrderPrefill", {
+                    orderNumber: order.orderNumber,
+                  })}
+                  label={t("confirmWaBtn")}
+                />
               </div>
             </form>
           ) : null}

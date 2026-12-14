@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
 import { getPublicSiteSettings } from "@/lib/public-settings";
+import { formatWhatsAppDisplay } from "@/lib/whatsapp";
+import { WhatsAppContactButton } from "./whatsapp-contact-button";
 
 export async function UserFooter() {
   const [t, settings] = await Promise.all([
@@ -88,6 +90,16 @@ export async function UserFooter() {
                 />
                 <span>{settings.email}</span>
               </li>
+              {settings.whatsappContacts.length > 0 ? (
+                <li className="pt-1">
+                  <WhatsAppContactButton
+                    variant="link"
+                    context={{ type: "general" }}
+                    label={`WhatsApp: ${settings.whatsappContacts.map((c) => `${c.label} (${formatWhatsAppDisplay(c.number)})`).join(" / ")}`}
+                    className="text-xs"
+                  />
+                </li>
+              ) : null}
             </ul>
           </div>
 

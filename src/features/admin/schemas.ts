@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 import type {
   AppSettingKey,
   DeliveryScheduleSetting,
@@ -211,6 +212,7 @@ export const ALLOWED_SETTING_KEYS: readonly AppSettingKey[] = [
   "delivery_schedule",
   "rfq_quote_validity_days",
   "commerce_settings",
+  "whatsapp_contacts",
 ] as const;
 
 export const deliveryScheduleSettingSchema = z.object({
@@ -267,6 +269,17 @@ export function validateSettingValueByKey(
     return res.success
       ? { ok: true, data: res.data }
       : { ok: false, error: "Nilai wajib boolean (true/false)." };
+  }
+  if (key === "whatsapp_contacts") {
+    const res = whatsappContactsSchema.safeParse(value);
+    return res.success
+      ? { ok: true, data: res.data }
+      : {
+          ok: false,
+          error:
+            res.error.issues[0]?.message ??
+            "Daftar kontak WhatsApp tidak valid (maksimal 5 kontak).",
+        };
   }
   if (key === "low_stock_threshold") {
     const res = z.number().int().min(0).max(1000).safeParse(value);

@@ -9,6 +9,11 @@ import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-laz
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
+import {
+  buildContextWhatsAppMessage,
+  buildWaLink,
+  formatWhatsAppDisplay,
+} from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -28,13 +33,10 @@ export default async function KontakPage() {
     getPublicSiteSettings(),
   ]);
   const isEn = locale === "en";
-  const waMsg = isEn
-    ? "Hello V-com team, I would like to inquire about your services."
-    : "Halo tim V-com, saya ingin menanyakan layanan V-com.";
-  const cleanWa = settings.whatsappNumber.replace(/\D/g, "");
-  const waUrl = cleanWa
-    ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(waMsg)}`
-    : null;
+  const waMsg = buildContextWhatsAppMessage(
+    { type: "contact" },
+    isEn ? "en" : "id"
+  );
 
   const hasCoords =
     typeof SITE_CONFIG.warehouseLocation.lat === "number" &&
@@ -96,16 +98,49 @@ export default async function KontakPage() {
                 <span>{settings.phoneDisplay}</span>
               </div>
 
-              {waUrl ? (
-                <div className="pt-2">
-                  <Button variant="primary" size="md" asChild className="w-full">
-                    <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      <span>
-                        {isEn ? "Chat on WhatsApp" : "Hubungi via WhatsApp"}
-                      </span>
-                    </a>
-                  </Button>
+              {settings.whatsappContacts.length > 0 ? (
+                <div className="space-y-2.5 border-t border-border pt-3">
+                  <p className="text-xs font-semibold text-foreground">
+                    {isEn ? "WhatsApp Official Contacts" : "Kontak WhatsApp Resmi"}
+                  </p>
+                  {settings.whatsappContacts.map((contact) => {
+                    const href = buildWaLink(contact.number, waMsg);
+                    if (!href) return null;
+                    return (
+                      <Button
+                        key={contact.id}
+                        variant="outline"
+                        size="md"
+                        asChild
+                        className="w-full justify-between"
+                      >
+                        <a
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <MessageCircle
+                              className="h-4 w-4 text-[#15803D]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {contact.label}
+                              {contact.role ? ` — ${contact.role}` : ""}
+                            </span>
+                          </span>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {formatWhatsAppDisplay(contact.number)}
+                          </span>
+                        </a>
+                      </Button>
+                    );
+                  })}
+                  <p className="text-xs text-muted-foreground">
+                    {isEn
+                      ? `Replies during business hours (${settings.operatingHours})`
+                      : `Balasan pada jam kerja (${settings.operatingHours})`}
+                  </p>
                 </div>
               ) : null}
             </CardContent>

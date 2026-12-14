@@ -2,6 +2,12 @@ import { unstable_cache } from "next/cache";
 import { env, hasSupabaseEnv } from "@/lib/env";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { createPublicClient } from "@/lib/supabase/public";
+import {
+  DEFAULT_WHATSAPP_CONTACTS,
+  resolveActiveWhatsAppContacts,
+  type WhatsAppContact,
+} from "@/lib/whatsapp";
+import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 
 export type PublicSiteSettings = {
   companyLegalName: string;
@@ -10,6 +16,7 @@ export type PublicSiteSettings = {
   officeAddress: string;
   operatingHours: string;
   whatsappNumber: string;
+  whatsappContacts: WhatsAppContact[];
   trustMetrics: {
     slaResponse: string;
     unitCapacity: string;
@@ -23,7 +30,8 @@ const FALLBACK_PUBLIC_SETTINGS: PublicSiteSettings = {
   phoneDisplay: SITE_CONFIG.phoneDisplay,
   officeAddress: SITE_CONFIG.officeAddress,
   operatingHours: SITE_CONFIG.operatingHours,
-  whatsappNumber: env.whatsappNumber,
+  whatsappNumber: DEFAULT_WHATSAPP_CONTACTS[0]?.number ?? env.whatsappNumber,
+  whatsappContacts: [...DEFAULT_WHATSAPP_CONTACTS],
   trustMetrics: {
     slaResponse: SITE_CONFIG.trustMetrics[0].value,
     unitCapacity: SITE_CONFIG.trustMetrics[1].value,
@@ -43,20 +51,41 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
 
     if (error || !data) return FALLBACK_PUBLIC_SETTINGS;
 
-    const map = new Map<string, Record<string, unknown>>();
+    const map = new Map<string, unknown>();
     for (const row of data) {
-      if (row.value && typeof row.value === "object" && !Array.isArray(row.value)) {
-        map.set(row.key, row.value as Record<string, unknown>);
+      map.set(row.key, row.value);
+    }
+
+    const asRecord = (val: unknown): Record<string, unknown> | undefined =>
+      val && typeof val === "object" && !Array.isArray(val)
+        ? (val as Record<string, unknown>)
+        : undefined;
+
+    const cp = asRecord(map.get("company_profile"));
+    const tm = asRecord(map.get("trust_metrics"));
+    const rawWaContacts = map.get("whatsapp_contacts");
+
+    let configuredContacts: WhatsAppContact[] | undefined;
+    if (Array.isArray(rawWaContacts)) {
+      const parsed = whatsappContactsSchema.safeParse(rawWaContacts);
+      if (parsed.success) {
+        configuredContacts = parsed.data;
       }
     }
 
-    const cp = map.get("company_profile");
-    const tm = map.get("trust_metrics");
+    const activeContacts = resolveActiveWhatsAppContacts(
+      configuredContacts,
+      env.whatsappNumber
+    );
 
     const strOr = (obj: Record<string, unknown> | undefined, k: string, fb: string) => {
       const v = obj?.[k];
       return typeof v === "string" && v.trim().length > 0 ? v.trim() : fb;
     };
+
+    const primaryWa =
+      activeContacts[0]?.number ??
+      strOr(cp, "whatsappNumber", FALLBACK_PUBLIC_SETTINGS.whatsappNumber);
 
     return {
       companyLegalName: strOr(cp, "companyLegalName", FALLBACK_PUBLIC_SETTINGS.companyLegalName),
@@ -64,7 +93,8 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
       phoneDisplay: strOr(cp, "phoneDisplay", FALLBACK_PUBLIC_SETTINGS.phoneDisplay),
       officeAddress: strOr(cp, "officeAddress", FALLBACK_PUBLIC_SETTINGS.officeAddress),
       operatingHours: strOr(cp, "operatingHours", FALLBACK_PUBLIC_SETTINGS.operatingHours),
-      whatsappNumber: strOr(cp, "whatsappNumber", FALLBACK_PUBLIC_SETTINGS.whatsappNumber),
+      whatsappNumber: primaryWa,
+      whatsappContacts: activeContacts,
       trustMetrics: {
         slaResponse: strOr(tm, "slaResponse", FALLBACK_PUBLIC_SETTINGS.trustMetrics.slaResponse),
         unitCapacity: strOr(tm, "unitCapacity", FALLBACK_PUBLIC_SETTINGS.trustMetrics.unitCapacity),
