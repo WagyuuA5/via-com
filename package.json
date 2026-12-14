@@ -6,9 +6,16 @@
     "node": ">=22.0.0 <25.0.0"
   },
   "scripts": {
-    "dev": "node scripts/with-env.mjs NEXT_DIST_DIR=.next -- next dev",
-    "dev:two-host": "node scripts/with-env.mjs NEXT_DIST_DIR=.next PUBLIC_HOST=localhost:3000 ADMIN_HOST=admin.localhost:3000 -- next dev",
+    "dev": "node scripts/with-env.mjs NEXT_DIST_DIR=.next -- next dev --turbopack",
+    "dev:fast": "node scripts/with-env.mjs NEXT_DIST_DIR=.next -- next dev --turbopack",
+    "dev:webpack": "node scripts/with-env.mjs NEXT_DIST_DIR=.next -- next dev",
+    "dev:two-host": "node scripts/with-env.mjs NEXT_DIST_DIR=.next PUBLIC_HOST=localhost:3000 ADMIN_HOST=admin.localhost:3000 -- next dev --turbopack",
+    "dev:fast:two-host": "node scripts/with-env.mjs NEXT_DIST_DIR=.next PUBLIC_HOST=localhost:3000 ADMIN_HOST=admin.localhost:3000 -- next dev --turbopack",
+    "dev:webpack:two-host": "node scripts/with-env.mjs NEXT_DIST_DIR=.next PUBLIC_HOST=localhost:3000 ADMIN_HOST=admin.localhost:3000 -- next dev",
+    "dev:prewarm": "node scripts/dev-prewarm.mjs",
+    "dev:timing": "node scripts/dev-timing.mjs",
     "dev:smoke": "node scripts/dev-smoke.mjs",
+    "dev:smoke:fast": "node scripts/dev-smoke.mjs --turbopack",
     "doctor": "node scripts/dev-doctor.mjs",
     "clean": "node scripts/dev-clean.mjs",
     "build": "node scripts/with-env.mjs NEXT_DIST_DIR?=.next-build -- next build",

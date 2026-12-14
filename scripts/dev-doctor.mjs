@@ -224,11 +224,11 @@ function checkDisk(label, targetPath) {
     const freeGB = freeBytes / (1024 ** 3);
     const rootLabel = path.parse(path.resolve(targetPath)).root || targetPath;
 
-    if (freeGB < 0.5) {
+    if (freeGB < 2) {
       addRow(
         label,
         "GAGAL",
-        `${rootLabel} tersisa ${freeGB.toFixed(2)} GB (< 0.5 GB)`,
+        `${rootLabel} tersisa ${freeGB.toFixed(2)} GB (< 2 GB)`,
         `Kosongkan ruang pada ${rootLabel} minimal 5 GB (atau alihkan TEMP ke drive longgar)`
       );
     } else if (freeGB < 5) {
@@ -241,6 +241,7 @@ function checkDisk(label, targetPath) {
     } else {
       addRow(label, "OK", `${rootLabel} tersisa ${freeGB.toFixed(2)} GB`, "-");
     }
+    return { rootLabel, freeGB };
   } catch (err) {
     addRow(
       label,
@@ -248,11 +249,60 @@ function checkDisk(label, targetPath) {
       `Tidak dapat membaca statfs (${err instanceof Error ? err.message : String(err)})`,
       "Periksa ruang disk secara manual"
     );
+    return { rootLabel: "", freeGB: null };
   }
 }
 
-checkDisk("Disk Proyek", cwd);
-checkDisk("Disk TEMP", os.tmpdir());
+const projectDisk = checkDisk("Disk Proyek", cwd);
+const tempDir = os.tmpdir();
+const tempDisk = checkDisk("Disk TEMP", tempDir);
+
+// 5b. Cek apakah TEMP/TMP mengarah ke C: yang hampir penuh sementara drive proyek berbeda & longgar
+if (
+  process.platform === "win32" &&
+  tempDisk.rootLabel.toUpperCase().startsWith("C:") &&
+  tempDisk.freeGB !== null &&
+  tempDisk.freeGB < 5 &&
+  projectDisk.rootLabel &&
+  !projectDisk.rootLabel.toUpperCase().startsWith("C:") &&
+  (projectDisk.freeGB ?? 0) >= 10
+) {
+  addRow(
+    "Arah TEMP/TMP",
+    "PERINGATAN",
+    `TEMP (${tempDir}) berada di ${tempDisk.rootLabel} (${tempDisk.freeGB.toFixed(2)} GB), sedangkan ${projectDisk.rootLabel} longgar`,
+    `Jalankan: New-Item -ItemType Directory -Force ${projectDisk.rootLabel}Temp | Out-Null; $env:TEMP="${projectDisk.rootLabel}Temp"; $env:TMP="${projectDisk.rootLabel}Temp"`
+  );
+} else {
+  addRow("Arah TEMP/TMP", "OK", `TEMP=${tempDir}`, "-");
+}
+
+// 5c. Deteksi Console Ninja (NODE_OPTIONS / env terkait)
+const nodeOptions = process.env.NODE_OPTIONS ?? "";
+const ninjaEnvKeys = Object.keys(process.env).filter((k) =>
+  /console.?ninja|wallaby/i.test(k)
+);
+const hasNinjaInNodeOptions = /console.?ninja|wallaby/i.test(nodeOptions);
+if (hasNinjaInNodeOptions || ninjaEnvKeys.length > 0) {
+  addRow(
+    "Console Ninja",
+    "PERINGATAN",
+    `Terdeteksi (${hasNinjaInNodeOptions ? "NODE_OPTIONS" : ninjaEnvKeys.join(", ")})`,
+    "Nonaktifkan ekstensi Console Ninja untuk workspace ini (Disable Workspace) agar tidak memperlambat & mengunci .next"
+  );
+} else {
+  addRow("Console Ninja", "OK", "Tidak terdeteksi di NODE_OPTIONS / env", "-");
+}
+
+// 5d. Saran pengecualian Windows Defender pada Windows
+if (process.platform === "win32") {
+  addRow(
+    "Windows Defender",
+    "OK",
+    "Pastikan folder proyek (.next, .next-*, node_modules) dikecualikan dari pemindaian real-time",
+    "Windows Security > Virus & threat protection > Exclusions > tambahkan folder proyek"
+  );
+}
 
 // 6. Mode host vs mode jalur (ADMIN_HOST / PUBLIC_HOST)
 const adminHost = (process.env.ADMIN_HOST ?? envMap.get("ADMIN_HOST") ?? "").trim();

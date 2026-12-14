@@ -18,7 +18,8 @@ import net from "node:net";
 import path from "node:path";
 
 const PORT = Number(process.env.DEV_SMOKE_PORT || "3100");
-const DIST_DIR = ".next-dev-smoke";
+const useTurbopack = process.argv.includes("--turbopack");
+const DIST_DIR = useTurbopack ? ".next-dev-smoke-turbo" : ".next-dev-smoke";
 const isWin = process.platform === "win32";
 const isFresh = process.argv.includes("--fresh");
 const cwd = process.cwd();
@@ -133,9 +134,12 @@ function startDevServer(extraEnv) {
   };
 
   const logs = [];
+  const nextArgs = [NEXT_BIN, "dev", "-p", String(PORT)];
+  if (useTurbopack) nextArgs.push("--turbopack");
+
   const child = spawn(
     process.execPath,
-    [NEXT_BIN, "dev", "-p", String(PORT)],
+    nextArgs,
     {
       stdio: ["ignore", "pipe", "pipe"],
       env,
@@ -162,7 +166,9 @@ const cacheMode = isFresh
     ? "HANGAT (distDir sudah ada)"
     : "DINGIN (distDir belum ada)";
 
-console.log(`=== V-com.id Dev Smoke Test (port=${PORT}, distDir=${DIST_DIR}, cache=${cacheMode}) ===`);
+console.log(
+  `=== V-com.id Dev Smoke Test (mode=${useTurbopack ? "turbopack" : "webpack"}, port=${PORT}, distDir=${DIST_DIR}, cache=${cacheMode}) ===`
+);
 
 if (isFresh && fs.existsSync(distPath)) {
   fs.rmSync(distPath, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 });

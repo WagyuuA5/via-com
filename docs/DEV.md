@@ -6,6 +6,8 @@ Panduan ringkas satu halaman untuk menjaga server pengembangan (`next dev`) V-co
 
 ## 1. Menjalankan Server Dev
 
+Mulai Fase 11 (Bagian 0), `npm run dev` dan `npm run dev:two-host` menggunakan **Turbopack (`--turbopack`)** secara bawaan setelah lulus seluruh uji `dev:smoke` (15/15 PASS) dan terbukti 9x–24x lebih cepat. Varian webpack lama tetap tersedia via `npm run dev:webpack` dan `npm run dev:webpack:two-host`.
+
 - **Mode jalur (default, admin di `/admin`):**
   ```powershell
   npm run dev
@@ -18,6 +20,12 @@ Panduan ringkas satu halaman untuk menjaga server pengembangan (`next dev`) V-co
   Menjalankan dev dengan `PUBLIC_HOST=localhost:3000` dan `ADMIN_HOST=admin.localhost:3000`.
   - Publik: `http://localhost:3000` (`/admin` mengembalikan **404**).
   - Admin: `http://admin.localhost:3000` (URL bersih `/`, `/login`, `/produk`, dst.).
+- **Prewarm rute utama (opsional setelah dev hidup):**
+  ```powershell
+  npm run dev:prewarm
+  # atau dengan mode dua host:
+  npm run dev:prewarm -- --two-host
+  ```
 
 ---
 
@@ -68,3 +76,45 @@ Galat `Caching failed for pack ... rename ... pack.gz_` atau kegagalan Chromium 
    New-Item -ItemType Directory -Force D:\Temp | Out-Null
    $env:TEMP = "D:\Temp"; $env:TMP = "D:\Temp"
    ```
+
+---
+
+## 6. Benchmark Kecepatan Dev (Sebelum vs Sesudah Bagian 0)
+
+Diukur menggunakan `scripts/dev-timing.mjs` (port terpisah `3105`, cache dingin `distDir` dihapus sebelum mulai):
+
+### A. Waktu Kompilasi & Respons Dev
+
+| Metrik / Rute | Sebelum (`next dev` webpack) | Sesudah (`dev:fast` Turbopack + Bagian 0.3) | Perbaikan |
+|---|---:|---:|---:|
+| **Ready** | 10.9s (wall 22.084 ms) | **2.9s (wall 6.184 ms)** | 3,6x lebih cepat |
+| **Peringatan "Serializing big strings"** | 2 | **0** | Hilang |
+| `/` dingin / hangat | 30.870 ms (1.294 mod) / 13.999 ms | **8.200 ms / 940 ms** | 3,8x / 14,9x |
+| `/en` dingin / hangat | 9.714 ms / 12.932 ms | **984 ms / 860 ms** | 9,9x / 15,0x |
+| `/sewa` dingin / hangat | 58.349 ms (1.457 mod) / 15.008 ms | **3.237 ms / 909 ms** | 18,0x / 16,5x |
+| `/sewa/<slug>` dingin / hangat | 39.072 ms (1.434 mod) / 15.609 ms | **2.887 ms / 652 ms** | 13,5x / 23,9x |
+| `/penawaran` dingin / hangat | 29.025 ms (1.828 mod) / 11.114 ms | **2.398 ms / 468 ms** | 12,1x / 23,7x |
+| `/blog` dingin / hangat | 12.680 ms (1.837 mod) / 9.239 ms | **2.245 ms / 516 ms** | 5,6x / 17,9x |
+| `/pengantaran` dingin / hangat | 32.125 ms (1.870 mod) / 12.700 ms | **2.625 ms / 606 ms** | 12,2x / 21,0x |
+| **Total suite 7 rute** | 5m 32s | **36s** | **9,2x lebih cepat** |
+
+### B. Ukuran Payload Pesan i18n ke Klien (`NextIntlClientProvider`)
+
+`src/messages/{id,en}.json` dipecah menjadi berkas per namespace (`src/messages/{id,en}/<ns>.json`) dan hanya namespace yang dibutuhkan komponen klien pada rute tersebut yang dikirim ke browser:
+
+| Rute | Sebelum (byte, ID / EN) | Sesudah (byte, ID / EN) | Pengurangan |
+|---|---:|---:|---:|
+| `/` & `/en` (Beranda & halaman statis) | 40.235 / 38.295 | **2.007 / 1.884** | **-95%** |
+| `/sewa`, `/beli`, detail produk | 40.235 / 38.295 | **4.128 / 3.938** | **-90%** |
+| `/pengantaran` | 40.235 / 38.295 | **7.870 / 7.467** | **-80%** |
+| `/penawaran` | 40.235 / 38.295 | **13.547 / 12.873** | **-66%** |
+| `/admin/**` | 40.235 | **733** | **-98%** |
+
+Seluruh 141 rute publik tetap berstatus SSG (`●`) pada `npm run build`, dan `/penawaran` tetap `117 kB` (< 160 kB).
+
+---
+
+## 7. Kapan Memakai `dev` vs `build + start`
+
+- **Gunakan `npm run dev` (Turbopack):** saat menulis kode harian, mengecek perubahan tampilan (HMR), dan debug cepat.
+- **Gunakan `npm run build && npm run start`:** untuk audit performa (CLS/LCP/jank/Lighthouse), pengukuran ukuran bundel (`First Load JS`), uji E2E produksi, atau verifikasi akhir sebelum rilis. Jangan menilai performa produksi dari `next dev`.
