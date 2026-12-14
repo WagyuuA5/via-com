@@ -76,6 +76,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Konten & Analitik",
     items: [
+      { label: "Konten Situs", href: "/konten", icon: FileText },
       { label: "Blog CMS", href: "/blog", icon: BookOpen },
       { label: "Pengguna & Peran", href: "/pengguna", icon: Users },
       { label: "Laporan", href: "/laporan", icon: BarChart3 },

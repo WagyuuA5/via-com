@@ -5,6 +5,25 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added & Improved (Phase 11: Dev Speed, Customer Motion, Unified WhatsApp & Site Content CMS)
+- **Dev Speed & Payload Optimization (Part 0)**:
+  - Split `src/messages/{id,en}.json` into 15 per-namespace files under `src/messages/{id,en}/*.json` with route-scoped `ClientMessagesProvider` (reducing client message payload on `/` by ~95% and on `/admin` by ~98%).
+  - Lazy-loaded non-initial UI sheets/menus/switchers (`CartMiniSheet`, `UserMobileMenu`, `LocaleSwitcher`, `WhatsAppContactPicker`, `AnnouncementBar`) and enabled `experimental.optimizePackageImports`.
+  - Promoted Turbopack (`next dev --turbopack`) to default `npm run dev` / `npm run dev:two-host` (keeping `dev:webpack` fallback) after benchmark verification via `scripts/dev-timing.mjs` (Ready 2.9s vs 10.9s; cold `/` 8.2s vs 30.9s; warm `/` 940ms vs 14.0s).
+  - Added `npm run dev:prewarm` (`scripts/dev-prewarm.mjs`) and upgraded `npm run doctor` (disk `<2 GB` FAIL / `<5 GB` WARN, TEMP-on-C: check, Console Ninja detection, Windows Defender guidance).
+- **Customer-Only Motion System & Skeletons (Phase 11A)**:
+  - Added centralized motion tokens in `src/styles/motion.css` (imported only in customer layout; 0 bytes added to `/admin` bundle) and lightweight components under `src/components/motion/` (`MotionProvider` with reduced-motion & `lite` hardware detection, `Reveal`, `RevealGroup`, `CountUp`, `Marquee`, `ScrollHeader`, `ScrollProgress`, `RouteProgress`, `SuccessCheck`).
+  - Added layout-matching `loading.tsx` skeletons across customer routes and mobile 4× CPU performance budget test suite (`tests/perf/motion-budget.spec.ts`, `docs/MOTION.md`).
+  - Removed accidental `zod` client import in `src/features/rfq/utils.ts`, dropping `/penawaran` First Load JS to `135 kB` (`< 160 kB` target).
+- **Unified Click-to-Chat WhatsApp (Phase 11B)**:
+  - Created pure client-safe `src/lib/whatsapp.ts` and server Zod schema `src/lib/whatsapp-schema.ts` with Admin 1 (`+62 856-9454-0860`) and Admin 2 (`+62 857-1111-7108`) defaults.
+  - Replaced scattered manual `wa.me` links with unified `WhatsAppContactButton` + accessible `WhatsAppContactPicker` (popover/bottom sheet, `localStorage` last-contact memory, no-JS fallback to `/kontak`, Organization `contactPoint` JSON-LD).
+  - Applied migration `0032_whatsapp_setting.sql` (`app_settings.whatsapp_contacts`) and added admin management UI in `/admin/pengaturan`.
+- **Site Content CMS (Phase 11C)**:
+  - Applied migrations `0033`–`0034d`: `site_content_blocks` (`home_hero`, `announcement_bar`), `faqs`, `client_logos`, `testimonials` (DB-enforced `consent_confirmed`), `products.is_featured`/`featured_order`, `site-assets` bucket (PNG/JPG/WebP <= 2 MB, SVG blocked), 8 `SECURITY DEFINER` admin RPCs, separated `TO anon` / `TO authenticated` RLS policies, and 16-assertion RLS test `16_site_content.sql`.
+  - Connected customer pages to tagged cache (`getPublicSiteContent`, `revalidateTag("site-content")`) with automatic ID fallback and hidden empty client/testimonial slots.
+  - Built `/admin/konten` (no animations, protected by `requireAdmin()`, 51/51 admin Server Actions, 68/68 RPC coverage) and added informative hero check in `/admin/peluncuran`.
+
 ### Fixed & Improved (Dev Environment Stability & Manual Audit Tooling)
 - **Isolated Next.js Build Directories**: `next.config.ts` reads `NEXT_DIST_DIR` (default `.next`); cross-platform wrapper `scripts/with-env.mjs` keeps `npm run dev` / `npm run dev:two-host` strictly on `.next` while isolating `build`/`start` (`.next-build`), `test:e2e`/`test:e2e:public` (`.next-e2e`), `test:e2e:two-host` (`.next-e2e-host`), and `dev:smoke` (`.next-dev-smoke`). Added `.next-*` to `.gitignore`, ESLint, and TypeScript exclusions.
 - **Managed Playwright WebServer**: `playwright.config.ts` + `scripts/playwright-webserver.mjs` start isolated builds with port-availability checks, `reuseExistingServer: false`, and full Windows process-tree teardown (`taskkill /T /F`) on pass or failure.

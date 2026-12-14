@@ -1,12 +1,24 @@
 import { Link } from "@/lib/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight, CheckCircle2, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import type { AppLocale } from "@/lib/constants";
+import { getPublicSiteContent } from "@/lib/site-content";
 
 export async function HeroSection() {
-  const t = await getTranslations("home");
+  const locale = (await getLocale()) as AppLocale;
+  const [t, content] = await Promise.all([
+    getTranslations("home"),
+    getPublicSiteContent(locale),
+  ]);
+
+  const hero = content.homeHero;
+  const headline = hero?.headline?.trim() || t("heroTitle");
+  const subheadline = hero?.subheadline?.trim() || t("heroSubtitle");
+  const primaryCta = hero?.primary_cta_label?.trim() || t("heroPrimaryCta");
+  const secondaryCta = hero?.secondary_cta_label?.trim() || t("heroSecondaryCta");
 
   const highlights = [
     t("heroVisualItems.qc"),
@@ -20,18 +32,16 @@ export async function HeroSection() {
         <div className="space-y-6 lg:col-span-7">
           <Badge>{t("heroBadge")}</Badge>
 
-          <h1 className="vcom-h1 font-bold text-foreground">
-            {t("heroTitle")}
-          </h1>
+          <h1 className="vcom-h1 font-bold text-foreground">{headline}</h1>
 
           <p className="vcom-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t("heroSubtitle")}
+            {subheadline}
           </p>
 
           <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
             <Button variant="primary" size="lg" asChild>
               <Link href="/penawaran">
-                <span>{t("heroPrimaryCta")}</span>
+                <span>{primaryCta}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
@@ -39,7 +49,7 @@ export async function HeroSection() {
             <Button variant="outline" size="lg" asChild>
               <Link href="/beli">
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                <span>{t("heroSecondaryCta")}</span>
+                <span>{secondaryCta}</span>
               </Link>
             </Button>
           </div>

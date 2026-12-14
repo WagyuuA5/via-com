@@ -186,3 +186,14 @@ WHERE id = (
 - **Peran:** Tetap hanya `'user'` dan `'admin'`. Peran staf terbatas (mis. teknisi, keuangan) dicatat sebagai pengembangan masa depan.
 - **Keterbatasan Anonimisasi Tanpa `SUPABASE_SERVICE_ROLE_KEY`:** `admin_anonymize_user` membersihkan PII pada `profiles`, `addresses`, `orders.address_snapshot` (disisakan tingkat kota/provinsi agar catatan keuangan tetap sah), `service_tickets`, `rfq`, dan mengembalikan path storage untuk dihapus oleh Server Action. Pencabutan login / pengubahan email pada `auth.users` **tidak** dilakukan dari kode aplikasi agar tidak memerlukan `service_role` key; untuk pra-launch perlu keputusan apakah dijalankan lewat prosedur manual Supabase Auth Dashboard atau Edge Function terisolasi (Fase 10).
 - **Penjadwalan Blog:** Policy publik `posts` memfilter `status = 'published' AND published_at <= now()`. Setiap penyimpanan/hapus lewat CMS memanggil `revalidatePath` untuk `/id/blog`, `/en/blog`, halaman detail, dan `/sitemap.xml`. Untuk artikel terjadwal di masa depan, halaman daftar/detail blog dapat direvalidasi otomatis melalui ISR `revalidate` periodik atau klik simpan ulang saat waktu terbit tiba.
+
+## Migration Fase 11 (WhatsApp & Konten Situs)
+
+| Migration | Isi |
+| --- | --- |
+| `0032_whatsapp_setting.sql` | Memperluas `app_settings_allowed_keys_chk` & `admin_set_setting` dengan kunci publik `whatsapp_contacts` serta seed awal Admin 1 & Admin 2. |
+| `0033_site_content_tables.sql` | Membuat tabel `site_content_blocks` (whitelist kunci `home_hero`, `announcement_bar`), `faqs`, `client_logos`, `testimonials` (constraint `consent_confirmed = true` untuk `is_active = true`), kolom `products.is_featured` & `products.featured_order`, serta bucket publik `site-assets` (PNG/JPG/WebP, maks 2 MB, SVG ditolak). |
+| `0034_site_content_rpcs.sql` | Menambahkan 8 RPC `SECURITY DEFINER` (`SET search_path = ''`, `is_admin()`, audit log): `admin_upsert_site_content_block`, `admin_upsert_faq`, `admin_archive_faq`, `admin_upsert_client_logo`, `admin_archive_client_logo`, `admin_upsert_testimonial`, `admin_archive_testimonial`, `admin_set_product_featured`. |
+| `0034d_fix_anon_select_policies.sql` | Memisahkan policy `SELECT` `TO anon` (hanya baris aktif tanpa `is_admin()`) dan `TO authenticated` agar peran `anon` tidak terkena `42501 permission denied for function is_admin`. |
+
+Cakupan tes RLS tambahan: `supabase/tests/rls/16_site_content.sql` (16 asersi rollback-safe: baca anon hanya baris aktif/consent, tolak tulis non-admin, consent wajib, whitelist kunci, urutan & arsip, audit log, tolak MFA `aal1`).

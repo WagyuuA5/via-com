@@ -10,9 +10,9 @@
 | Publik (ID & EN + dev util) | 19 |
 | Akun (Login Diperlukan, ID & EN) | 16 |
 | Auth (Pelanggan & Host Admin) | 7 |
-| Admin (Host Admin & Mode Jalur) | 32 |
+| Admin (Host Admin & Mode Jalur) | 33 |
 | API | 3 |
-| **Total** | **77** |
+| **Total** | **78** |
 
 ---
 
@@ -92,6 +92,7 @@
 | `/admin/garansi` | http://localhost:3000/admin/garansi (mode jalur; 404 pada mode host) | http://admin.localhost:3000/garansi | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Garansi Perangkat | `src/app/(admin)/admin/garansi/page.tsx` |
 | `/admin/kategori` | http://localhost:3000/admin/kategori (mode jalur; 404 pada mode host) | http://admin.localhost:3000/kategori | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Kategori Produk | `src/app/(admin)/admin/kategori/page.tsx` |
 | `/admin/keamanan` | http://localhost:3000/admin/keamanan (mode jalur; 404 pada mode host) | http://admin.localhost:3000/keamanan | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Keamanan & MFA TOTP | `src/app/(admin)/admin/keamanan/page.tsx` |
+| `/admin/konten` | http://localhost:3000/admin/konten (mode jalur; 404 pada mode host) | http://admin.localhost:3000/konten | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — konten | `src/app/(admin)/admin/konten/page.tsx` |
 | `/admin/laporan` | http://localhost:3000/admin/laporan (mode jalur; 404 pada mode host) | http://admin.localhost:3000/laporan | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Laporan & Ekspor CSV | `src/app/(admin)/admin/laporan/page.tsx` |
 | `/admin/log-audit` | http://localhost:3000/admin/log-audit (mode jalur; 404 pada mode host) | http://admin.localhost:3000/log-audit | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Log Audit | `src/app/(admin)/admin/log-audit/page.tsx` |
 | `/admin` | http://localhost:3000/admin (mode jalur; 404 pada mode host) | http://admin.localhost:3000/ | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Dasbor Ringkasan | `src/app/(admin)/admin/page.tsx` |

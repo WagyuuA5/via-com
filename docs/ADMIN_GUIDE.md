@@ -118,3 +118,25 @@ Panduan langkah demi langkah (SOP) bagi tim operasional V-com.id untuk mengelola
 - **Kesiapan Peluncuran (`/admin/peluncuran`)**: Periksa status data perusahaan, rekening bank, pengguna admin, dan konten demo sebelum go-live.
 - **Pengaturan (`/admin/pengaturan`)**: Isi identitas perusahaan, nomor WhatsApp, rekening bank transfer, jam operasional, alamat kantor, serta daftar email staf notifikasi.
 - **Log Audit (`/admin/log-audit`)**: Riwayat aksi sensitif admin yang bersifat baca-saja (*append-only*).
+
+## 11. Konten Situs (`/admin/konten`)
+
+Modul **Konten Situs** memungkinkan admin mengubah tampilan beranda dan FAQ pelanggan tanpa mengubah kode atau build ulang:
+
+- **Banner Pengumuman (`announcement_bar`)**: Aktif/nonaktif, teks, tautan opsional, serta jendela waktu (`starts_at` / `ends_at`). Banner hanya tampil di situs pelanggan selama aktif dan berada dalam jendela waktu, dan dapat ditutup oleh pengunjung.
+- **Hero Beranda (`home_hero`)**: Mengatur judul, subjudul, label tombol CTA utama & sekunder (ID & EN). Bila terjemahan EN belum diisi, situs pelanggan otomatis menampilkan versi ID dan panel admin menampilkan peringatan "EN belum diisi".
+- **FAQ (`faqs`)**: Dikelola per grup (`home`, `delivery`, `service`, `warranty`, `rental`) dan bahasa (`id`/`en`) dengan urutan (`sort_order`) dan status aktif. Daftar FAQ di situs publik otomatis menggantikan daftar bawaan dan membentuk JSON-LD `FAQPage` hanya dari item yang tampil.
+- **Logo Klien (`client_logos`)**: Unggah logo PNG/JPG/WebP (SVG dilarang, maks 2 MB) ke bucket `site-assets`. Bagian logo klien di beranda otomatis disembunyikan bila belum ada logo aktif.
+- **Testimoni (`testimonials`)**: Wajib mencentang konfirmasi persetujuan (`consent_confirmed = true`) agar dapat diaktifkan (ditegakkan sampai constraint database).
+- **Produk Unggulan (`products.is_featured` & `featured_order`)**: Menentukan produk yang tampil lebih dulu di beranda; cadangan ke produk aktif terbaru.
+
+Setiap penyimpanan otomatis memanggil `revalidateTag("site-content")` sehingga halaman publik terbarui tanpa build ulang, serta mencatat jejak ke `audit_logs`.
+
+## 12. Kontak WhatsApp (`/admin/pengaturan`)
+
+Pengaturan **Kontak WhatsApp** menyimpan daftar kontak click-to-chat (`https://wa.me/<nomor>?text=<pesan>`) pada `app_settings.whatsapp_contacts` (maksimal 5 kontak aktif):
+
+- Cadangan awal: **Admin 1** (`+62 856-9454-0860`) dan **Admin 2** (`+62 857-1111-7108`).
+- Bila **2+ kontak aktif**, tombol WhatsApp di situs pelanggan membuka pilihan kontak (popover di desktop, bottom sheet di HP). Bila **1 kontak aktif**, tombol langsung membuka WhatsApp. Bila **0 kontak aktif**, FAB disembunyikan dan tombol inline mengarah ke `/kontak`.
+- Gunakan tombol **Uji buka WhatsApp** untuk memverifikasi nomor dan pesan sebelum menyimpan. Perubahan otomatis merevalidasi halaman publik dan dicatat di log audit.
+- **Catatan Peta Jalan (Pasca-Launch)**: Integrasi saat ini adalah click-to-chat tanpa biaya pesan dan tanpa skrip pihak ketiga. Untuk pesan otomatis/templat via **WhatsApp Business API**, diperlukan verifikasi bisnis Meta, webhook, dan biaya per percakapan sesuai ketentuan resmi Meta.

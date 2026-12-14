@@ -81,7 +81,23 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
     Boolean((process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim()) &&
     Boolean((process.env.TURNSTILE_SECRET_KEY ?? "").trim());
 
+  // Cek informatif konten hero di site_content_blocks (bagian klien/testimoni kosong tidak perlu peringatan)
+  const { data: heroRows } = await supabase
+    .from("site_content_blocks" as never)
+    .select("locale")
+    .eq("key", "home_hero");
+  const heroCustomized = Array.isArray(heroRows) && heroRows.length > 0;
+
   const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "site_content_hero",
+      label: "Konten Hero & Pengumuman Situs (/admin/konten)",
+      status: heroCustomized ? "ok" : "warn",
+      detail: heroCustomized
+        ? "Hero beranda sudah disesuaikan di CMS Konten Situs."
+        : "Informatif: hero beranda masih memakai teks bawaan; dapat disesuaikan kapan saja di Konten Situs.",
+      fix_path: adminPath("/konten"),
+    },
     {
       key: "env_admin_host",
       label: "Pemisahan host admin (ADMIN_HOST aktif, bukan mode path)",

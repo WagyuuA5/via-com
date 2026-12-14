@@ -31,10 +31,12 @@ export async function getFeaturedProducts(
     const { data, error } = await supabase
       .from("products")
       .select(
-        "id, slug, name, brand, images, specs, is_for_sale, is_for_rent, sale_price, rental_items(price_per_month)"
+        "id, slug, name, brand, images, specs, is_for_sale, is_for_rent, sale_price, is_featured, featured_order, rental_items(price_per_month)"
       )
       .eq("is_active", true)
-      .order("created_at", { ascending: true })
+      .order("is_featured", { ascending: false })
+      .order("featured_order", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false })
       .limit(limit);
 
     if (error || !data) return [];
