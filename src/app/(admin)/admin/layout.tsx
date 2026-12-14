@@ -4,8 +4,11 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminSurfaceProvider } from "@/components/admin/admin-surface-context";
 import { requireAdmin } from "@/features/admin/guard";
 import { BRAND } from "@/lib/constants";
+import {
+  ADMIN_CLIENT_NAMESPACES,
+  loadNamespaceMessages,
+} from "@/lib/i18n/messages";
 import { getAdminMode } from "@/lib/surface";
-import idMessages from "@/messages/id.json";
 
 export const metadata: Metadata = {
   title: {
@@ -29,9 +32,13 @@ export default async function AdminLayout({
   // Setiap halaman & Server Action lain memanggil requireAdmin() penuh (menolak AAL1 bila admin_mfa_required = true).
   const ctx = await requireAdmin({ allowAal1ForMfaPage: true });
   const adminMode = getAdminMode();
+  const adminMessages = await loadNamespaceMessages(
+    "id",
+    ADMIN_CLIENT_NAMESPACES
+  );
 
   return (
-    <NextIntlClientProvider locale="id" messages={idMessages}>
+    <NextIntlClientProvider locale="id" messages={adminMessages}>
       <AdminSurfaceProvider mode={adminMode}>
         <AdminShell
           adminName={ctx.fullName}

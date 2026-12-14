@@ -1,0 +1,16 @@
+{
+  "home": "Home",
+  "catalog": "Catalog",
+  "rent": "Rent",
+  "buy": "Buy",
+  "delivery": "Delivery",
+  "service": "Service",
+  "warranty": "Warranty",
+  "contact": "Contact",
+  "rfq": "Quote",
+  "account": "Account",
+  "login": "Sign In",
+  "openMenu": "Open navigation menu",
+  "closeMenu": "Close menu",
+  "switchLanguage": "Select language"
+}

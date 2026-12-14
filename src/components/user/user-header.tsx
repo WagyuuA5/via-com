@@ -1,22 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Link } from "@/lib/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Laptop, Menu, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { CartHeaderButton } from "@/features/cart/components/cart-header-button";
 import { LocaleSwitcher } from "./locale-switcher";
+
+const UserMobileMenu = dynamic(
+  () => import("./user-mobile-menu").then((m) => m.UserMobileMenu),
+  { ssr: false }
+);
 
 type UserHeaderProps = {
   isAuthenticated: boolean;
@@ -26,6 +24,7 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
@@ -105,67 +104,29 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
           </Button>
         </div>
 
-        {/* Mobile actions: keranjang + pemilih bahasa + Sheet menu */}
+        {/* Mobile actions: keranjang + pemilih bahasa + Sheet menu (lazy) */}
         <div className="flex items-center gap-2 lg:hidden">
           <CartHeaderButton />
           <LocaleSwitcher />
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label={t("nav.openMenu")}
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" closeLabel={t("nav.closeMenu")}>
-              <SheetHeader>
-                <SheetTitle>{t("common.brand")}</SheetTitle>
-              </SheetHeader>
-
-              <nav
-                aria-label="Navigasi mobile"
-                className="mt-4 flex flex-col gap-1"
-              >
-                {navLinks.map((item) => {
-                  const active =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
-                  return (
-                    <SheetClose asChild key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={cn(
-                          "flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-medium transition-colors",
-                          active
-                            ? "bg-surface-subtle font-semibold text-primary"
-                            : "text-foreground hover:bg-muted"
-                        )}
-                      >
-                        {item.label}
-                      </Link>
-                    </SheetClose>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-auto flex flex-col gap-2.5 border-t border-border pt-4">
-                <SheetClose asChild>
-                  <Button variant="primary" asChild className="w-full">
-                    <Link href="/penawaran">{t("common.requestQuote")}</Link>
-                  </Button>
-                </SheetClose>
-                <SheetClose asChild>
-                  <Button variant="outline" asChild className="w-full">
-                    <Link href={isAuthenticated ? "/akun" : "/login"}>
-                      {isAuthenticated ? t("nav.account") : t("nav.login")}
-                    </Link>
-                  </Button>
-                </SheetClose>
-              </div>
-            </SheetContent>
-          </Sheet>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={t("nav.openMenu")}
+            aria-expanded={mobileMenuOpen}
+            aria-haspopup="dialog"
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </Button>
+          {mobileMenuOpen ? (
+            <UserMobileMenu
+              open={mobileMenuOpen}
+              onOpenChange={setMobileMenuOpen}
+              navLinks={navLinks}
+              pathname={pathname}
+              isAuthenticated={isAuthenticated}
+            />
+          ) : null}
         </div>
       </div>
     </header>

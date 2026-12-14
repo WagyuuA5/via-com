@@ -6,17 +6,25 @@ import {
   LOCALE_COOKIE_NAME,
   type AppLocale,
 } from "@/lib/constants";
+import {
+  ADMIN_CLIENT_NAMESPACES,
+  loadAllMessages,
+  loadNamespaceMessages,
+} from "./messages";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const headerStore = await headers();
   const area = headerStore.get("x-vcom-area");
 
-  // Sisi admin selalu menggunakan Bahasa Indonesia di luar prefix.
+  // Sisi admin selalu menggunakan Bahasa Indonesia di luar prefix dan hanya memuat namespace admin.
   if (area === "admin") {
     return {
       locale: DEFAULT_LOCALE,
-      messages: (await import("@/messages/id.json")).default,
+      messages: await loadNamespaceMessages(
+        DEFAULT_LOCALE,
+        ADMIN_CLIENT_NAMESPACES
+      ),
     };
   }
 
@@ -35,6 +43,6 @@ export default getRequestConfig(async ({ requestLocale }) => {
 
   return {
     locale,
-    messages: (await import(`@/messages/${locale}.json`)).default,
+    messages: await loadAllMessages(locale),
   };
 });

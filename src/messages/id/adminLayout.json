@@ -1,0 +1,9 @@
+{
+  "brand": "V-com Admin",
+  "sidebarTitle": "Panel Admin",
+  "dashboard": "Dashboard",
+  "statusBadge": "Dilindungi Role Admin",
+  "placeholderTitle": "Kerangka V-com Admin Siap",
+  "placeholderDescription": "Akses ke /admin dilindungi middleware dan verifikasi role admin dari tabel profiles.",
+  "backToUser": "Kembali ke Situs V-com"
+}

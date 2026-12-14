@@ -45,16 +45,26 @@ describe("Technical SEO, sitemap builder, and i18n key parity", () => {
     expect(String(altEn.canonical)).toMatch(/\/en\/pengantaran$/);
   });
 
-  it("maintains 100% key parity between id.json and en.json", () => {
-    const idJson = JSON.parse(
-      fs.readFileSync(path.resolve(process.cwd(), "src/messages/id.json"), "utf8")
-    );
-    const enJson = JSON.parse(
-      fs.readFileSync(path.resolve(process.cwd(), "src/messages/en.json"), "utf8")
-    );
-    const idKeys = new Set(collectKeys(idJson));
-    const enKeys = new Set(collectKeys(enJson));
-    expect([...idKeys].filter((k) => !enKeys.has(k))).toEqual([]);
-    expect([...enKeys].filter((k) => !idKeys.has(k))).toEqual([]);
+  it("maintains 100% key parity across per-namespace id/ and en/ messages", () => {
+    const idDir = path.resolve(process.cwd(), "src/messages/id");
+    const enDir = path.resolve(process.cwd(), "src/messages/en");
+    const idFiles = fs
+      .readdirSync(idDir)
+      .filter((f) => f.endsWith(".json") && f !== "adminLayout.json")
+      .sort();
+    const enFiles = fs
+      .readdirSync(enDir)
+      .filter((f) => f.endsWith(".json") && f !== "adminLayout.json")
+      .sort();
+    expect(idFiles).toEqual(enFiles);
+
+    for (const file of idFiles) {
+      const idJson = JSON.parse(fs.readFileSync(path.join(idDir, file), "utf8"));
+      const enJson = JSON.parse(fs.readFileSync(path.join(enDir, file), "utf8"));
+      const idKeys = new Set(collectKeys(idJson));
+      const enKeys = new Set(collectKeys(enJson));
+      expect([...idKeys].filter((k) => !enKeys.has(k))).toEqual([]);
+      expect([...enKeys].filter((k) => !idKeys.has(k))).toEqual([]);
+    }
   });
 });

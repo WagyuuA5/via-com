@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { RfqWizardLoader } from "@/features/rfq/components/rfq-wizard-loader";
 import {
@@ -48,23 +49,25 @@ export default async function PenawaranPage({
           </p>
         </header>
 
-        <RfqWizardLoader
-          products={products}
-          cities={cities}
-          initialProductSlug={initialProductSlug}
-          isAuthenticated={Boolean(user)}
-          whatsappNumber={settings.whatsappNumber}
-          prefill={
-            user
-              ? {
-                  companyName: profile?.company_name,
-                  contactName: profile?.full_name,
-                  contactEmail: user.email,
-                  contactPhone: profile?.phone,
-                }
-              : undefined
-          }
-        />
+        <ClientMessagesProvider namespaces={["rfq", "delivery"]}>
+          <RfqWizardLoader
+            products={products}
+            cities={cities}
+            initialProductSlug={initialProductSlug}
+            isAuthenticated={Boolean(user)}
+            whatsappNumber={settings.whatsappNumber}
+            prefill={
+              user
+                ? {
+                    companyName: profile?.company_name,
+                    contactName: profile?.full_name,
+                    contactEmail: user.email,
+                    contactPhone: profile?.phone,
+                  }
+                : undefined
+            }
+          />
+        </ClientMessagesProvider>
       </div>
     </section>
   );

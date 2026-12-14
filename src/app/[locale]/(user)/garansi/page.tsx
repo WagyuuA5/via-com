@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, ShieldCheck, XCircle } from "lucide-react";
+import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WarrantyChecker } from "@/features/warranty/components/warranty-checker";
@@ -51,7 +52,9 @@ export default async function GaransiPage() {
       </section>
 
       {/* Form Cek Garansi */}
-      <WarrantyChecker isLoggedIn={Boolean(user)} />
+      <ClientMessagesProvider namespaces={["warranty"]}>
+        <WarrantyChecker isLoggedIn={Boolean(user)} />
+      </ClientMessagesProvider>
 
       {/* Syarat & Cakupan Garansi */}
       <section className="space-y-4">

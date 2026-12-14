@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { CheckoutClient } from "@/features/orders/components/checkout-client";
 import {
@@ -35,11 +36,13 @@ export default async function CheckoutPage() {
         </h1>
         <p className="text-sm text-muted-foreground">{t("checkoutSubtitle")}</p>
       </header>
-      <CheckoutClient
-        addresses={addresses}
-        zones={zones}
-        whatsappNumber={settings.whatsappNumber}
-      />
+      <ClientMessagesProvider namespaces={["orders", "delivery"]}>
+        <CheckoutClient
+          addresses={addresses}
+          zones={zones}
+          whatsappNumber={settings.whatsappNumber}
+        />
+      </ClientMessagesProvider>
     </section>
   );
 }

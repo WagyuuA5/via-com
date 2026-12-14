@@ -16,6 +16,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -118,24 +119,26 @@ export default async function PengantaranPage() {
         </div>
       </section>
 
-      {/* Coverage Checker */}
-      <section aria-labelledby="coverage-checker-heading">
-        <h2 id="coverage-checker-heading" className="sr-only">
-          {t("checkerTitle")}
-        </h2>
-        <CoverageChecker
-          zones={zones}
-          whatsappNumber={settings.whatsappNumber}
-        />
-      </section>
+      <ClientMessagesProvider namespaces={["delivery"]}>
+        {/* Coverage Checker */}
+        <section aria-labelledby="coverage-checker-heading">
+          <h2 id="coverage-checker-heading" className="sr-only">
+            {t("checkerTitle")}
+          </h2>
+          <CoverageChecker
+            zones={zones}
+            whatsappNumber={settings.whatsappNumber}
+          />
+        </section>
 
-      {/* Interactive Lazy Map */}
-      <section aria-labelledby="coverage-map-heading">
-        <h2 id="coverage-map-heading" className="sr-only">
-          {t("mapTitle")}
-        </h2>
-        <CoverageMapLazy zones={zones} />
-      </section>
+        {/* Interactive Lazy Map */}
+        <section aria-labelledby="coverage-map-heading">
+          <h2 id="coverage-map-heading" className="sr-only">
+            {t("mapTitle")}
+          </h2>
+          <CoverageMapLazy zones={zones} />
+        </section>
+      </ClientMessagesProvider>
 
       {/* Cara Kerja Pengantaran */}
       <section className="space-y-5">
