@@ -46,7 +46,7 @@ export async function HeroSection() {
         </div>
 
         <div className="lg:col-span-5">
-          <Card className="border-primary/15 bg-surface shadow-sm">
+          <Card className="vcom-hero-float border-primary/15 bg-surface shadow-sm">
             <CardContent className="space-y-4 p-6 sm:p-8">
               <p className="text-xs font-semibold tracking-wider text-primary uppercase">
                 {t("heroVisualTitle")}

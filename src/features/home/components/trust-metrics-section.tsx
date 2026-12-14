@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { FileCheck2, RefreshCw, ShieldCheck, Timer } from "lucide-react";
+import { CountUp, Reveal } from "@/components/motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
@@ -30,17 +31,19 @@ export async function TrustMetricsSection() {
     >
       <div className="vcom-container space-y-8">
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {SITE_CONFIG.trustMetrics.map((metric) => (
-            <Card key={metric.id}>
-              <CardContent className="p-5 sm:p-6">
-                <p className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
-                  {metricOverrides[metric.id] ?? metric.value}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  {t(`metrics.${metric.id}Label`)}
-                </p>
-              </CardContent>
-            </Card>
+          {SITE_CONFIG.trustMetrics.map((metric, idx) => (
+            <Reveal key={metric.id} index={idx}>
+              <Card className="h-full">
+                <CardContent className="p-5 sm:p-6">
+                  <p className="text-2xl font-bold tracking-tight text-primary sm:text-3xl">
+                    <CountUp value={metricOverrides[metric.id] ?? metric.value} />
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    {t(`metrics.${metric.id}Label`)}
+                  </p>
+                </CardContent>
+              </Card>
+            </Reveal>
           ))}
         </div>
 

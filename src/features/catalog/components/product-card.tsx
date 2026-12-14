@@ -27,7 +27,7 @@ export function ProductCard({ product, mode }: ProductCardProps) {
   const specSummary = summarizeSpecs(product.specs);
 
   return (
-    <Card className="flex flex-col transition-colors duration-150 hover:border-primary/40">
+    <Card className="vcom-card-interactive flex flex-col transition-colors duration-150 hover:border-primary/40 hover:shadow-md">
       <CardHeader className="space-y-3 pb-3">
         <Link
           href={detailHref}
@@ -38,7 +38,7 @@ export function ProductCard({ product, mode }: ProductCardProps) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
+            className="vcom-card-img object-cover"
           />
         </Link>
 

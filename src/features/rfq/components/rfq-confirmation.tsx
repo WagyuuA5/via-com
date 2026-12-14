@@ -2,7 +2,8 @@
 
 import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, FileText, MessageCircle } from "lucide-react";
+import { FileText, MessageCircle } from "lucide-react";
+import { SuccessCheck } from "@/components/motion/success-check";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { env } from "@/lib/env";
@@ -30,10 +31,10 @@ export function RfqConfirmation({
 
   return (
     <Card className="mx-auto max-w-2xl">
-      <CardContent className="space-y-6 p-6 text-center sm:p-10">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-success-subtle text-success">
-          <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-        </span>
+      <CardContent className="vcom-fade-up space-y-6 p-6 text-center sm:p-10">
+        <div className="flex justify-center">
+          <SuccessCheck size={56} />
+        </div>
 
         <div className="space-y-2">
           <h2 className="vcom-h2 font-bold text-foreground">

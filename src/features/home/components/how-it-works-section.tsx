@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { ClipboardList, FileCheck, Truck } from "lucide-react";
+import { Reveal } from "@/components/motion";
 import { Card, CardContent } from "@/components/ui/card";
 
 export async function HowItWorksSection() {
@@ -34,22 +35,24 @@ export async function HowItWorksSection() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {steps.map((step) => {
+          {steps.map((step, idx) => {
             const Icon = step.icon;
             return (
-              <Card key={step.title}>
-                <CardContent className="space-y-3 p-6">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="vcom-h3 font-semibold text-foreground">
-                    {step.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {step.desc}
-                  </p>
-                </CardContent>
-              </Card>
+              <Reveal key={step.title} index={idx}>
+                <Card className="h-full">
+                  <CardContent className="space-y-3 p-6">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="vcom-h3 font-semibold text-foreground">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {step.desc}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Reveal>
             );
           })}
         </div>

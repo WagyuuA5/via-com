@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Link } from "@/lib/i18n/navigation";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Laptop, Menu, User } from "lucide-react";
+import { ScrollHeader } from "@/components/motion/scroll-header";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CartHeaderButton } from "@/features/cart/components/cart-header-button";
@@ -23,17 +24,7 @@ type UserHeaderProps = {
 export function UserHeader({ isAuthenticated }: UserHeaderProps) {
   const t = useTranslations();
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 12);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const navLinks = [
     { href: "/sewa", label: t("nav.rent") },
@@ -45,14 +36,7 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
   ];
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full border-b transition-all duration-150",
-        scrolled
-          ? "border-border bg-background/95 shadow-xs backdrop-blur"
-          : "border-border/60 bg-background/85 backdrop-blur"
-      )}
-    >
+    <ScrollHeader>
       <div className="vcom-container flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
@@ -129,6 +113,6 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
           ) : null}
         </div>
       </div>
-    </header>
+    </ScrollHeader>
   );
 }

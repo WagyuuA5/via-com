@@ -1,6 +1,7 @@
 import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { Reveal } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 
@@ -18,7 +19,8 @@ export async function CtaSection() {
   return (
     <section className="pb-12 md:pb-20">
       <div className="vcom-container">
-        <div className="rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10 sm:py-14">
+        <Reveal>
+          <div className="rounded-2xl bg-primary px-6 py-10 text-primary-foreground sm:px-10 sm:py-14">
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl space-y-2.5">
               <h2 className="vcom-h2 font-bold text-white">{t("title")}</h2>
@@ -53,7 +55,8 @@ export async function CtaSection() {
               </Button>
             </div>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

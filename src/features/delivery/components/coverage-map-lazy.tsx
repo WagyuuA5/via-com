@@ -34,18 +34,44 @@ export function CoverageMapLazy({ zones }: Props) {
       return;
     }
 
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let isIntersecting = false;
+
+    const scheduleAfterScrollIdle = () => {
+      if (timerId !== null) clearTimeout(timerId);
+      timerId = setTimeout(() => {
+        if (isIntersecting) {
+          setShouldRenderMap(true);
+        }
+      }, 320);
+    };
+
+    const onScroll = () => {
+      if (isIntersecting) {
+        scheduleAfterScrollIdle();
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldRenderMap(true);
-          observer.disconnect();
+        isIntersecting = entries.some((entry) => entry.isIntersecting);
+        if (isIntersecting) {
+          scheduleAfterScrollIdle();
+        } else if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
         }
       },
-      { rootMargin: "200px" }
+      { rootMargin: "120px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, [shouldRenderMap]);
 
   return (

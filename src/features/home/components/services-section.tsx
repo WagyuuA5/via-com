@@ -7,6 +7,7 @@ import {
   Truck,
   Wrench,
 } from "lucide-react";
+import { Reveal } from "@/components/motion";
 import { Card, CardContent } from "@/components/ui/card";
 
 export async function ServicesSection() {
@@ -59,28 +60,29 @@ export async function ServicesSection() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => {
+          {services.map((service, idx) => {
             const Icon = service.icon;
             return (
-              <Link
-                key={service.href}
-                href={service.href}
-                className="group block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <Card className="h-full transition-colors duration-150 group-hover:border-primary/40">
-                  <CardContent className="space-y-3 p-6">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-subtle text-primary">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="vcom-h3 font-semibold text-foreground">
-                      {service.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {service.desc}
-                    </p>
-                  </CardContent>
-                </Card>
-              </Link>
+              <Reveal key={service.href} index={idx}>
+                <Link
+                  href={service.href}
+                  className="group block h-full rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <Card className="vcom-card-interactive h-full transition-colors duration-150 group-hover:border-primary/40 group-hover:shadow-md">
+                    <CardContent className="space-y-3 p-6">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-subtle text-primary">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <h3 className="vcom-h3 font-semibold text-foreground">
+                        {service.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {service.desc}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </Link>
+              </Reveal>
             );
           })}
         </div>

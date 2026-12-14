@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/features/contact/components/contact-form";
@@ -118,7 +119,9 @@ export default async function KontakPage() {
 
       {hasCoords ? (
         <section aria-label={isEn ? "Office Location Map" : "Peta Lokasi"}>
-          <CoverageMapLazy zones={[]} />
+          <ClientMessagesProvider namespaces={["delivery"]}>
+            <CoverageMapLazy zones={[]} />
+          </ClientMessagesProvider>
         </section>
       ) : null}
     </div>

@@ -1,5 +1,7 @@
+import "@/styles/motion.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
+import { MotionProvider, RouteProgress } from "@/components/motion";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { CartProvider } from "@/features/cart/components/cart-provider";
 import { UserBottomNav } from "@/components/user/user-bottom-nav";
@@ -31,17 +33,20 @@ export default async function UserLayout({
 
   return (
     <NextIntlClientProvider locale={locale} messages={layoutMessages}>
-      <CartProvider>
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
-          <UserHeader isAuthenticated={isAuthenticated} />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <UserFooter />
-          <UserBottomNav isAuthenticated={isAuthenticated} />
-          <WhatsAppFab whatsappNumber={siteSettings.whatsappNumber} />
-        </div>
-      </CartProvider>
+      <MotionProvider>
+        <CartProvider>
+          <RouteProgress />
+          <div className="flex min-h-screen flex-col bg-background text-foreground">
+            <UserHeader isAuthenticated={isAuthenticated} />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <UserFooter />
+            <UserBottomNav isAuthenticated={isAuthenticated} />
+            <WhatsAppFab whatsappNumber={siteSettings.whatsappNumber} />
+          </div>
+        </CartProvider>
+      </MotionProvider>
     </NextIntlClientProvider>
   );
 }

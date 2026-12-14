@@ -1,0 +1,310 @@
+/* ==========================================================================
+ * V-com.id Customer Motion System (Fase 11A)
+ * HANYA diimpor oleh layout pelanggan — TIDAK PERNAH diimpor di panel Admin.
+ * Prinsip:
+ * - Hanya properti GPU-composited: transform & opacity (tanpa layout thrash)
+ * - Progressive enhancement: konten SELALU terlihat tanpa JS
+ * - Menghormati prefers-reduced-motion, data-motion="lite", dan data-motion="off"
+ * ========================================================================== */
+
+:root {
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 400ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-stagger-step: 60ms;
+}
+
+/* Smooth scroll untuk tautan jangkar HANYA bila reduced-motion tidak aktif */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]):not([data-motion="reduced"]) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 1. Scroll Reveal (progressive enhancement)
+ * Elemen hanya disembunyikan ketika JS secara eksplisit memberi data-reveal="hidden"
+ * pada elemen di bawah lipatan (below the fold). Tanpa JS = selalu tampil.
+ * -------------------------------------------------------------------------- */
+[data-reveal] {
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-duration-slow);
+  transition-timing-function: var(--motion-ease-out);
+  transition-delay: calc(min(var(--i, 0), 5) * var(--motion-stagger-step));
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Interaksi Klik & Hover (khusus perangkat hover)
+ * -------------------------------------------------------------------------- */
+.vcom-press {
+  transition: transform var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.vcom-press:active {
+  transform: scale(0.98);
+}
+
+.vcom-card-interactive {
+  transition:
+    transform var(--motion-duration-base) var(--motion-ease-out),
+    box-shadow var(--motion-duration-base) var(--motion-ease-out);
+}
+
+@media (hover: hover) {
+  .vcom-card-interactive:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+  .vcom-card-interactive:hover .vcom-card-img {
+    transform: scale(1.03);
+  }
+}
+
+.vcom-card-img {
+  transition: transform var(--motion-duration-slow) var(--motion-ease-out);
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Hero Float Halus (dekoratif, dimatikan pada reduced/lite/off)
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+.vcom-hero-float {
+  animation: vcom-float 6s ease-in-out infinite;
+}
+
+.vcom-hero-float[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Marquee Logo Klien (CSS murni, jeda saat hover & focus)
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vcom-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vcom-marquee 28s linear infinite;
+}
+
+.vcom-marquee:hover .vcom-marquee-track,
+.vcom-marquee:focus-within .vcom-marquee-track {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Lencana Keranjang Memantul & Transisi Langkah Wizard
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-badge-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.vcom-badge-bump {
+  animation: vcom-badge-bump 240ms var(--motion-ease-out);
+}
+
+@keyframes vcom-step-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vcom-step-enter {
+  animation: vcom-step-enter 180ms var(--motion-ease-out);
+}
+
+@keyframes vcom-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vcom-fade-up {
+  animation: vcom-fade-up var(--motion-duration-base) var(--motion-ease-out);
+}
+
+/* --------------------------------------------------------------------------
+ * 6. SuccessCheck SVG Stroke Animation
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-check-stroke {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.vcom-check-path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 0;
+  animation: vcom-check-stroke 320ms var(--motion-ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Skeleton Shimmer (satu keyframes bersama, transform pada pseudo-elemen)
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-shimmer {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+.vcom-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.vcom-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: vcom-shimmer 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. Route Progress Bar
+ * -------------------------------------------------------------------------- */
+@keyframes vcom-route-progress {
+  0% {
+    transform: scaleX(0.08);
+  }
+  60% {
+    transform: scaleX(0.72);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}
+
+.vcom-route-progress-bar {
+  transform-origin: left center;
+  animation: vcom-route-progress 2.2s var(--motion-ease-out) forwards;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. Accordion Mulus (grid-template-rows 0fr -> 1fr tanpa mengukur tinggi JS)
+ * -------------------------------------------------------------------------- */
+.vcom-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration-base) var(--motion-ease-out);
+}
+
+.vcom-accordion-content[data-state="open"] {
+  grid-template-rows: 1fr;
+}
+
+.vcom-accordion-inner {
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+ * 10. Mode Hemat (data-motion="lite") untuk perangkat lemah / saveData
+ * Matikan animasi dekoratif (marquee, melayang, shimmer), pertahankan umpan balik klik.
+ * -------------------------------------------------------------------------- */
+html[data-motion="lite"] .vcom-hero-float,
+html[data-motion="lite"] .vcom-marquee-track,
+html[data-motion="lite"] .vcom-shimmer::after {
+  animation: none !important;
+}
+
+html[data-motion="lite"] [data-reveal="hidden"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 11. Mode Nonaktif / Reduced Motion
+ * Semua animasi dekoratif & gerak dimatikan atau menjadi perubahan instan.
+ * -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal="hidden"],
+  .vcom-press,
+  .vcom-card-interactive,
+  .vcom-card-img,
+  .vcom-accordion-content {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .vcom-hero-float,
+  .vcom-marquee-track,
+  .vcom-badge-bump,
+  .vcom-step-enter,
+  .vcom-fade-up,
+  .vcom-check-path,
+  .vcom-shimmer::after,
+  .vcom-route-progress-bar {
+    animation: none !important;
+  }
+}
+
+html[data-motion="off"] *,
+html[data-motion="reduced"] * {
+  animation: none !important;
+  transition-duration: 0ms !important;
+}
+
+html[data-motion="off"] [data-reveal="hidden"],
+html[data-motion="reduced"] [data-reveal="hidden"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
