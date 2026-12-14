@@ -30,6 +30,7 @@
     "test": "vitest run",
     "test:e2e": "node scripts/with-env.mjs NEXT_DIST_DIR?=.next-e2e -- playwright test",
     "test:e2e:public": "node scripts/with-env.mjs NEXT_DIST_DIR?=.next-e2e E2E_READ_ONLY=1 -- playwright test tests/e2e/public-flows.spec.ts tests/e2e/a11y.spec.ts",
+    "test:perf": "node scripts/with-env.mjs NEXT_DIST_DIR?=.next-e2e E2E_READ_ONLY=1 -- playwright test tests/perf/motion-budget.spec.ts",
     "test:e2e:two-host": "node scripts/with-env.mjs NEXT_DIST_DIR?=.next-e2e-host E2E_READ_ONLY=1 E2E_TWO_HOST=1 E2E_PORT?=3006 -- playwright test tests/e2e/admin-host.spec.ts",
     "db:test": "node scripts/run-rls-tests.mjs",
     "db:test:list": "node scripts/print-rls-tests.mjs",

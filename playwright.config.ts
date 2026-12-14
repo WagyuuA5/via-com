@@ -125,7 +125,8 @@ if (isTwoHost) {
 }
 
 export default defineConfig({
-  testDir: "./tests/e2e",
+  testDir: "./tests",
+  testMatch: "**/*.spec.ts",
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,
