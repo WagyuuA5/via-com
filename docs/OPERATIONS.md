@@ -210,3 +210,27 @@ Panduan ringkas menjaga V-com.id tetap hidup dan aman pada paket gratis *(periks
    - **Hosting:** segera sebelum menerima transaksi komersial nyata bila memakai Vercel Hobby (syarat Hobby khusus non-komersial — lihat [docs/FREE_STACK.md](FREE_STACK.md)).
    - **Database:** saat transaksi harian aktif dan butuh daily backup + PITR otomatis (Supabase Pro).
    - **Email:** saat volume melebihi ~50–80 email/hari atau sudah memiliki domain `.id` sendiri.
+
+---
+
+## 10. Email Auth Supabase Gratis (Custom SMTP Gmail — Panduan Pemilik)
+
+> **Status:** Panduan manual (BELUM diterapkan otomatis). Email bawaan Supabase Auth memiliki batas laju pengiriman yang sangat rendah dan hanya cocok untuk pengujian awal *(periksa dokumentasi resmi Supabase Auth & Google Gmail terbaru, diperiksa pada 2026-12-15)*.
+
+Untuk mengirim email **konfirmasi pendaftaran** dan **reset kata sandi** tanpa domain berbayar:
+
+1. **Aktifkan Verifikasi 2 Langkah & Buat Sandi Aplikasi (App Password) di Gmail Toko (`viacomputertangerang@gmail.com`):**
+   - Buka [Google Account → Security](https://myaccount.google.com/security), aktifkan **2-Step Verification**.
+   - Buka **App Passwords**, buat sandi baru bernama `Supabase Auth V-com`, salin 16 karakter sandi tersebut (jangan pernah simpan di git).
+2. **Atur Custom SMTP di Supabase Dashboard (`v-com-id` / `xxygmrowmxiutzynbojl`):**
+   - Buka **Project Settings → Authentication → SMTP Settings → Enable Custom SMTP**:
+     - Sender email: `viacomputertangerang@gmail.com`
+     - Sender name: `V-com`
+     - Host: `smtp.gmail.com`
+     - Port: `465` (SSL) atau `587` (STARTTLS)
+     - Username: `viacomputertangerang@gmail.com`
+     - Password: *(16 karakter Sandi Aplikasi)*
+3. **Tempel Templat HTML Auth:**
+   - Buka **Authentication → Email Templates** dan salin templat HTML siap pakai dari folder `docs/email/auth-templates/` ke masing-masing templat (*Confirm signup*, *Reset password*, *Magic Link*).
+4. **Catatan Batas & Risiko:**
+   - Gmail memiliki batas kirim harian dan kebijakan anti-spam sendiri (*periksa dokumentasi Google terbaru, 2026-12-15*). Bila trafik registrasi meningkat atau sudah memiliki domain `.id`, pindahkan SMTP Auth ke penyedia domain sendiri (mis. Resend SMTP).

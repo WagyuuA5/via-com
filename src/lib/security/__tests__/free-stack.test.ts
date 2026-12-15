@@ -6,6 +6,7 @@ import {
   ALLOWED_ENV_VARS,
   auditFreeStack,
   parseEnvExampleKeys,
+// @ts-expect-error -- ESM script tanpa deklarasi .d.ts
 } from "../../../../scripts/check-free-stack.mjs";
 
 describe("check-free-stack cost guard (Phase 12 Part 3.3)", () => {

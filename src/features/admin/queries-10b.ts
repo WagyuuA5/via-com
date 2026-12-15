@@ -59,6 +59,65 @@ export async function listAdminEmailOutbox(filters?: {
   return (data ?? []) as unknown as EmailOutboxRow[];
 }
 
+export interface EmailOutboxSummary {
+  provider: string;
+  dailyCap: number;
+  sentToday: number;
+  queuedByPriority: { p1: number; p2: number; p3: number };
+}
+
+export async function getAdminEmailSummary(): Promise<EmailOutboxSummary> {
+  const supabase = await createClient();
+  const [capRes, rowsRes] = await Promise.all([
+    supabase
+      .from("app_settings")
+      .select("value")
+      .eq("key", "email_daily_cap")
+      .maybeSingle(),
+    supabase
+      .from("email_outbox" as never)
+      .select("status, priority, sent_at")
+      .in("status", ["queued", "sent"])
+      .limit(500),
+  ]);
+
+  const capData = capRes.data as unknown as { value?: unknown } | null;
+  const rawCap = Number(capData?.value ?? 90);
+  const dailyCap =
+    Number.isFinite(rawCap) && rawCap >= 1 && rawCap <= 500 ? rawCap : 90;
+
+  const jakartaToday = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+
+  let sentToday = 0;
+  const queuedByPriority = { p1: 0, p2: 0, p3: 0 };
+
+  for (const r of (rowsRes.data ?? []) as unknown as Array<{
+    status: string;
+    priority?: number;
+    sent_at?: string | null;
+  }>) {
+    if (r.status === "sent" && r.sent_at) {
+      const sentDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+      }).format(new Date(r.sent_at));
+      if (sentDate === jakartaToday) sentToday += 1;
+    } else if (r.status === "queued") {
+      if (r.priority === 1) queuedByPriority.p1 += 1;
+      else if (r.priority === 3) queuedByPriority.p3 += 1;
+      else queuedByPriority.p2 += 1;
+    }
+  }
+
+  return {
+    provider: (process.env.EMAIL_PROVIDER ?? "resend").trim() || "resend",
+    dailyCap,
+    sentToday,
+    queuedByPriority,
+  };
+}
+
 export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(
@@ -145,6 +204,24 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
         ? "Keduanya terdeteksi aktif di server."
         : "Belum diisi — wajib dilengkapi sebelum membuka form publik ke internet.",
       fix_path: adminPath("/peluncuran"),
+    },
+    {
+      key: "env_email_provider",
+      label: "Penyedia Email Transaksional (EMAIL_PROVIDER)",
+      status:
+        (process.env.EMAIL_PROVIDER ?? "").trim().toLowerCase() === "gmail_script"
+          ? Boolean((process.env.GMAIL_RELAY_URL ?? "").trim()) &&
+            Boolean((process.env.GMAIL_RELAY_SECRET ?? "").trim())
+            ? "ok"
+            : "warn"
+          : Boolean((process.env.RESEND_API_KEY ?? "").trim())
+            ? "ok"
+            : "warn",
+      detail:
+        (process.env.EMAIL_PROVIDER ?? "").trim().toLowerCase() === "gmail_script"
+          ? `Mode gratis gmail_script — URL relay: ${process.env.GMAIL_RELAY_URL?.trim() ? "ada" : "kosong"}, rahasia relay: ${process.env.GMAIL_RELAY_SECRET?.trim() ? "ada" : "kosong"}.`
+          : "Mode default (resend) — set EMAIL_PROVIDER=gmail_script + rahasia relay untuk mode gratis tanpa domain, atau lengkapi RESEND_API_KEY.",
+      fix_path: adminPath("/email"),
     },
   ];
 
