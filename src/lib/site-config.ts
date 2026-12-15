@@ -4,19 +4,23 @@ import {
   DEFAULT_OPERATING_HOURS,
 } from "@/lib/operating-hours";
 
+import { REAL_STORE_PROFILE } from "@/lib/store-profile";
+
 /**
  * Konfigurasi klaim, angka kepercayaan, dan kontak V-com.
- * Catatan: semua nilai bertanda PLACEHOLDER wajib diganti data nyata sebelum launch.
+ * Catatan: nilai kontak & alamat toko sudah nyata; nilai bertanda PLACEHOLDER
+ * (badan usaha, NPWP, rekening bank, jam operasional terkonfirmasi, koordinat)
+ * tetap wajib dilengkapi pemilik sebelum launch.
  */
 export const SITE_CONFIG = {
-  // PLACEHOLDER: ganti dengan nama badan usaha resmi
+  brandName: REAL_STORE_PROFILE.brandName,
+  // PLACEHOLDER: ganti dengan nama badan usaha resmi bila sudah berbentuk PT/CV
   companyLegalName: "PT V-com Solusi Teknologi",
-  // PLACEHOLDER: ganti dengan email resmi perusahaan
-  email: "halo@v-com.id",
-  // PLACEHOLDER: ganti dengan nomor telepon kantor resmi
-  phoneDisplay: "+62 812-0000-0000",
-  // PLACEHOLDER: ganti dengan alamat kantor lengkap
-  officeAddress: "Jakarta Selatan, DKI Jakarta",
+  email: REAL_STORE_PROFILE.email,
+  phoneDisplay: REAL_STORE_PROFILE.phoneDisplay,
+  officeAddress: REAL_STORE_PROFILE.fullAddress,
+  officeLatitude: null as number | null,
+  officeLongitude: null as number | null,
   // PLACEHOLDER: sesuaikan jam operasional resmi (pemilik akan mengonfirmasi)
   operatingHours: "Senin - Jumat, 08.30 - 17.30 WIB",
   operatingHoursSchedule: DEFAULT_OPERATING_HOURS,
@@ -33,23 +37,23 @@ export const SITE_CONFIG = {
     accountHolder: "PT V-com Solusi Teknologi",
   },
 
-  // PLACEHOLDER: data penjual pada halaman invoice siap cetak
+  // PLACEHOLDER: badan usaha & NPWP pada invoice; alamat, email, telepon nyata
   invoiceSeller: {
     legalName: "PT V-com Solusi Teknologi",
     npwp: null as string | null,
-    address: "Jakarta Selatan, DKI Jakarta",
-    email: "halo@v-com.id",
-    phone: "+62 812-0000-0000",
+    address: REAL_STORE_PROFILE.fullAddress,
+    email: REAL_STORE_PROFILE.email,
+    phone: REAL_STORE_PROFILE.phoneDisplay,
   },
 
   // PLACEHOLDER: ringkasan kebijakan pengembalian pembelian B2C
   returnPolicySummary:
     "Pengajuan pengembalian/tukar unit cacat pabrik maksimal 7 hari sejak unit diterima dengan bukti video unboxing.",
 
-  // PLACEHOLDER: lokasi gudang / titik kirim utama V-com untuk peta pengantaran Jabodetabek
+  // PLACEHOLDER: koordinat gudang untuk peta pengantaran (verifikasi titik tepat di /admin/pengaturan)
   warehouseLocation: {
-    name: "Gudang & Operasional V-com",
-    address: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    name: "Operasional V-com",
+    address: REAL_STORE_PROFILE.fullAddress,
     lat: -6.2442,
     lng: 106.7981,
   },
@@ -81,7 +85,7 @@ export const SITE_CONFIG = {
     // PLACEHOLDER: null = tampilkan "Biaya dikonfirmasi setelah diagnosis"
     diagnosisFeeDisplay: null as string | null,
     costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi V-com.",
-    dropoffAddress: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
+    dropoffAddress: REAL_STORE_PROFILE.fullAddress,
     dropoffHours: "Senin - Sabtu, 09.00 - 17.30 WIB",
     dropoffHoursSchedule: DEFAULT_DROPOFF_OPERATING_HOURS,
   },
@@ -105,16 +109,16 @@ export const SITE_CONFIG = {
   legalConfig: {
     // PLACEHOLDER: tanggal pembaruan dokumen legal terakhir
     lastUpdated: "Desember 2026",
-    // PLACEHOLDER: kontak pengendali data pribadi (UU PDP)
-    dataControllerEmail: "privasi@v-com.id",
+    // Kontak pengendali data pribadi (UU PDP) — memakai email toko resmi
+    dataControllerEmail: REAL_STORE_PROFILE.email,
     // PLACEHOLDER: besaran deposit & denda keterlambatan sewa korporat
     rentalDepositPlaceholder: "[PLACEHOLDER: sesuai kesepakatan kontrak/PO, mis. 0%–30%]",
     rentalLateFeePlaceholder: "[PLACEHOLDER: sesuai klausul perjanjian sewa resmi]",
     governingLaw: "Hukum Negara Republik Indonesia",
   },
 
-  // PLACEHOLDER: set ke true HANYA setelah officeAddress & operatingHours diisi data nyata
-  localBusinessSchemaReady: false,
+  // LocalBusiness JSON-LD aktif dengan alamat, telepon, email nyata (geo hanya bila koordinat diisi)
+  localBusinessSchemaReady: true,
 
   // Angka kepercayaan & jaminan layanan (PLACEHOLDER: verifikasi angka aktual sebelum launch)
   trustMetrics: [

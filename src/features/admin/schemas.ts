@@ -192,6 +192,8 @@ export const companyProfileSettingSchema = z.object({
   officeAddress: z.string().trim().min(5).max(250),
   operatingHours: z.string().trim().min(3).max(120).optional(),
   operating_hours: operatingHoursSchema.optional(),
+  officeLatitude: z.number().min(-90).max(90).nullable().optional(),
+  officeLongitude: z.number().min(-180).max(180).nullable().optional(),
   whatsappNumber: z
     .string()
     .trim()

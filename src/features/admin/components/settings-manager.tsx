@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Clock, ShieldAlert } from "lucide-react";
+import { Clock, MapPin, ShieldAlert } from "lucide-react";
 import { FormSection } from "@/components/admin/form-section";
 import { ToastBanner } from "@/components/admin/status-ui";
 import { Settings9bSections } from "./settings-9b-sections";
@@ -21,6 +22,15 @@ import {
 } from "@/lib/operating-hours";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { adminSetSettingAction } from "../actions";
+
+const OfficeCoordPicker = dynamic(() => import("./office-coord-picker"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[280px] items-center justify-center rounded-xl border border-border bg-muted/30 text-xs text-muted-foreground">
+      Memuat peta pemilih koordinat...
+    </div>
+  ),
+});
 import type {
   AdminAuditLogRow,
   AppSettingKey,
@@ -80,6 +90,13 @@ export function SettingsManager({
       ? cpRaw.whatsappNumber
       : env.whatsappNumber
   );
+  const [officeLat, setOfficeLat] = useState<number | null>(
+    typeof cpRaw.officeLatitude === "number" ? cpRaw.officeLatitude : null
+  );
+  const [officeLng, setOfficeLng] = useState<number | null>(
+    typeof cpRaw.officeLongitude === "number" ? cpRaw.officeLongitude : null
+  );
+  const [showCoordPicker, setShowCoordPicker] = useState(false);
 
   function toggleOpDay(day: number) {
     setOpSchedule((prev) => {
@@ -149,6 +166,8 @@ export function SettingsManager({
             operatingHours: formatOperatingHours(opSchedule, "id"),
             operating_hours: opSchedule,
             whatsappNumber,
+            officeLatitude: officeLat,
+            officeLongitude: officeLng,
           });
         }}
       >
@@ -301,6 +320,59 @@ export function SettingsManager({
                 </p>
               </div>
             </div>
+            <div className="space-y-2 sm:col-span-2 rounded-xl border border-border bg-muted/20 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <Label className="text-sm font-semibold">
+                    Koordinat Kantor (Opsional, Peta Gratis OSM)
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {officeLat !== null && officeLng !== null
+                      ? `Tersimpan: ${officeLat.toFixed(6)}, ${officeLng.toFixed(6)}`
+                      : "Belum diisi — halaman /kontak hanya menampilkan alamat & tautan Google Maps/OSM tanpa peta Leaflet."}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCoordPicker((v) => !v)}
+                  >
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{showCoordPicker ? "Tutup Peta" : "Pilih Titik di Peta"}</span>
+                  </Button>
+                  {officeLat !== null || officeLng !== null ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setOfficeLat(null);
+                        setOfficeLng(null);
+                      }}
+                    >
+                      Hapus Koordinat
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {showCoordPicker ? (
+                <div className="space-y-2 pt-2">
+                  <p className="text-xs text-muted-foreground">
+                    Klik pada peta atau geser pin biru ke lokasi kantor V-com, lalu klik Simpan Profil Perusahaan.
+                  </p>
+                  <OfficeCoordPicker
+                    latitude={officeLat}
+                    longitude={officeLng}
+                    onChange={({ lat, lng }) => {
+                      setOfficeLat(lat);
+                      setOfficeLng(lng);
+                    }}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
 
           <Button type="submit" variant="primary" size="md" isLoading={isPending}>
@@ -359,6 +431,59 @@ export function SettingsManager({
                 onChange={(e) => setMinRental(e.target.value)}
                 required
               />
+            </div>
+            <div className="space-y-2 sm:col-span-2 rounded-xl border border-border bg-muted/20 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <Label className="text-sm font-semibold">
+                    Koordinat Kantor (Opsional, Peta Gratis OSM)
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    {officeLat !== null && officeLng !== null
+                      ? `Tersimpan: ${officeLat.toFixed(6)}, ${officeLng.toFixed(6)}`
+                      : "Belum diisi — halaman /kontak hanya menampilkan alamat & tautan Google Maps/OSM tanpa peta Leaflet."}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCoordPicker((v) => !v)}
+                  >
+                    <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{showCoordPicker ? "Tutup Peta" : "Pilih Titik di Peta"}</span>
+                  </Button>
+                  {officeLat !== null || officeLng !== null ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setOfficeLat(null);
+                        setOfficeLng(null);
+                      }}
+                    >
+                      Hapus Koordinat
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {showCoordPicker ? (
+                <div className="space-y-2 pt-2">
+                  <p className="text-xs text-muted-foreground">
+                    Klik pada peta atau geser pin biru ke lokasi kantor V-com, lalu klik Simpan Profil Perusahaan.
+                  </p>
+                  <OfficeCoordPicker
+                    latitude={officeLat}
+                    longitude={officeLng}
+                    onChange={({ lat, lng }) => {
+                      setOfficeLat(lat);
+                      setOfficeLng(lng);
+                    }}
+                  />
+                </div>
+              ) : null}
             </div>
           </div>
 

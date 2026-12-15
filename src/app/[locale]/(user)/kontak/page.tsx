@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,11 @@ import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-laz
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
-import { SITE_CONFIG } from "@/lib/site-config";
+import {
+  buildGoogleMapsDirectionsUrl,
+  buildOpenStreetMapUrl,
+  formatTelHref,
+} from "@/lib/store-profile";
 import {
   buildContextWhatsAppMessage,
   buildWaLink,
@@ -39,9 +43,16 @@ export default async function KontakPage() {
     isEn ? "en" : "id"
   );
 
-  const hasCoords =
-    typeof SITE_CONFIG.warehouseLocation.lat === "number" &&
-    typeof SITE_CONFIG.warehouseLocation.lng === "number";
+  const officeCoords =
+    settings.officeLatitude !== null && settings.officeLongitude !== null
+      ? { lat: settings.officeLatitude, lng: settings.officeLongitude }
+      : null;
+  const hasCoords = officeCoords !== null;
+  const googleMapsUrl = buildGoogleMapsDirectionsUrl(
+    settings.officeAddress,
+    officeCoords
+  );
+  const osmUrl = buildOpenStreetMapUrl(settings.officeAddress, officeCoords);
 
   return (
     <div className="vcom-container py-8 sm:py-12 space-y-10">
@@ -65,12 +76,34 @@ export default async function KontakPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
-              <div className="flex items-start gap-2.5">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                <span>{settings.officeAddress}</span>
+              <div className="space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <MapPin
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>{settings.officeAddress}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 pl-6">
+                  <a
+                    href={googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/50"
+                  >
+                    <span>{isEn ? "Directions (Google Maps)" : "Petunjuk arah"}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={osmUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/50"
+                  >
+                    <span>OpenStreetMap</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
               <div className="flex items-start gap-2.5">
                 <Clock
@@ -101,7 +134,12 @@ export default async function KontakPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{settings.phoneDisplay}</span>
+                <a
+                  href={formatTelHref(settings.phoneDisplay)}
+                  className="hover:text-primary hover:underline"
+                >
+                  {settings.phoneDisplay}
+                </a>
               </div>
 
               {settings.whatsappContacts.length > 0 ? (

@@ -13,7 +13,7 @@ Please **do not** report security vulnerabilities through public GitHub issues.
 
 Send a private report to:
 
-- Email: `security@PLACEHOLDER-v-com.id` (replace with production security inbox before go-live)
+- Email: `viacomputertangerang@gmail.com`
 
 Include:
 1. Affected route, RPC, or Edge Function.

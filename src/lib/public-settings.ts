@@ -15,10 +15,13 @@ import {
 import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 
 export type PublicSiteSettings = {
+  brandName: string;
   companyLegalName: string;
   email: string;
   phoneDisplay: string;
   officeAddress: string;
+  officeLatitude: number | null;
+  officeLongitude: number | null;
   operatingHours: string;
   operatingHoursSchedule: OperatingHoursSchedule;
   whatsappNumber: string;
@@ -31,10 +34,13 @@ export type PublicSiteSettings = {
 };
 
 const FALLBACK_PUBLIC_SETTINGS: PublicSiteSettings = {
+  brandName: SITE_CONFIG.brandName,
   companyLegalName: SITE_CONFIG.companyLegalName,
   email: SITE_CONFIG.email,
   phoneDisplay: SITE_CONFIG.phoneDisplay,
   officeAddress: SITE_CONFIG.officeAddress,
+  officeLatitude: SITE_CONFIG.officeLatitude,
+  officeLongitude: SITE_CONFIG.officeLongitude,
   operatingHours: formatOperatingHours(SITE_CONFIG.operatingHoursSchedule, "id"),
   operatingHoursSchedule: SITE_CONFIG.operatingHoursSchedule,
   whatsappNumber: DEFAULT_WHATSAPP_CONTACTS[0]?.number ?? env.whatsappNumber,
@@ -98,11 +104,25 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
       SITE_CONFIG.operatingHoursSchedule
     );
 
+    const numOrNull = (
+      obj: Record<string, unknown> | undefined,
+      k: string,
+      min: number,
+      max: number
+    ): number | null => {
+      const v = obj?.[k];
+      if (typeof v !== "number" || !Number.isFinite(v)) return null;
+      return v >= min && v <= max ? v : null;
+    };
+
     return {
+      brandName: strOr(cp, "brandName", FALLBACK_PUBLIC_SETTINGS.brandName),
       companyLegalName: strOr(cp, "companyLegalName", FALLBACK_PUBLIC_SETTINGS.companyLegalName),
       email: strOr(cp, "email", FALLBACK_PUBLIC_SETTINGS.email),
       phoneDisplay: strOr(cp, "phoneDisplay", FALLBACK_PUBLIC_SETTINGS.phoneDisplay),
       officeAddress: strOr(cp, "officeAddress", FALLBACK_PUBLIC_SETTINGS.officeAddress),
+      officeLatitude: numOrNull(cp, "officeLatitude", -90, 90),
+      officeLongitude: numOrNull(cp, "officeLongitude", -180, 180),
       operatingHours: formatOperatingHours(operatingHoursSchedule, "id"),
       operatingHoursSchedule,
       whatsappNumber: primaryWa,

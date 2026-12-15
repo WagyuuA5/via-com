@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import type { AppLocale } from "@/lib/constants";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
+import { formatTelHref } from "@/lib/store-profile";
 import { formatWhatsAppDisplay } from "@/lib/whatsapp";
 import { WhatsAppContactButton } from "./whatsapp-contact-button";
 
@@ -88,14 +89,24 @@ export async function UserFooter() {
                   className="h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{settings.phoneDisplay}</span>
+                <a
+                  href={formatTelHref(settings.phoneDisplay)}
+                  className="hover:text-primary hover:underline"
+                >
+                  {settings.phoneDisplay}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail
                   className="h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{settings.email}</span>
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="hover:text-primary hover:underline"
+                >
+                  {settings.email}
+                </a>
               </li>
               {settings.whatsappContacts.length > 0 ? (
                 <li className="pt-1">

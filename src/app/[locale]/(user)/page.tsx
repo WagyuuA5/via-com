@@ -15,6 +15,9 @@ import { ServicesSection } from "@/features/home/components/services-section";
 import { TrustMetricsSection } from "@/features/home/components/trust-metrics-section";
 import { env } from "@/lib/env";
 import { getPublicSiteSettings } from "@/lib/public-settings";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { buildLocalBusinessJsonLd } from "@/lib/store-profile";
+import { getDeliveryCoverageCities } from "@/features/home/queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("home");
@@ -33,11 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const settings = await getPublicSiteSettings();
+  const [settings, coverageCities] = await Promise.all([
+    getPublicSiteSettings(),
+    getDeliveryCoverageCities(),
+  ]);
   const organizationJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "V-com",
+    name: settings.brandName,
     legalName: settings.companyLegalName,
     url: env.appUrl,
     email: settings.email,
@@ -55,6 +61,21 @@ export default async function HomePage() {
       : {}),
   };
 
+  const localBusinessJsonLd = SITE_CONFIG.localBusinessSchemaReady
+    ? buildLocalBusinessJsonLd({
+        name: settings.brandName,
+        url: env.appUrl,
+        email: settings.email,
+        phoneDisplay: settings.phoneDisplay,
+        operatingHoursSchedule: settings.operatingHoursSchedule,
+        areaServed: coverageCities.map((c) => c.city),
+        coords:
+          settings.officeLatitude !== null && settings.officeLongitude !== null
+            ? { lat: settings.officeLatitude, lng: settings.officeLongitude }
+            : null,
+      })
+    : null;
+
   return (
     <>
       <script
@@ -63,6 +84,14 @@ export default async function HomePage() {
           __html: JSON.stringify(organizationJsonLd),
         }}
       />
+      {localBusinessJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(localBusinessJsonLd),
+          }}
+        />
+      ) : null}
       <HeroSection />
       <TrustMetricsSection />
       <ServicesSection />
