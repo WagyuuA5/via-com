@@ -36,6 +36,9 @@ jobs:
       - name: Env variable naming check
         run: npm run check:env-names
 
+      - name: Free stack cost guard
+        run: npm run check:free-stack
+
       - name: Route inventory freshness check
         run: npm run check:routes
 

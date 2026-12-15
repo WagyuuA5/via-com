@@ -199,4 +199,21 @@ describe("Security headers, robots.txt, host-only cookies & revalidateAdminPath 
     expect(sanitizeAdminNextPath("//evil.com/x")).toBe("/admin");
     expect(sanitizeAdminNextPath("/produk")).toBe("/produk");
   });
+
+  it("assertAdminHostInProduction gagal bila ADMIN_HOST kosong tanpa penanda, namun lulus bila ALLOW_ADMIN_PATH_IN_PRODUCTION=1", () => {
+    expect(() =>
+      assertAdminHostInProduction({
+        VERCEL_ENV: "production",
+        ADMIN_HOST: "",
+      })
+    ).toThrow(/ALLOW_ADMIN_PATH_IN_PRODUCTION=1/);
+
+    expect(() =>
+      assertAdminHostInProduction({
+        VERCEL_ENV: "production",
+        ADMIN_HOST: "",
+        ALLOW_ADMIN_PATH_IN_PRODUCTION: "1",
+      })
+    ).not.toThrow();
+  });
 });

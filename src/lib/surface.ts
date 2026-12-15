@@ -12,6 +12,7 @@ export type AdminMode = "host" | "path";
 export interface SurfaceEnv {
   ADMIN_HOST?: string;
   PUBLIC_HOST?: string;
+  ALLOW_ADMIN_PATH_IN_PRODUCTION?: string;
   NODE_ENV?: string;
   VERCEL_ENV?: string;
   NEXT_PUBLIC_SITE_URL?: string;
@@ -96,18 +97,26 @@ export function isProductionRequiringAdminHost(
   return false;
 }
 
+export function isAdminPathExplicitlyAllowedInProduction(
+  envInput: SurfaceEnv = process.env
+): boolean {
+  return (envInput.ALLOW_ADMIN_PATH_IN_PRODUCTION ?? "").trim() === "1";
+}
+
 /**
- * Gagal cepat (fail-fast) bila di produksi tetapi ADMIN_HOST kosong.
+ * Gagal cepat (fail-fast) bila di produksi tetapi ADMIN_HOST kosong
+ * TANPA penanda eksplisit ALLOW_ADMIN_PATH_IN_PRODUCTION=1.
  */
 export function assertAdminHostInProduction(
   envInput: SurfaceEnv = process.env
 ): void {
   if (
     isProductionRequiringAdminHost(envInput) &&
-    !normalizeHostSpec(envInput.ADMIN_HOST)
+    !normalizeHostSpec(envInput.ADMIN_HOST) &&
+    !isAdminPathExplicitlyAllowedInProduction(envInput)
   ) {
     throw new Error(
-      "Konfigurasi produksi tidak valid: ADMIN_HOST wajib diisi di produksi (mis. admin.v-com.id). Mode path (/admin di host publik) dilarang di produksi."
+      "Konfigurasi produksi tidak valid: ADMIN_HOST wajib diisi di produksi (mis. admin.v-com.id). Untuk mengizinkan mode path (/admin di host publik) secara sadar pada mode gratis, set ALLOW_ADMIN_PATH_IN_PRODUCTION=1."
     );
   }
 }

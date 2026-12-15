@@ -45,6 +45,7 @@ if (placeholderHits.length > 0) {
 }
 
 // 2. Cek environment variables wajib produksi (tanpa pernah mencetak nilainya)
+const allowAdminPath = (process.env.ALLOW_ADMIN_PATH_IN_PRODUCTION ?? "").trim() === "1";
 const requiredProdVars = [
   "NEXT_PUBLIC_SITE_URL",
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -52,8 +53,6 @@ const requiredProdVars = [
   "WARRANTY_HASH_SALT",
   "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
   "TURNSTILE_SECRET_KEY",
-  "ADMIN_HOST",
-  "PUBLIC_HOST",
 ];
 
 for (const key of requiredProdVars) {
@@ -67,6 +66,34 @@ for (const key of requiredProdVars) {
     (val.includes("localhost") || val.includes("127.0.0.1"))
   ) {
     blockers.push("NEXT_PUBLIC_SITE_URL masih mengarah ke localhost");
+  }
+}
+
+const adminHost = (process.env.ADMIN_HOST ?? "").trim();
+const publicHost = (process.env.PUBLIC_HOST ?? "").trim();
+if (!adminHost) {
+  if (allowAdminPath) {
+    warnings.push(
+      "Admin di jalur yang sama (ALLOW_ADMIN_PATH_IN_PRODUCTION=1 aktif; tetap terlindungi autentikasi, MFA aal2, RLS, dan requireAdmin)."
+    );
+  } else {
+    blockers.push(
+      "Env wajib belum terisi: ADMIN_HOST (atau aktifkan ALLOW_ADMIN_PATH_IN_PRODUCTION=1 untuk mode jalur gratis)"
+    );
+  }
+} else if (!publicHost) {
+  blockers.push("Env wajib belum terisi: PUBLIC_HOST (wajib saat ADMIN_HOST aktif)");
+}
+
+// 2b. Cek konfigurasi email transaksional (status ada/tidak ada saja, tanpa nilai)
+const emailProvider = (process.env.EMAIL_PROVIDER ?? "").trim().toLowerCase();
+if (emailProvider === "gmail_script") {
+  const hasUrl = Boolean((process.env.GMAIL_RELAY_URL ?? "").trim());
+  const hasSecret = Boolean((process.env.GMAIL_RELAY_SECRET ?? "").trim());
+  if (!hasUrl || !hasSecret) {
+    warnings.push(
+      `EMAIL_PROVIDER=gmail_script aktif tetapi rahasia relay belum lengkap (GMAIL_RELAY_URL=${hasUrl ? "ada" : "kosong"}, GMAIL_RELAY_SECRET=${hasSecret ? "ada" : "kosong"}).`
+    );
   }
 }
 

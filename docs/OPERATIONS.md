@@ -191,4 +191,22 @@ Arahkan monitor HTTP eksternal (interval 5 menit, verifikasi status `200` dan su
 
 - **Vercel Runtime Logs:** periksa error server Next.js melalui **Vercel Dashboard -> Project -> Logs**. Helper terstruktur `src/lib/logging.ts` mencatat hanya `timestamp`, `level`, `route`, `code`, dan `digest` (tanpa PII, cookie, atau isi body request).
 - **Supabase Logs & Advisors:** periksa **Supabase Dashboard -> Logs (Postgres, Auth, Edge Functions)** serta **Advisors (Security & Performance)** secara berkala setiap bulan.
-- **Pelacakan Error Lanjutan (Opsional):** jika trafik produksi meningkat, integrasikan `@sentry/nextjs` (Free Developer tier) dengan konfigurasi `sendDefaultPii: false` dan `beforeSend` penyaring header/email.
+- **Pelacakan Error Lanjutan (Opsional):** jika trafik produksi meningkat, evaluasi layanan error tracking yang disetujui pemilik dan catat di `scripts/check-free-stack.mjs` dengan `sendDefaultPii: false`.
+
+---
+
+## 9. Keberlangsungan Mode Gratis (Tanpa Biaya Bulanan)
+
+Panduan ringkas menjaga V-com.id tetap hidup dan aman pada paket gratis *(periksa dokumentasi resmi terbaru masing-masing layanan, diperiksa pada 2026-12-15)*:
+
+1. **Pemantau Uptime Gratis ke `/api/health`:**
+   - Daftarkan `GET https://<domain-anda>/api/health` pada layanan pemantau uptime gratis (mis. UptimeRobot / cron monitor gratis, interval 5 menit).
+   - Selain memberi peringatan bila situs turun, ping berkala ke `/api/health` melakukan kueri ringan ke database sehingga membantu mencegah proyek **Supabase Free** dijeda otomatis karena inaktivitas.
+2. **Cadangan Database Mingguan Gratis (`.github/workflows/backup.yml`):**
+   - Aktifkan `BACKUP_ENABLED=true`, kunci publik `age`, dan `DATABASE_URL` pada GitHub Actions Secrets (gratis untuk repo privat selama berada dalam batas menit bulanan GitHub Actions — *periksa batas terbaru*).
+3. **Cadangan Storage Manual (Berkala):**
+   - Karena `pg_dump` hanya mencadangkan skema & tabel (bukan berkas biner Supabase Storage), jadwalkan unduh manual berkala atas bucket `product-images`, `site-assets`, dan `blog-images` (serta arsip bukti bayar yang masih aktif) ke penyimpanan lokal/Google Drive terenkripsi pemilik.
+4. **Kapan Meningkatkan ke Paket Berbayar:**
+   - **Hosting:** segera sebelum menerima transaksi komersial nyata bila memakai Vercel Hobby (syarat Hobby khusus non-komersial — lihat [docs/FREE_STACK.md](FREE_STACK.md)).
+   - **Database:** saat transaksi harian aktif dan butuh daily backup + PITR otomatis (Supabase Pro).
+   - **Email:** saat volume melebihi ~50–80 email/hari atau sudah memiliki domain `.id` sendiri.

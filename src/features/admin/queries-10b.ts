@@ -77,6 +77,8 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
   const saltLen = (process.env.WARRANTY_HASH_SALT ?? "").trim().length;
   const adminHost = (process.env.ADMIN_HOST ?? "").trim();
+  const allowAdminPathInProd =
+    (process.env.ALLOW_ADMIN_PATH_IN_PRODUCTION ?? "").trim() === "1";
   const turnstileReady =
     Boolean((process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "").trim()) &&
     Boolean((process.env.TURNSTILE_SECRET_KEY ?? "").trim());
@@ -100,11 +102,17 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
     },
     {
       key: "env_admin_host",
-      label: "Pemisahan host admin (ADMIN_HOST aktif, bukan mode path)",
-      status: adminHost ? "ok" : "block",
+      label: adminHost
+        ? "Pemisahan host admin (ADMIN_HOST aktif)"
+        : allowAdminPathInProd
+          ? "Admin di jalur yang sama (ALLOW_ADMIN_PATH_IN_PRODUCTION=1)"
+          : "Pemisahan host admin (ADMIN_HOST aktif, bukan mode path)",
+      status: adminHost ? "ok" : allowAdminPathInProd ? "warn" : "block",
       detail: adminHost
         ? "Mode host aktif (ADMIN_HOST terkonfigurasi)."
-        : "ADMIN_HOST kosong (mode path aktif). Wajib diisi di produksi agar /admin tidak melayani di host publik.",
+        : allowAdminPathInProd
+          ? "Peringatan: mode jalur (/admin di host yang sama) diizinkan secara eksplisit. Panel tetap dilindungi autentikasi, MFA aal2, RLS, dan requireAdmin()."
+          : "ADMIN_HOST kosong tanpa ALLOW_ADMIN_PATH_IN_PRODUCTION=1. Isi ADMIN_HOST (disarankan) atau aktifkan ALLOW_ADMIN_PATH_IN_PRODUCTION=1 secara sadar.",
       fix_path: adminPath("/peluncuran"),
     },
     {
