@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Link } from "@/lib/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { AppLocale } from "@/lib/constants";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import {
   AlertCircle,
   CheckCircle2,
@@ -72,6 +74,7 @@ export function ServiceWizard({
   prefillWarrantyId,
   prefillSerial,
 }: Props) {
+  const locale = useLocale() as AppLocale;
   const t = useTranslations("service");
 
   const activeWarranties = useMemo(
@@ -806,7 +809,10 @@ export function ServiceWizard({
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {SITE_CONFIG.serviceConfig.dropoffAddress} ·{" "}
-                      {SITE_CONFIG.serviceConfig.dropoffHours}
+                      {formatOperatingHours(
+                        SITE_CONFIG.serviceConfig.dropoffHoursSchedule,
+                        locale
+                      )}
                     </p>
                   </div>
                 </button>

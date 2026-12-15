@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Map as MapIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatRupiah } from "@/features/catalog/utils";
@@ -21,9 +22,12 @@ type Props = {
 };
 
 export function CoverageMapLazy({ zones }: Props) {
+  const locale = useLocale();
   const t = useTranslations("delivery");
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [shouldRenderMap, setShouldRenderMap] = useState(false);
+
+  const activateMap = () => setShouldRenderMap(true);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -102,11 +106,36 @@ export function CoverageMapLazy({ zones }: Props) {
         <p className="text-sm text-muted-foreground">{t("mapSubtitle")}</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div ref={hostRef} className="min-h-[360px] sm:min-h-[440px]">
+        <div
+          ref={hostRef}
+          tabIndex={shouldRenderMap ? -1 : 0}
+          onFocus={() => {
+            if (!shouldRenderMap) activateMap();
+          }}
+          className="relative h-[360px] w-full overflow-hidden rounded-2xl sm:h-[440px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
           {shouldRenderMap ? (
             <CoverageMapClient zones={zones} />
           ) : (
-            <Skeleton className="h-[360px] w-full rounded-2xl sm:h-[440px]" />
+            <div className="relative h-full w-full">
+              <Skeleton className="h-full w-full rounded-2xl" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  data-map-activate=""
+                  onClick={activateMap}
+                >
+                  <MapIcon className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {locale === "en"
+                      ? "Load interactive map"
+                      : "Aktifkan peta interaktif"}
+                  </span>
+                </Button>
+              </div>
+            </div>
           )}
         </div>
 

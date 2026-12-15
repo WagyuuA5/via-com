@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { operatingHoursSchema } from "@/lib/operating-hours-schema";
 import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 import type {
   AppSettingKey,
@@ -189,7 +190,8 @@ export const companyProfileSettingSchema = z.object({
   email: z.string().trim().email().max(160),
   phoneDisplay: z.string().trim().min(5).max(40),
   officeAddress: z.string().trim().min(5).max(250),
-  operatingHours: z.string().trim().min(3).max(120),
+  operatingHours: z.string().trim().min(3).max(120).optional(),
+  operating_hours: operatingHoursSchema.optional(),
   whatsappNumber: z
     .string()
     .trim()

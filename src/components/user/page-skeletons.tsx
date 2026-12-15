@@ -58,7 +58,7 @@ export function WizardPageSkeleton() {
           <Skeleton className="h-2 flex-1" />
           <Skeleton className="h-2 flex-1" />
         </div>
-        <Card className="min-h-[760px]">
+        <Card className="min-h-[520px] sm:min-h-[600px] md:min-h-[640px]">
           <CardContent className="space-y-4 p-6">
             <Skeleton className="h-6 w-48" />
             <Skeleton className="h-11 w-full" />

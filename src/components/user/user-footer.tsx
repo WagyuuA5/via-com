@@ -1,5 +1,5 @@
 import { Link } from "@/lib/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Laptop, Mail, MapPin, Phone } from "lucide-react";
 import {
   Accordion,
@@ -8,15 +8,22 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
+import type { AppLocale } from "@/lib/constants";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { formatWhatsAppDisplay } from "@/lib/whatsapp";
 import { WhatsAppContactButton } from "./whatsapp-contact-button";
 
 export async function UserFooter() {
-  const [t, settings] = await Promise.all([
+  const [locale, t, settings] = await Promise.all([
+    getLocale() as Promise<AppLocale>,
     getTranslations(),
     getPublicSiteSettings(),
   ]);
+  const formattedHours = formatOperatingHours(
+    settings.operatingHoursSchedule,
+    locale
+  );
 
   const columns = [
     {
@@ -160,7 +167,7 @@ export async function UserFooter() {
               {t("footer.coverageText")}
             </p>
             <p className="text-xs text-muted-foreground">
-              {settings.operatingHours}
+              {formattedHours}
             </p>
           </div>
         </div>

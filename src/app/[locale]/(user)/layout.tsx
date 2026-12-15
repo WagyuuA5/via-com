@@ -17,6 +17,7 @@ import {
   USER_LAYOUT_CLIENT_NAMESPACES,
 } from "@/lib/i18n/messages";
 import { getPublicSiteSettings } from "@/lib/public-settings";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteContent } from "@/lib/site-content";
 
 const AnnouncementBar = dynamic(() =>
@@ -43,7 +44,10 @@ export default async function UserLayout({
       <MotionProvider>
         <WhatsAppContactsProvider
           contacts={siteSettings.whatsappContacts}
-          operatingHours={siteSettings.operatingHours}
+          operatingHours={formatOperatingHours(
+            siteSettings.operatingHoursSchedule,
+            locale
+          )}
         >
           <CartProvider>
             <RouteProgress />
@@ -52,7 +56,7 @@ export default async function UserLayout({
                 <AnnouncementBar banner={siteContent.announcementBar} />
               ) : null}
               <UserHeader isAuthenticated={isAuthenticated} />
-              <main id="main-content" className="flex-1">
+              <main id="main-content" className="min-h-screen flex-1">
                 {children}
               </main>
               <UserFooter />

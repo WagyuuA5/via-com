@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/lib/constants";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import {
   CheckCircle2,
   Clock,
@@ -44,7 +46,8 @@ export const metadata: Metadata = {
 };
 
 export default async function PengantaranPage() {
-  const [t, zones, settings] = await Promise.all([
+  const [locale, t, zones, settings] = await Promise.all([
+    getLocale() as Promise<AppLocale>,
     getTranslations("delivery"),
     getActiveDeliveryZonesGeo(),
     getPublicSiteSettings(),
@@ -235,14 +238,17 @@ export default async function PengantaranPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <p className="font-semibold text-foreground">
-              {SITE_CONFIG.deliveryOperatingHours}
+              {formatOperatingHours(
+                SITE_CONFIG.deliveryOperatingHoursSchedule,
+                locale
+              )}
             </p>
             <p className="text-muted-foreground">{t("hoursClosedNote")}</p>
             <div className="space-y-1.5 rounded-xl border border-border bg-muted/40 p-3 text-xs">
               {SITE_CONFIG.deliveryWindows.map((w) => (
                 <div key={w.id} className="flex justify-between">
                   <span className="font-medium text-foreground">
-                    {w.labelId}
+                    {locale === "en" ? w.labelEn : w.labelId}
                   </span>
                   <span className="text-muted-foreground">{w.hours}</span>
                 </div>

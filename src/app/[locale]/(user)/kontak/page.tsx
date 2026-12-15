@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/features/contact/components/contact-form";
 import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-lazy";
 import { buildPageAlternates } from "@/features/seo/alternates";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { SITE_CONFIG } from "@/lib/site-config";
 import {
@@ -76,7 +77,12 @@ export default async function KontakPage() {
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                   aria-hidden="true"
                 />
-                <span>{settings.operatingHours}</span>
+                <span>
+                  {formatOperatingHours(
+                    settings.operatingHoursSchedule,
+                    isEn ? "en" : "id"
+                  )}
+                </span>
               </div>
               <div className="flex items-start gap-2.5">
                 <Mail
@@ -138,8 +144,8 @@ export default async function KontakPage() {
                   })}
                   <p className="text-xs text-muted-foreground">
                     {isEn
-                      ? `Replies during business hours (${settings.operatingHours})`
-                      : `Balasan pada jam kerja (${settings.operatingHours})`}
+                      ? `Replies during business hours (${formatOperatingHours(settings.operatingHoursSchedule, "en")})`
+                      : `Balasan pada jam kerja (${formatOperatingHours(settings.operatingHoursSchedule, "id")})`}
                   </p>
                 </div>
               ) : null}

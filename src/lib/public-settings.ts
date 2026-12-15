@@ -3,6 +3,11 @@ import { env, hasSupabaseEnv } from "@/lib/env";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
+  formatOperatingHours,
+  normalizeOperatingHours,
+  type OperatingHoursSchedule,
+} from "@/lib/operating-hours";
+import {
   DEFAULT_WHATSAPP_CONTACTS,
   resolveActiveWhatsAppContacts,
   type WhatsAppContact,
@@ -15,6 +20,7 @@ export type PublicSiteSettings = {
   phoneDisplay: string;
   officeAddress: string;
   operatingHours: string;
+  operatingHoursSchedule: OperatingHoursSchedule;
   whatsappNumber: string;
   whatsappContacts: WhatsAppContact[];
   trustMetrics: {
@@ -29,7 +35,8 @@ const FALLBACK_PUBLIC_SETTINGS: PublicSiteSettings = {
   email: SITE_CONFIG.email,
   phoneDisplay: SITE_CONFIG.phoneDisplay,
   officeAddress: SITE_CONFIG.officeAddress,
-  operatingHours: SITE_CONFIG.operatingHours,
+  operatingHours: formatOperatingHours(SITE_CONFIG.operatingHoursSchedule, "id"),
+  operatingHoursSchedule: SITE_CONFIG.operatingHoursSchedule,
   whatsappNumber: DEFAULT_WHATSAPP_CONTACTS[0]?.number ?? env.whatsappNumber,
   whatsappContacts: [...DEFAULT_WHATSAPP_CONTACTS],
   trustMetrics: {
@@ -86,13 +93,18 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
     const primaryWa =
       activeContacts[0]?.number ??
       strOr(cp, "whatsappNumber", FALLBACK_PUBLIC_SETTINGS.whatsappNumber);
+    const operatingHoursSchedule = normalizeOperatingHours(
+      cp?.operating_hours,
+      SITE_CONFIG.operatingHoursSchedule
+    );
 
     return {
       companyLegalName: strOr(cp, "companyLegalName", FALLBACK_PUBLIC_SETTINGS.companyLegalName),
       email: strOr(cp, "email", FALLBACK_PUBLIC_SETTINGS.email),
       phoneDisplay: strOr(cp, "phoneDisplay", FALLBACK_PUBLIC_SETTINGS.phoneDisplay),
       officeAddress: strOr(cp, "officeAddress", FALLBACK_PUBLIC_SETTINGS.officeAddress),
-      operatingHours: strOr(cp, "operatingHours", FALLBACK_PUBLIC_SETTINGS.operatingHours),
+      operatingHours: formatOperatingHours(operatingHoursSchedule, "id"),
+      operatingHoursSchedule,
       whatsappNumber: primaryWa,
       whatsappContacts: activeContacts,
       trustMetrics: {

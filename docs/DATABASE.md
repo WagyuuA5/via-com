@@ -197,3 +197,19 @@ WHERE id = (
 | `0034d_fix_anon_select_policies.sql` | Memisahkan policy `SELECT` `TO anon` (hanya baris aktif tanpa `is_admin()`) dan `TO authenticated` agar peran `anon` tidak terkena `42501 permission denied for function is_admin`. |
 
 Cakupan tes RLS tambahan: `supabase/tests/rls/16_site_content.sql` (16 asersi rollback-safe: baca anon hanya baris aktif/consent, tolak tulis non-admin, consent wajib, whitelist kunci, urutan & arsip, audit log, tolak MFA `aal1`).
+
+### Riwayat Perbaikan Migration (`0034` sampai `0034d`)
+
+1. **`0034_site_content_rpcs.sql`** (diterapkan ke Supabase sebagai rangkaian `0034a_content_block_and_featured_rpcs`, `0034b_upsert_rpcs`, `0034c_content_archive_rpcs`):
+   - Menambahkan 8 RPC `SECURITY DEFINER` (`SET search_path = ''`, cek `public.is_admin()`, audit log) dan kolom soft-delete `archived_at` pada `faqs`, `client_logos`, serta `testimonials` agar operasi hapus admin bersifat non-destruktif dan ramah audit.
+2. **`0034d_fix_anon_select_policies.sql`**:
+   - **Akar masalah:** Pada `0033`, policy `SELECT` pada `site_content_blocks`, `faqs`, `client_logos`, dan `testimonials` ditulis untuk `TO anon, authenticated` dengan klausa `OR public.is_admin()`. Karena hak `EXECUTE` pada `public.is_admin()` dicabut dari peran `anon`, kueri publik anonim gagal dengan `42501: permission denied for function is_admin`.
+   - **Perbaikan:** Policy `SELECT` dipisahkan secara eksplisit — policy `TO anon` hanya mengevaluasi kondisi publik (`is_active = true`, `archived_at IS NULL`, `consent_confirmed = true`) tanpa memanggil `is_admin()`, sedangkan policy `TO authenticated` membolehkan admin melihat seluruh baris.
+   - **Keadaan akhir:** `16_site_content.sql` lulus **16/16** asersi, `plpgsql_check` 0 error, Performance Advisor 0 WARN/0 ERROR, Security Advisor 0 ERROR.
+3. **Replay Migration dari Nol (Status: PENDING — Docker belum tersedia lokal):**
+   - Wajib dijalankan di lingkungan staging/CI yang memiliki Docker & Supabase CLI sebelum go-live:
+     ```bash
+     supabase start
+     supabase db reset --local
+     DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run db:test
+     ```

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/lib/constants";
+import { formatOperatingHours } from "@/lib/operating-hours";
 import {
   ClipboardList,
   Cpu,
@@ -40,7 +42,8 @@ export const metadata: Metadata = {
 };
 
 export default async function ServisPage() {
-  const [t, zones, settings] = await Promise.all([
+  const [locale, t, zones, settings] = await Promise.all([
+    getLocale() as Promise<AppLocale>,
     getTranslations("service"),
     getActiveDeliveryZonesGeo(),
     getPublicSiteSettings(),
@@ -195,8 +198,13 @@ export default async function ServisPage() {
               ))}
             </div>
             <p className="text-xs text-muted-foreground pt-1">
-              Antar sendiri: {SITE_CONFIG.serviceConfig.dropoffAddress} (
-              {SITE_CONFIG.serviceConfig.dropoffHours})
+              {locale === "en" ? "Drop-off" : "Antar sendiri"}:{" "}
+              {SITE_CONFIG.serviceConfig.dropoffAddress} (
+              {formatOperatingHours(
+                SITE_CONFIG.serviceConfig.dropoffHoursSchedule,
+                locale
+              )}
+              )
             </p>
           </CardContent>
         </Card>

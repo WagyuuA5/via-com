@@ -14,6 +14,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatOrderDateTime } from "@/features/orders/utils";
 import { env } from "@/lib/env";
+import {
+  formatOperatingHours,
+  normalizeOperatingHours,
+  type OperatingHoursSchedule,
+} from "@/lib/operating-hours";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { adminSetSettingAction } from "../actions";
 import type {
@@ -39,7 +44,7 @@ export function SettingsManager({
 
   const cpRaw = (settings.company_profile?.value ?? {}) as Record<
     string,
-    string
+    unknown
   >;
   const tmRaw = (settings.trust_metrics?.value ?? {}) as Record<string, string>;
 
@@ -47,21 +52,45 @@ export function SettingsManager({
   const tmUsingFallback = Object.keys(tmRaw).length === 0;
 
   const [companyLegalName, setCompanyLegalName] = useState(
-    cpRaw.companyLegalName ?? SITE_CONFIG.companyLegalName
+    typeof cpRaw.companyLegalName === "string"
+      ? cpRaw.companyLegalName
+      : SITE_CONFIG.companyLegalName
   );
-  const [email, setEmail] = useState(cpRaw.email ?? SITE_CONFIG.email);
+  const [email, setEmail] = useState(
+    typeof cpRaw.email === "string" ? cpRaw.email : SITE_CONFIG.email
+  );
   const [phoneDisplay, setPhoneDisplay] = useState(
-    cpRaw.phoneDisplay ?? SITE_CONFIG.phoneDisplay
+    typeof cpRaw.phoneDisplay === "string"
+      ? cpRaw.phoneDisplay
+      : SITE_CONFIG.phoneDisplay
   );
   const [officeAddress, setOfficeAddress] = useState(
-    cpRaw.officeAddress ?? SITE_CONFIG.officeAddress
+    typeof cpRaw.officeAddress === "string"
+      ? cpRaw.officeAddress
+      : SITE_CONFIG.officeAddress
   );
-  const [operatingHours, setOperatingHours] = useState(
-    cpRaw.operatingHours ?? SITE_CONFIG.operatingHours
+  const [opSchedule, setOpSchedule] = useState<OperatingHoursSchedule>(() =>
+    normalizeOperatingHours(
+      cpRaw.operating_hours,
+      SITE_CONFIG.operatingHoursSchedule
+    )
   );
   const [whatsappNumber, setWhatsappNumber] = useState(
-    cpRaw.whatsappNumber ?? env.whatsappNumber
+    typeof cpRaw.whatsappNumber === "string"
+      ? cpRaw.whatsappNumber
+      : env.whatsappNumber
   );
+
+  function toggleOpDay(day: number) {
+    setOpSchedule((prev) => {
+      const exists = prev.days.includes(day);
+      if (exists && prev.days.length === 1) return prev;
+      const nextDays = exists
+        ? prev.days.filter((d) => d !== day)
+        : [...prev.days, day].sort((a, b) => a - b);
+      return { ...prev, days: nextDays };
+    });
+  }
 
   const [slaResponse, setSlaResponse] = useState(
     tmRaw.slaResponse ?? SITE_CONFIG.trustMetrics[0].value
@@ -117,7 +146,8 @@ export function SettingsManager({
             email,
             phoneDisplay,
             officeAddress,
-            operatingHours,
+            operatingHours: formatOperatingHours(opSchedule, "id"),
+            operating_hours: opSchedule,
             whatsappNumber,
           });
         }}
@@ -181,14 +211,95 @@ export function SettingsManager({
                 required
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="set-hours">Jam Operasional</Label>
-              <Input
-                id="set-hours"
-                value={operatingHours}
-                onChange={(e) => setOperatingHours(e.target.value)}
-                required
-              />
+            <div className="space-y-2 sm:col-span-2 rounded-xl border border-border bg-muted/20 p-3.5">
+              <Label className="text-sm font-semibold">
+                Jam Operasional Terstruktur (Dwibahasa ID & EN)
+              </Label>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { d: 1, label: "Sen" },
+                  { d: 2, label: "Sel" },
+                  { d: 3, label: "Rab" },
+                  { d: 4, label: "Kam" },
+                  { d: 5, label: "Jum" },
+                  { d: 6, label: "Sab" },
+                  { d: 7, label: "Min" },
+                ].map((item) => {
+                  const active = opSchedule.days.includes(item.d);
+                  return (
+                    <button
+                      key={item.d}
+                      type="button"
+                      onClick={() => toggleOpDay(item.d)}
+                      aria-pressed={active}
+                      className={`min-h-[36px] rounded-lg border px-3 text-xs font-medium ${
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-background text-muted-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-1">
+                <div className="space-y-1">
+                  <Label htmlFor="set-op-open" className="text-xs">
+                    Jam Buka (HH:MM)
+                  </Label>
+                  <Input
+                    id="set-op-open"
+                    type="time"
+                    value={opSchedule.open}
+                    onChange={(e) =>
+                      setOpSchedule((p) => ({ ...p, open: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="set-op-close" className="text-xs">
+                    Jam Tutup (HH:MM)
+                  </Label>
+                  <Input
+                    id="set-op-close"
+                    type="time"
+                    value={opSchedule.close}
+                    onChange={(e) =>
+                      setOpSchedule((p) => ({ ...p, close: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="set-op-tz" className="text-xs">
+                    Zona Waktu
+                  </Label>
+                  <select
+                    id="set-op-tz"
+                    value={opSchedule.timezone}
+                    onChange={(e) =>
+                      setOpSchedule((p) => ({ ...p, timezone: e.target.value }))
+                    }
+                    className="flex h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="Asia/Jakarta">WIB (Asia/Jakarta)</option>
+                    <option value="Asia/Makassar">WITA (Asia/Makassar)</option>
+                    <option value="Asia/Jayapura">WIT (Asia/Jayapura)</option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1 pt-1 text-xs text-muted-foreground">
+                <p>
+                  <strong className="text-foreground">Pratinjau ID:</strong>{" "}
+                  {formatOperatingHours(opSchedule, "id")}
+                </p>
+                <p>
+                  <strong className="text-foreground">Pratinjau EN:</strong>{" "}
+                  {formatOperatingHours(opSchedule, "en")}
+                </p>
+              </div>
             </div>
           </div>
 

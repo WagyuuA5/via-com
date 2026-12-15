@@ -1,3 +1,9 @@
+import {
+  DEFAULT_DELIVERY_OPERATING_HOURS,
+  DEFAULT_DROPOFF_OPERATING_HOURS,
+  DEFAULT_OPERATING_HOURS,
+} from "@/lib/operating-hours";
+
 /**
  * Konfigurasi klaim, angka kepercayaan, dan kontak V-com.
  * Catatan: semua nilai bertanda PLACEHOLDER wajib diganti data nyata sebelum launch.
@@ -11,8 +17,9 @@ export const SITE_CONFIG = {
   phoneDisplay: "+62 812-0000-0000",
   // PLACEHOLDER: ganti dengan alamat kantor lengkap
   officeAddress: "Jakarta Selatan, DKI Jakarta",
-  // PLACEHOLDER: sesuaikan jam operasional resmi
-  operatingHours: "Senin – Jumat, 08.30 – 17.30 WIB",
+  // PLACEHOLDER: sesuaikan jam operasional resmi (pemilik akan mengonfirmasi)
+  operatingHours: "Senin - Jumat, 08.30 - 17.30 WIB",
+  operatingHoursSchedule: DEFAULT_OPERATING_HOURS,
   // PLACEHOLDER: sesuaikan estimasi waktu respons penawaran RFQ korporat
   rfqResponseEta: "1×24 jam kerja",
 
@@ -50,7 +57,8 @@ export const SITE_CONFIG = {
   // PLACEHOLDER: klaim & jam operasional pengantaran Jabodetabek
   deliveryPromise:
     "Pengantaran aman oleh armada internal V-com dengan pengecekan unit saat serah terima.",
-  deliveryOperatingHours: "Senin – Sabtu, 09.00 – 18.00 WIB (Minggu libur)",
+  deliveryOperatingHours: "Senin - Sabtu, 09.00 - 18.00 WIB (Minggu libur)",
+  deliveryOperatingHoursSchedule: DEFAULT_DELIVERY_OPERATING_HOURS,
   // Hari libur pengantaran (0 = Minggu, cocok dengan validasi DB EXTRACT(DOW) = 0)
   deliveryClosedDays: [0] as readonly number[],
   // PLACEHOLDER: slot preferensi waktu pengantaran (bersifat preferensi, menunggu konfirmasi tim)
@@ -74,7 +82,8 @@ export const SITE_CONFIG = {
     diagnosisFeeDisplay: null as string | null,
     costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi V-com.",
     dropoffAddress: "Kebayoran Baru, Jakarta Selatan, DKI Jakarta",
-    dropoffHours: "Senin – Sabtu, 09.00 – 17.30 WIB",
+    dropoffHours: "Senin - Sabtu, 09.00 - 17.30 WIB",
+    dropoffHoursSchedule: DEFAULT_DROPOFF_OPERATING_HOURS,
   },
 
   // PLACEHOLDER: kebijakan & cakupan garansi (wajib verifikasi legal & vendor sebelum launch)
