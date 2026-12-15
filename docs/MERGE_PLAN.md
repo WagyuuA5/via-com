@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Inventaris Branch Fase (17 Branch)
+## 1. Inventaris Branch Fase (18 Branch)
 
-Seluruh branch fase dibangun secara berurutan dari `feat/phase-0-foundation` hingga `feat/phase-11-motion-whatsapp-content`:
+Seluruh branch fase dibangun secara berurutan dari `feat/phase-0-foundation` hingga `feat/phase-12-real-data-free-stack`:
 
 1. `feat/phase-0-foundation`
 2. `feat/phase-1-database-auth`
@@ -25,8 +25,9 @@ Seluruh branch fase dibangun secara berurutan dari `feat/phase-0-foundation` hin
 15. `feat/phase-10c-release-readiness`
 16. `feat/phase-10d-admin-host`
 17. `feat/phase-11-motion-whatsapp-content`
+18. `feat/phase-12-real-data-free-stack`
 
-Setiap fase memiliki ringkasan PR siap tempel di folder `docs/pr/PR_PHASE_*.md` (`PR_PHASE_0.md` sampai `PR_PHASE_11.md`).
+Setiap fase memiliki ringkasan PR siap tempel di folder `docs/pr/PR_PHASE_*.md` (`PR_PHASE_0.md` sampai `PR_PHASE_12.md`).
 
 ---
 
@@ -58,7 +59,8 @@ for br in \
   feat/phase-10b-email-ops \
   feat/phase-10c-release-readiness \
   feat/phase-10d-admin-host \
-  feat/phase-11-motion-whatsapp-content
+  feat/phase-11-motion-whatsapp-content \
+  feat/phase-12-real-data-free-stack
 do
   git merge --no-ff "$br" -m "merge: integrate $br into develop"
 done

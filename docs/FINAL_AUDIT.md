@@ -1,16 +1,16 @@
 # Final Release Audit (`docs/FINAL_AUDIT.md`)
 
-Audit tanggal: **2026-12-14** | Branch: `feat/phase-11-motion-whatsapp-content` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
+Audit tanggal: **2026-12-15** | Branch: `feat/phase-12-real-data-free-stack` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
 
 ---
 
-## 1. Ringkasan Status Keterlacakan (28 Item)
+## 1. Ringkasan Status Keterlacakan (32 Item)
 
-- **Selesai**: **18**
+- **Selesai**: **22**
 - **Sebagian**: **4**
 - **PENDING**: **5**
 - **Ditunda (Tidak Diimplementasikan)**: **1**
-- **Total**: **28** (`18 + 4 + 5 + 1 = 28`)
+- **Total**: **32** (`22 + 4 + 5 + 1 = 32`)
 
 ---
 
@@ -46,6 +46,10 @@ Audit tanggal: **2026-12-14** | Branch: `feat/phase-11-motion-whatsapp-content` 
 | 26 | Kontak WhatsApp click-to-chat terpadu (Fase 11B) | `src/lib/whatsapp.ts`, `WhatsAppContactButton`, `WhatsAppContactPicker`, `0032_whatsapp_setting.sql`, `/admin/pengaturan` | Vitest 6/6 PASS, E2E `whatsapp.spec.ts` 2/2 PASS (termasuk axe & no-JS fallback `/kontak`), Admin 1 & 2 aktif | **Selesai** |
 | 27 | Kendali konten situs CMS di admin (Fase 11C) | `0033`–`0034d`, `src/lib/site-content.ts`, `AnnouncementBar`, `/admin/konten`, `16_site_content.sql` | Vitest 5/5, `check:admin` 34+51, `check:rpc` 68/68, RLS `16_site_content.sql` 16/16 PASS, publik tetap 141 SSG (`●`) | **Selesai** |
 | 28 | Laporan gabungan Fase 10D & 11 | `docs/REPORT_PHASE_10D_11.md`, `docs/pr/PR_PHASE_11.md` | Seluruh gerbang akhir terverifikasi & sinkron | **Selesai** |
+| 29 | Koreksi audit Fase 11 (jam operasional dwibahasa, peta klik/fokus, CLS 4 lebar) | `src/lib/operating-hours.ts`, `coverage-map-lazy.tsx`, `page-skeletons.tsx`, `audit-corrections.spec.ts` | Vitest 5/5 PASS, E2E `audit-corrections` 3/3 PASS (0 kebocoran bahasa, CLS <= 0,02 di 360/390/768/1440 px) | **Selesai** |
+| 30 | Data toko nyata, LocalBusiness JSON-LD & peta gratis | `src/lib/store-profile.ts`, `0035_seed_company_profile.sql`, `office-coord-picker.tsx`, `real-store-data.spec.ts` | Vitest 3/3 PASS, E2E `real-store-data` 1/1 PASS (0 placeholder lama, `tel:`/`mailto:` & tautan Google Maps/OSM valid) | **Selesai** |
+| 31 | Mode gratis, `ALLOW_ADMIN_PATH_IN_PRODUCTION` & pagar biaya CI | `docs/FREE_STACK.md`, `scripts/check-free-stack.mjs`, `free-stack.test.ts`, `ci.yml` | `check:free-stack` PASS (24 deps, 18 devDeps, 11 env, 0 pelanggaran), Vitest 3/3 PASS | **Selesai** |
+| 32 | Email transaksional gratis (`gmail_script`), prioritas & batas harian | `supabase/functions/send-emails/*`, `docs/email/apps-script/*`, `0036_email_priority_cap.sql`, `17_email_cap.sql`, `/admin/email` | Vitest `email-relay` 4/4 PASS, RLS `17_email_cap.sql` 8/8 PASS, `plpgsql_check` 0 error; pemasangan Apps Script & SMTP Auth PENDING pemilik | **Selesai** |
 
 ---
 
@@ -53,14 +57,15 @@ Audit tanggal: **2026-12-14** | Branch: `feat/phase-11-motion-whatsapp-content` 
 
 | Suite | Cakupan | Hasil |
 |---|---|---|
-| Unit Tests (Vitest) | 24 file tes (aplikasi, keamanan, gerak, WhatsApp, CMS 11C, templat email, Edge guard, middleware) | **153/153 PASS** |
+| Unit Tests (Vitest) | 28 file tes (aplikasi, keamanan, gerak, WhatsApp, CMS 11C, jam operasional, data toko, free-stack, email relay) | **169/169 PASS** |
 | Admin Guard Audit (`check:admin`) | 34 berkas rute `/admin` + 51 Server Action admin | **85/85 PASS** |
 | RPC Coverage Audit (`check:rpc`) | 68 fungsi client-callable + 12 internal allowlist ([docs/RPC_COVERAGE.md](RPC_COVERAGE.md)) | **68/68 PASS** |
-| Rollback-Safe RLS & RPC (`01`..`16`) | `01`..`15` (205/205 PASS pada 10C) + `16_site_content.sql` (16/16 PASS) + `plpgsql_check` 0 error pada `xxygmrowmxiutzynbojl` | **221/221 PASS** |
+| Rollback-Safe RLS & RPC (`01`..`17`) | `01`..`15` (205/205 PASS pada 10C) + `16_site_content` (16/16 PASS) + `17_email_cap` (8/8 PASS) + `plpgsql_check` 0 error pada `xxygmrowmxiutzynbojl` | **229/229 PASS** |
+| Free Stack Cost Guard (`check:free-stack`) | 24 dependencies, 18 devDependencies, 11 env (`.env.example`) | **PASS (0 pelanggaran)** |
 | E2E Publik, Axe, WhatsApp & Perf | 27 rute publik, 3 viewport, WCAG 2.2 AA (`axe`), WhatsApp picker, mobile 4× CPU motion budget | **22/22 PASS** |
 | E2E Dua Host (`admin-host.spec.ts`) | Host publik vs `admin.localhost`, 404/308, cookie host-only, login V-com Admin | **3/3 PASS** |
 | Dev Smoke (`dev:smoke` & `dev:smoke:fast`) | Webpack + Turbopack, mode jalur & dua host, 0 `MODULE_NOT_FOUND`/`ENOENT` | **30/30 PASS** |
-| Secret Scan, i18n, Env & Routes | 592 berkas (0 temuan), 14 namespace (630 kunci), 0 `SUPABASE_DB_URL`, 78 rute | **PASS** |
+| Secret Scan, i18n, Env & Routes | 592 berkas (0 temuan), 14 namespace (630 kunci), konsisten `DATABASE_URL`, 78 rute | **PASS** |
 | Dependency Audit (`npm audit --omit=dev --audit-level=high`) | 2 advisori `postcss <=8.5.22` di dalam `next@15.5.29` (build-time only; perbaikan membutuhkan breaking change `next@16.5.0`) | **Advisory (exit 1)** |
 
 ---

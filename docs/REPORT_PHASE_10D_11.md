@@ -113,7 +113,7 @@ Semua diterapkan pada proyek `v-com-id` (`xxygmrowmxiutzynbojl`), tanpa mengubah
 | Paritas i18n | `npm run i18n:check` | **PASS** — 14 namespace, 630 kunci publik/user cocok |
 | Guard Admin | `npm run check:admin` | **PASS** — 34 berkas rute + 51 Server Action terlindungi `requireAdmin()` |
 | Cakupan RPC | `npm run check:rpc` | **PASS** — 68/68 client-callable tertutup (80 total, 12 internal) |
-| Konsistensi Env | `npm run check:env-names` | **PASS** — 0 `SUPABASE_DB_URL` |
+| Konsistensi Env | `npm run check:env-names` | **PASS** — 0 nama env DB lama (konsisten `DATABASE_URL`) |
 | Inventaris Rute | `npm run check:routes` | **PASS** — 78 berkas rute mutakhir |
 | ESLint | `npm run lint` | **PASS** — 0 error, 0 warning |
 | TypeScript | `npm run type-check` | **PASS** — 0 error |

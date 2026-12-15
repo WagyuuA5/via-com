@@ -6,9 +6,9 @@ Semua item di bawah ini menggunakan nilai sementara (`PLACEHOLDER`) selama masa 
 Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari kata kunci `PLACEHOLDER`)
 
 - [ ] `companyLegalName`: Ganti dengan nama badan usaha resmi (saat ini `"PT V-com Solusi Teknologi"`).
-- [ ] `email`: Ganti dengan email resmi perusahaan (saat ini `"halo@v-com.id"`).
-- [ ] `phoneDisplay`: Ganti dengan nomor telepon kantor resmi.
-- [ ] `officeAddress`: Ganti dengan alamat kantor lengkap & kode pos.
+- [x] `email`: Diisi email resmi toko `viacomputertangerang@gmail.com` (`0035_seed_company_profile.sql` & `site-config.ts`).
+- [x] `phoneDisplay`: Diisi telepon resmi toko `+62 857-1111-7108` (`tel:+6285711117108`, juga Admin 2 WhatsApp).
+- [x] `officeAddress`: Diisi alamat resmi `Jl. Inpres IX RT 05 RW 08 No. 54, Larangan Ciledug, Tangerang, Banten 15154`.
 - [ ] `operatingHours`: Sesuaikan jam operasional layanan pelanggan.
 - [ ] `rfqResponseEta`: Sesuaikan estimasi waktu respons penawaran RFQ korporat (saat ini `"1×24 jam kerja"`).
 - [ ] `pricesIncludeTax`: Tentukan kebijakan PPN (`true` / `false` / `null`) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
@@ -82,6 +82,6 @@ Daftar terpusat seluruh data nyata, konfigurasi operasional, dan verifikasi lapa
 - [x] **Pencabutan Login `auth.users` Saat Anonimisasi (Fase 10B-B selesai)**: Edge Function terisolasi `admin-user-actions` (deployed, wajib JWT admin `aal2`, tanpa `SUPABASE_SERVICE_ROLE_KEY` di Next.js) + tombol **"Selesaikan anonimisasi akun"** di `/admin/privasi` (tidak memakai `deleteUser` agar transaksi keuangan tetap utuh).
 - [x] **Dasbor Kesiapan Launch & Pembersihan Data Demo (Fase 10B-D selesai)**: halaman `/admin/peluncuran`, RPC `admin_prelaunch_status()` & `admin_purge_demo_data()` (dry-run + konfirmasi `HAPUS DATA DEMO` + `aal2`), serta CLI `npm run check:prelaunch`.
 - [ ] **Hapus akun uji E2E & pastikan `admin_mfa_required = true` (Koreksi Pra-10A)**: hapus seluruh akun uji (`user.uji@v-com.id`, `admin.uji@v-com.id`, atau akun uji lain yang dipakai Playwright) dari Supabase Auth, pastikan `.env.test.local` tidak ada di server produksi, dan aktifkan `admin_mfa_required = true` di `/admin/keamanan` setelah admin produksi terdaftar MFA TOTP (`AAL2`).
-- [ ] **Replay seluruh 35 migration dari nol (`0001`–`0034d`, PENDING)**: jalankan `supabase start && supabase db reset` di lingkungan yang memiliki Docker + Supabase CLI (atau pada project staging kosong) sesuai prosedur di [TESTING.md](file:///d:/V-com.id/docs/TESTING.md) sebelum go-live.
+- [ ] **Replay seluruh 37 migration dari nol (`0001`–`0036`, PENDING)**: jalankan `supabase start && supabase db reset` di lingkungan yang memiliki Docker + Supabase CLI (atau pada project staging kosong) sesuai prosedur di [TESTING.md](file:///d:/V-com.id/docs/TESTING.md) sebelum go-live.
 - [ ] **Cloudflare Turnstile & Lighthouse Staging (PENDING)**: isi `NEXT_PUBLIC_TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` (server-only) di Vercel + aktifkan CAPTCHA Protection di Supabase Auth Dashboard; jalankan Lighthouse mobile 3x median pada preview/staging URL (`Performance >= 90`) serta suite E2E terautentikasi dengan `.env.test.local` sebelum menghapus akun uji.
 - [x] **Kontak WhatsApp Admin 1 & Admin 2 & CMS Konten Situs (Fase 11B–11C selesai)**: Admin 1 (`+62 856-9454-0860`) & Admin 2 (`+62 857-1111-7108`) aktif di `app_settings.whatsapp_contacts` dan `/admin/pengaturan`; konten Hero, Banner, FAQ, Logo Klien, Testimoni, dan Produk Unggulan dikelola di `/admin/konten` tanpa build ulang.

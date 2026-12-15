@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 
 ## [Unreleased]
 
+### Added & Fixed (Phase 12: Audit Corrections, Real Store Data, Free Stack & Free Gmail Email Relay)
+- **Audit Corrections (Part 1)**: Structured bilingual `operating_hours` (`src/lib/operating-hours.ts`, `/admin/pengaturan`, footer, kontak, pengantaran, servis, JSON-LD) with ID/EN locale-leakage E2E check; Leaflet activation via click/keyboard focus + SSR text alternative; responsive `WizardPageSkeleton` + `min-h-screen` on `<main>` (`CLS <= 0.02` across 360/390/768/1440 px); migration history `0034`–`0034d` in `docs/DATABASE.md`.
+- **Real Store Data & Free Maps (Part 2)**: Seeded real store email (`viacomputertangerang@gmail.com`), phone (`+62 857-1111-7108`), and address (`Jl. Inpres IX RT 05 RW 08 No. 54, Larangan Ciledug, Tangerang, Banten 15154`) via `0035_seed_company_profile.sql` & `src/lib/store-profile.ts`; enabled `LocalBusiness` JSON-LD (omitting `geo` when coords null); added free Google Maps/OSM links, `tel:`/`mailto:`, and draggable admin coordinate picker in `/admin/pengaturan`.
+- **Free Stack Mode & Cost Guard (Part 3)**: Added `docs/FREE_STACK.md`, explicit `ALLOW_ADMIN_PATH_IN_PRODUCTION=1` flag (warning in `/admin/peluncuran` & `check:prelaunch`), automated CI cost guard `scripts/check-free-stack.mjs` (`npm run check:free-stack`), and free continuity guidance in `docs/OPERATIONS.md`.
+- **Free Transactional Email Without Domain (Part 4)**: Added `EMAIL_PROVIDER=gmail_script|resend|log` and `GmailScriptProvider` (`quota_exceeded` requeues to next 08:00 WIB), Google Apps Script relay (`docs/email/apps-script/Code.gs` & `README.md`), migration `0036_email_priority_cap.sql` (`priority` 1–3, `email_daily_cap` default 90), RLS test `17_email_cap.sql` (8/8 PASS), `/admin/email` priority/quota summary, and Gmail SMTP Auth guide in `docs/OPERATIONS.md`.
+
 ### Added & Improved (Phase 11: Dev Speed, Customer Motion, Unified WhatsApp & Site Content CMS)
 - **Dev Speed & Payload Optimization (Part 0)**:
   - Split `src/messages/{id,en}.json` into 15 per-namespace files under `src/messages/{id,en}/*.json` with route-scoped `ClientMessagesProvider` (reducing client message payload on `/` by ~95% and on `/admin` by ~98%).
