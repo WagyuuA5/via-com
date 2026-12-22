@@ -19,7 +19,9 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("delivery_zones")
-    .select("id, city, district, province, base_fee, eta_days_min, eta_days_max")
+    .select(
+      "id, city, district, province, base_fee, eta_days_min, eta_days_max, fee_confirmed"
+    )
     .eq("is_active", true)
     .order("city", { ascending: true })
     .order("district", { ascending: true });
@@ -34,6 +36,7 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
     base_fee: number;
     eta_days_min: number;
     eta_days_max: number;
+    fee_confirmed?: boolean | null;
   };
 
   return (data as unknown as RawZone[]).map((z) => ({
@@ -44,6 +47,7 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
     baseFee: Number(z.base_fee),
     etaDaysMin: z.eta_days_min,
     etaDaysMax: z.eta_days_max,
+    feeConfirmed: Boolean(z.fee_confirmed),
   }));
 }
 

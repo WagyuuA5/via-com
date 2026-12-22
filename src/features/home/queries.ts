@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/env";
+import { isForceEmptyDataEnabled } from "@/lib/empty-data-hook";
 
 export type FeaturedProduct = {
   id: string;
@@ -24,7 +25,7 @@ export type CoverageCitySummary = {
 export async function getFeaturedProducts(
   limit = 6
 ): Promise<FeaturedProduct[]> {
-  if (!hasSupabaseEnv()) return [];
+  if (!hasSupabaseEnv() || isForceEmptyDataEnabled()) return [];
 
   try {
     const supabase = await createClient();

@@ -32,6 +32,7 @@ export type DeliveryZoneOption = {
   baseFee: number;
   etaDaysMin: number;
   etaDaysMax: number;
+  feeConfirmed?: boolean;
 };
 
 export type ShippingQuote =

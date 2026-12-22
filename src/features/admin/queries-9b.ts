@@ -582,6 +582,7 @@ export async function getAdminDeliveryZones(): Promise<AdminDeliveryZoneRow[]> {
       latitude: number | null;
       longitude: number | null;
       is_active: boolean;
+      fee_confirmed?: boolean | null;
       updated_at: string;
     }>
   ).map((z) => ({
@@ -597,6 +598,7 @@ export async function getAdminDeliveryZones(): Promise<AdminDeliveryZoneRow[]> {
     latitude: z.latitude,
     longitude: z.longitude,
     isActive: z.is_active,
+    feeConfirmed: Boolean(z.fee_confirmed),
     updatedAt: z.updated_at,
   }));
 }

@@ -382,6 +382,7 @@ export async function adminUpsertDeliveryZoneAction(
       latitude: d.latitude ?? null,
       longitude: d.longitude ?? null,
       is_active: d.isActive,
+      fee_confirmed: d.feeConfirmed ?? false,
     },
   } as never);
 
@@ -430,6 +431,50 @@ export async function adminSetZoneActiveAction(
     ok: true,
     data: null,
     message: active ? "Zona diaktifkan." : "Zona dinonaktifkan.",
+  };
+}
+
+export async function adminConfirmCityZoneFeesAction(
+  city: string,
+  confirmed = true
+): Promise<AdminActionResult<{ affected: number }>> {
+  try {
+    await requireAdmin({ mode: "throw" });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof AdminAuthError ? err.message : "Akses ditolak.",
+    };
+  }
+
+  const cleanCity = city.trim();
+  if (cleanCity.length < 2) {
+    return { ok: false, error: "Nama kota tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc(
+    "admin_confirm_city_zone_fees" as never,
+    {
+      p_city: cleanCity,
+      p_confirmed: confirmed,
+    } as never
+  );
+
+  if (error) {
+    return { ok: false, error: mapAdminDbError(error) };
+  }
+
+  const affected = Number(data ?? 0);
+  revalidateAdminPath("/pengantaran");
+  revalidatePath("/pengantaran");
+  revalidatePath("/[locale]/pengantaran", "page");
+  return {
+    ok: true,
+    data: { affected },
+    message: confirmed
+      ? `Tarif pengantaran untuk ${affected} zona di ${cleanCity} telah dikonfirmasi.`
+      : `Status konfirmasi tarif untuk ${affected} zona di ${cleanCity} dibatalkan.`,
   };
 }
 

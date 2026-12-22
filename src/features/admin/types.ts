@@ -329,5 +329,6 @@ export type AdminDeliveryZoneRow = {
   latitude: number | null;
   longitude: number | null;
   isActive: boolean;
+  feeConfirmed: boolean;
   updatedAt: string;
 };

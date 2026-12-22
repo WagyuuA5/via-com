@@ -149,7 +149,37 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
     .eq("key", "home_hero");
   const heroCustomized = Array.isArray(heroRows) && heroRows.length > 0;
 
+  // Cek konfirmasi tarif pengantaran (fee_confirmed)
+  const { data: zoneFeeRows } = await supabase
+    .from("delivery_zones")
+    .select("fee_confirmed")
+    .eq("is_active", true);
+  const activeZones = (zoneFeeRows ?? []) as unknown as Array<{
+    fee_confirmed?: boolean | null;
+  }>;
+  const confirmedZonesCount = activeZones.filter((z) =>
+    Boolean(z.fee_confirmed)
+  ).length;
+  const unconfirmedZonesCount = activeZones.length - confirmedZonesCount;
+
   const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "delivery_zones_fee_confirmed",
+      label: "Konfirmasi tarif pengantaran nyata (/admin/pengantaran)",
+      status:
+        confirmedZonesCount === 0
+          ? "block"
+          : unconfirmedZonesCount > 0
+            ? "warn"
+            : "ok",
+      detail:
+        confirmedZonesCount === 0
+          ? `0 dari ${activeZones.length} zona aktif terkonfirmasi — checkout diblokir sampai minimal 1 zona dikonfirmasi.`
+          : unconfirmedZonesCount > 0
+            ? `${confirmedZonesCount} zona terkonfirmasi, ${unconfirmedZonesCount} zona masih belum dikonfirmasi.`
+            : `Seluruh ${confirmedZonesCount} zona pengantaran aktif sudah terkonfirmasi.`,
+      fix_path: adminPath("/pengantaran"),
+    },
     {
       key: "site_content_hero",
       label: "Konten Hero & Pengumuman Situs (/admin/konten)",

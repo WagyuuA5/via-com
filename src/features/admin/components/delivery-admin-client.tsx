@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  adminConfirmCityZoneFeesAction,
   adminConfirmDeliveryAction,
   adminSetZoneActiveAction,
   adminUpsertDeliveryZoneAction,
@@ -74,6 +75,7 @@ export function DeliveryAdminClient({
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [feeConfirmed, setFeeConfirmed] = useState(false);
 
   const distinctCities = Array.from(new Set(zones.map((z) => z.city))).sort();
 
@@ -88,6 +90,7 @@ export function DeliveryAdminClient({
     setLat(z.latitude !== null ? String(z.latitude) : "");
     setLng(z.longitude !== null ? String(z.longitude) : "");
     setIsActive(z.isActive);
+    setFeeConfirmed(z.feeConfirmed);
   }
 
   function resetZoneForm() {
@@ -101,6 +104,20 @@ export function DeliveryAdminClient({
     setLat("");
     setLng("");
     setIsActive(true);
+    setFeeConfirmed(false);
+  }
+
+  function handleBulkConfirmCity(targetCity: string) {
+    setFeedback(null);
+    startTransition(async () => {
+      const res = await adminConfirmCityZoneFeesAction(targetCity, true);
+      if (!res.ok) {
+        setFeedback({ ok: false, text: res.error });
+        return;
+      }
+      setFeedback({ ok: true, text: res.message ?? "Tarif kota dikonfirmasi." });
+      router.refresh();
+    });
   }
 
   function handleSaveZone(e: React.FormEvent) {
@@ -119,6 +136,7 @@ export function DeliveryAdminClient({
         latitude: lat.trim() ? Number(lat) : null,
         longitude: lng.trim() ? Number(lng) : null,
         isActive,
+        feeConfirmed,
       });
       if (!res.ok) {
         setFeedback({ ok: false, text: res.error });
@@ -275,6 +293,29 @@ export function DeliveryAdminClient({
               </div>
             </CardContent>
           </Card>
+
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
+            <span className="font-semibold text-foreground">
+              Konfirmasi massal ongkir per kota:
+            </span>
+            {distinctCities.map((c) => {
+              const unconfirmed = zones.filter(
+                (z) => z.city === c && !z.feeConfirmed
+              ).length;
+              return (
+                <Button
+                  key={c}
+                  type="button"
+                  size="sm"
+                  variant={unconfirmed > 0 ? "outline" : "ghost"}
+                  disabled={isPending || unconfirmed === 0}
+                  onClick={() => handleBulkConfirmCity(c)}
+                >
+                  {c} {unconfirmed > 0 ? `(${unconfirmed} belum)` : "(OK)"}
+                </Button>
+              );
+            })}
+          </div>
 
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full min-w-[820px] text-left text-sm">
@@ -456,7 +497,7 @@ export function DeliveryAdminClient({
                     placeholder="106.7981"
                   />
                 </div>
-                <div className="flex items-end">
+                <div className="flex flex-wrap items-end gap-4">
                   <label className="flex h-10 items-center gap-2 text-sm">
                     <input
                       type="checkbox"
@@ -464,6 +505,14 @@ export function DeliveryAdminClient({
                       onChange={(e) => setIsActive(e.target.checked)}
                     />
                     <span>Zona Aktif</span>
+                  </label>
+                  <label className="flex h-10 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={feeConfirmed}
+                      onChange={(e) => setFeeConfirmed(e.target.checked)}
+                    />
+                    <span>Biaya sudah benar</span>
                   </label>
                 </div>
               </div>
@@ -491,6 +540,29 @@ export function DeliveryAdminClient({
             </FormSection>
           </form>
 
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-muted/20 p-3 text-xs">
+            <span className="font-semibold text-foreground">
+              Konfirmasi massal ongkir per kota:
+            </span>
+            {distinctCities.map((c) => {
+              const unconfirmed = zones.filter(
+                (z) => z.city === c && !z.feeConfirmed
+              ).length;
+              return (
+                <Button
+                  key={c}
+                  type="button"
+                  size="sm"
+                  variant={unconfirmed > 0 ? "outline" : "ghost"}
+                  disabled={isPending || unconfirmed === 0}
+                  onClick={() => handleBulkConfirmCity(c)}
+                >
+                  {c} {unconfirmed > 0 ? `(${unconfirmed} belum)` : "(OK)"}
+                </Button>
+              );
+            })}
+          </div>
+
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full min-w-[780px] text-left text-sm">
               <thead className="border-b border-border bg-muted/40 text-xs uppercase text-muted-foreground">
@@ -513,7 +585,16 @@ export function DeliveryAdminClient({
                       </p>
                     </td>
                     <td className="px-4 py-3 font-medium tabular-nums">
-                      {formatRupiah(z.baseFee)}
+                      <div>{formatRupiah(z.baseFee)}</div>
+                      {!z.feeConfirmed ? (
+                        <Badge variant="warning" className="mt-1">
+                          Biaya belum dikonfirmasi
+                        </Badge>
+                      ) : (
+                        <Badge variant="success" className="mt-1">
+                          Biaya terkonfirmasi
+                        </Badge>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {z.etaDaysMin}–{z.etaDaysMax} hari

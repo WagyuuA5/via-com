@@ -10,7 +10,7 @@ export async function getActiveDeliveryZonesGeo(): Promise<DeliveryZoneGeo[]> {
   const { data, error } = await supabase
     .from("delivery_zones")
     .select(
-      "id, city, district, province, base_fee, eta_days_min, eta_days_max, latitude, longitude, display_label"
+      "id, city, district, province, base_fee, eta_days_min, eta_days_max, latitude, longitude, display_label, fee_confirmed"
     )
     .eq("is_active", true)
     .order("province", { ascending: true })
@@ -19,7 +19,21 @@ export async function getActiveDeliveryZonesGeo(): Promise<DeliveryZoneGeo[]> {
 
   if (error || !data) return [];
 
-  return data.map((row) => ({
+  type RawZoneRow = {
+    id: string;
+    city: string;
+    district: string;
+    province: string;
+    base_fee: number | string;
+    eta_days_min: number;
+    eta_days_max: number;
+    latitude: number | string | null;
+    longitude: number | string | null;
+    display_label: string | null;
+    fee_confirmed?: boolean | null;
+  };
+
+  return (data as unknown as RawZoneRow[]).map((row) => ({
     id: row.id,
     city: row.city,
     district: row.district,
@@ -30,5 +44,6 @@ export async function getActiveDeliveryZonesGeo(): Promise<DeliveryZoneGeo[]> {
     latitude: row.latitude !== null ? Number(row.latitude) : null,
     longitude: row.longitude !== null ? Number(row.longitude) : null,
     displayLabel: row.display_label ?? null,
+    feeConfirmed: Boolean(row.fee_confirmed),
   }));
 }

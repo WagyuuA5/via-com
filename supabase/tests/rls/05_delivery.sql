@@ -59,6 +59,7 @@ BEGIN
   SELECT id INTO v_prod FROM public.products WHERE is_active = true AND is_for_sale = true AND sale_price IS NOT NULL LIMIT 1;
   INSERT INTO public.stock_movements (product_id, kind, delta, reason, actor_id) VALUES (v_prod, 'sale', 10, 'test-05', NULL);
   UPDATE public.products SET stock_sale = stock_sale + 10 WHERE id = v_prod;
+  UPDATE public.delivery_zones SET fee_confirmed = true WHERE lower(city) = 'jakarta selatan' AND lower(district) = 'kebayoran baru';
 
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_ua::text, 'role', 'authenticated')::text, true);
   v_ord1 := public.create_order(v_addr_pin1, jsonb_build_array(jsonb_build_object('product_id', v_prod, 'qty', 1)), 'rls05-1');
