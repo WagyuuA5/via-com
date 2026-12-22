@@ -303,7 +303,16 @@ test.describe("10A/10B Public E2E, 3 Viewports & CSP Verification", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
+    const badResponses: string[] = [];
 
+    page.on("response", (res) => {
+      if (res.status() >= 400) {
+        const req = res.request();
+        badResponses.push(
+          `[${page.url()}] HTTP ${res.status()} ${req.resourceType()} ${res.url()}`
+        );
+      }
+    });
     page.on("console", (msg) => {
       if (msg.type() === "error") {
         consoleErrors.push(`[${page.url()}] ${msg.text()}`);
@@ -314,11 +323,15 @@ test.describe("10A/10B Public E2E, 3 Viewports & CSP Verification", () => {
     });
 
     for (const route of PUBLIC_CRAWL_PATHS) {
-      const res = await page.goto(route, { waitUntil: "domcontentloaded" });
+      const res = await page.goto(route, { waitUntil: "load" });
       expect(res?.status(), `Status gagal pada ${route}`).toBe(200);
       await expect(page.locator("main, h1").first()).toBeVisible();
     }
 
+    expect(
+      badResponses,
+      `HTTP >= 400 responses:\n${badResponses.join("\n")}`
+    ).toEqual([]);
     expect(consoleErrors, `Console errors:\n${consoleErrors.join("\n")}`).toEqual(
       []
     );

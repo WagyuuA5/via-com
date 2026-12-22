@@ -10,19 +10,7 @@ import { ScrollHeader } from "@/components/motion/scroll-header";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CartHeaderButton } from "@/features/cart/components/cart-header-button";
-
-const LocaleSwitcher = dynamic(
-  () => import("./locale-switcher").then((m) => m.LocaleSwitcher),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="hidden min-h-[44px] w-[106px] rounded-xl border border-border bg-background sm:inline-flex"
-        aria-hidden="true"
-      />
-    ),
-  }
-);
+import { LocaleSwitcher } from "./locale-switcher";
 
 const UserMobileMenu = dynamic(
   () => import("./user-mobile-menu").then((m) => m.UserMobileMenu),
