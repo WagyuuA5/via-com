@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
     ],
     serverActions: {
       allowedOrigins: allowedActionOrigins,
+      bodySizeLimit: "4mb",
     },
   },
   images: {
