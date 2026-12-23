@@ -4,8 +4,10 @@ import {
   buildWaLink,
   DEFAULT_WHATSAPP_CONTACTS,
   formatWhatsAppDisplay,
+  normalizeWhatsAppMode,
   normalizeWhatsAppNumber,
   resolveActiveWhatsAppContacts,
+  selectWhatsAppContact,
 } from "../whatsapp";
 import { whatsappContactsSchema } from "../whatsapp-schema";
 
@@ -97,5 +99,41 @@ describe("src/lib/whatsapp.ts (Fase 11B)", () => {
     ]);
     expect(oneActive).toHaveLength(1);
     expect(oneActive[0]?.number).toBe("6285711117108");
+  });
+
+  it("handles chooser, first, and round_robin WhatsApp modes accurately", () => {
+    expect(normalizeWhatsAppMode("chooser")).toBe("chooser");
+    expect(normalizeWhatsAppMode("first")).toBe("first");
+    expect(normalizeWhatsAppMode("round_robin")).toBe("round_robin");
+    expect(normalizeWhatsAppMode("invalid")).toBe("chooser");
+
+    // 0 contacts -> none
+    expect(selectWhatsAppContact([], "chooser")).toEqual({ action: "none" });
+
+    // chooser with 2 contacts -> picker
+    expect(selectWhatsAppContact(DEFAULT_WHATSAPP_CONTACTS, "chooser")).toEqual({
+      action: "picker",
+    });
+
+    // first with 2 contacts -> always Admin 1
+    const first = selectWhatsAppContact(DEFAULT_WHATSAPP_CONTACTS, "first");
+    expect(first.action).toBe("direct");
+    if (first.action === "direct") {
+      expect(first.contact.number).toBe("6285694540860");
+    }
+
+    // round_robin cycles Admin 1 -> Admin 2 -> Admin 1
+    const rr0 = selectWhatsAppContact(DEFAULT_WHATSAPP_CONTACTS, "round_robin", 0);
+    expect(rr0.action).toBe("direct");
+    if (rr0.action === "direct") {
+      expect(rr0.contact.number).toBe("6285694540860");
+      expect(rr0.nextIndex).toBe(1);
+    }
+    const rr1 = selectWhatsAppContact(DEFAULT_WHATSAPP_CONTACTS, "round_robin", 1);
+    expect(rr1.action).toBe("direct");
+    if (rr1.action === "direct") {
+      expect(rr1.contact.number).toBe("6285711117108");
+      expect(rr1.nextIndex).toBe(0);
+    }
   });
 });

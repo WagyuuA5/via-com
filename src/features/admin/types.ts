@@ -90,7 +90,8 @@ export type AppSettingKey =
   | "delivery_schedule"
   | "rfq_quote_validity_days"
   | "commerce_settings"
-  | "whatsapp_contacts";
+  | "whatsapp_contacts"
+  | "whatsapp_mode";
 
 export type AppSettingRow = {
   key: AppSettingKey;

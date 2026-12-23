@@ -8,7 +8,11 @@ import { FormSection } from "@/components/admin/form-section";
 import { ToastBanner } from "@/components/admin/status-ui";
 import { Settings9bSections } from "./settings-9b-sections";
 import { WhatsAppContactsSettings } from "./whatsapp-contacts-settings";
-import type { WhatsAppContact } from "@/lib/whatsapp";
+import {
+  normalizeWhatsAppMode,
+  type WhatsAppContact,
+  type WhatsAppMode,
+} from "@/lib/whatsapp";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -143,15 +147,17 @@ export function SettingsManager({
     <div className="space-y-6">
       <ToastBanner ok={feedback?.ok ?? false} message={feedback?.text ?? null} />
 
-      {/* 0. Kontak WhatsApp Resmi (Fase 11B) */}
+      {/* 0. Kontak WhatsApp Resmi (Fase 11B & 13) */}
       <WhatsAppContactsSettings
         initialContacts={
           Array.isArray(settings.whatsapp_contacts?.value)
             ? (settings.whatsapp_contacts.value as WhatsAppContact[])
             : null
         }
+        initialMode={normalizeWhatsAppMode(settings.whatsapp_mode?.value)}
         isPending={isPending}
         onSave={(contacts) => saveSetting("whatsapp_contacts", contacts)}
+        onSaveMode={(mode: WhatsAppMode) => saveSetting("whatsapp_mode", mode)}
       />
 
       {/* 1. Profil Perusahaan & Kontak */}

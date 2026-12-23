@@ -10,22 +10,29 @@ import { Label } from "@/components/ui/label";
 import {
   buildWaLink,
   DEFAULT_WHATSAPP_CONTACTS,
+  DEFAULT_WHATSAPP_MODE,
   normalizeWhatsAppNumber,
   type WhatsAppContact,
+  type WhatsAppMode,
 } from "@/lib/whatsapp";
 
 type Props = {
   initialContacts: WhatsAppContact[] | null;
+  initialMode?: WhatsAppMode;
   isPending: boolean;
   onSave: (contacts: WhatsAppContact[]) => void;
+  onSaveMode?: (mode: WhatsAppMode) => void;
 };
 
 export function WhatsAppContactsSettings({
   initialContacts,
+  initialMode = DEFAULT_WHATSAPP_MODE,
   isPending,
   onSave,
+  onSaveMode,
 }: Props) {
   const usingFallback = initialContacts === null;
+  const [mode, setMode] = useState<WhatsAppMode>(initialMode);
   const [contacts, setContacts] = useState<WhatsAppContact[]>(
     initialContacts !== null
       ? [...initialContacts].sort((a, b) => a.order - b.order)
@@ -112,6 +119,40 @@ export function WhatsAppContactsSettings({
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tambah Kontak ({contacts.length}/5)</span>
           </Button>
+        </div>
+
+        {/* Mode perilaku tombol WhatsApp (chooser / first / round_robin) */}
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex-1 space-y-1.5">
+            <Label htmlFor="wa-mode-select">Mode Tombol WhatsApp</Label>
+            <select
+              id="wa-mode-select"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as WhatsAppMode)}
+              className="flex h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm"
+            >
+              <option value="chooser">
+                Pilihan Kontak (Chooser — tampilkan Admin 1 &amp; Admin 2)
+              </option>
+              <option value="first">
+                Langsung Kontak Pertama (First — buka kontak aktif #1)
+              </option>
+              <option value="round_robin">
+                Bergiliran per Perangkat (Round Robin — localStorage)
+              </option>
+            </select>
+          </div>
+          {onSaveMode ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isPending}
+              onClick={() => onSaveMode(mode)}
+            >
+              Simpan Mode
+            </Button>
+          ) : null}
         </div>
 
         <div className="space-y-3">

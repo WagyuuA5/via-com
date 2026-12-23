@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils";
 import {
   buildContextWhatsAppMessage,
   buildWaLink,
+  selectWhatsAppContact,
   type WhatsAppContact,
   type WhatsAppMessageContext,
+  type WhatsAppMode,
 } from "@/lib/whatsapp";
 import { useWhatsAppContacts } from "./whatsapp-contacts-context";
 
@@ -23,6 +25,7 @@ const WhatsAppContactPicker = dynamic(
 );
 
 const LAST_CONTACT_KEY = "vcom_last_wa_contact_id";
+const ROUND_ROBIN_KEY = "vcom_wa_rr_idx";
 
 export type WhatsAppContactButtonProps = {
   variant?: "fab" | "primary" | "outline" | "secondary" | "cta-light" | "link";
@@ -34,6 +37,8 @@ export type WhatsAppContactButtonProps = {
   label?: string;
   /** Override daftar kontak (opsional; default dari WhatsAppContactsProvider). */
   contacts?: WhatsAppContact[];
+  /** Override mode (opsional; default dari WhatsAppContactsProvider). */
+  mode?: WhatsAppMode;
   className?: string;
 };
 
@@ -50,19 +55,27 @@ export function WhatsAppContactButton({
   customMessage,
   label,
   contacts: overrideContacts,
+  mode: overrideMode,
   className,
 }: WhatsAppContactButtonProps) {
   const t = useTranslations("whatsapp");
   const locale = useLocale() as AppLocale;
   const ctx = useWhatsAppContacts();
   const contacts = overrideContacts ?? ctx.contacts;
+  const mode = overrideMode ?? ctx.mode;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [lastContactId, setLastContactId] = useState<string | null>(null);
+  const [rrIndex, setRrIndex] = useState(0);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LAST_CONTACT_KEY);
       if (saved) setLastContactId(saved);
+      const savedRr = Number.parseInt(
+        window.localStorage.getItem(ROUND_ROBIN_KEY) ?? "0",
+        10
+      );
+      if (Number.isInteger(savedRr) && savedRr >= 0) setRrIndex(savedRr);
     } catch {
       // Abaikan bila localStorage tidak tersedia
     }
@@ -72,15 +85,30 @@ export function WhatsAppContactButton({
     customMessage?.trim() || buildContextWhatsAppMessage(context, locale);
   const buttonLabel = label || t("label");
 
-  // Tentukan mode: 0 kontak -> /kontak; 1 kontak -> wa.me langsung; >=2 -> /kontak (no-JS) atau picker (JS)
+  // Tentukan mode: 0 kontak -> /kontak; chooser >=2 -> picker; first / round_robin / 1 kontak -> wa.me langsung
   if (contacts.length === 0 && variant === "fab") return null;
 
-  const isDirect = contacts.length === 1;
-  const isPicker = contacts.length >= 2;
-  const directHref = isDirect ? buildWaLink(contacts[0]!.number, message) : null;
+  const selection = selectWhatsAppContact(contacts, mode, rrIndex);
+  const isDirect = selection.action === "direct";
+  const isPicker = selection.action === "picker";
+  const directHref = isDirect
+    ? buildWaLink(selection.contact.number, message)
+    : null;
   if (isDirect && !directHref) return null;
 
   const displayLabel = contacts.length === 0 ? label || t("fallbackContact") : buttonLabel;
+  const handleDirectClick =
+    isDirect && mode === "round_robin" && contacts.length >= 2
+      ? () => {
+          const next = selection.nextIndex;
+          setRrIndex(next);
+          try {
+            window.localStorage.setItem(ROUND_ROBIN_KEY, String(next));
+          } catch {
+            // Abaikan
+          }
+        }
+      : undefined;
   const handleClick = isPicker
     ? (e: React.MouseEvent<HTMLAnchorElement>) => {
         e.preventDefault();
@@ -119,6 +147,7 @@ export function WhatsAppContactButton({
         href={directHref!}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={handleDirectClick}
         data-wa-fab={variant === "fab" ? "" : undefined}
         className={extraClass}
       >

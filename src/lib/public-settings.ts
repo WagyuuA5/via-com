@@ -9,8 +9,11 @@ import {
 } from "@/lib/operating-hours";
 import {
   DEFAULT_WHATSAPP_CONTACTS,
+  DEFAULT_WHATSAPP_MODE,
+  normalizeWhatsAppMode,
   resolveActiveWhatsAppContacts,
   type WhatsAppContact,
+  type WhatsAppMode,
 } from "@/lib/whatsapp";
 import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 
@@ -26,6 +29,7 @@ export type PublicSiteSettings = {
   operatingHoursSchedule: OperatingHoursSchedule;
   whatsappNumber: string;
   whatsappContacts: WhatsAppContact[];
+  whatsappMode: WhatsAppMode;
   trustMetrics: {
     slaResponse: string;
     unitCapacity: string;
@@ -45,6 +49,7 @@ const FALLBACK_PUBLIC_SETTINGS: PublicSiteSettings = {
   operatingHoursSchedule: SITE_CONFIG.operatingHoursSchedule,
   whatsappNumber: DEFAULT_WHATSAPP_CONTACTS[0]?.number ?? env.whatsappNumber,
   whatsappContacts: [...DEFAULT_WHATSAPP_CONTACTS],
+  whatsappMode: DEFAULT_WHATSAPP_MODE,
   trustMetrics: {
     slaResponse: SITE_CONFIG.trustMetrics[0].value,
     unitCapacity: SITE_CONFIG.trustMetrics[1].value,
@@ -127,6 +132,7 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
       operatingHoursSchedule,
       whatsappNumber: primaryWa,
       whatsappContacts: activeContacts,
+      whatsappMode: normalizeWhatsAppMode(map.get("whatsapp_mode")),
       trustMetrics: {
         slaResponse: strOr(tm, "slaResponse", FALLBACK_PUBLIC_SETTINGS.trustMetrics.slaResponse),
         unitCapacity: strOr(tm, "unitCapacity", FALLBACK_PUBLIC_SETTINGS.trustMetrics.unitCapacity),

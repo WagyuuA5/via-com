@@ -303,6 +303,15 @@ export function validateSettingValueByKey(
             "Daftar kontak WhatsApp tidak valid (maksimal 5 kontak).",
         };
   }
+  if (key === "whatsapp_mode") {
+    const res = z.enum(["chooser", "first", "round_robin"]).safeParse(value);
+    return res.success
+      ? { ok: true, data: res.data }
+      : {
+          ok: false,
+          error: "Mode WhatsApp harus chooser, first, atau round_robin.",
+        };
+  }
   if (key === "low_stock_threshold") {
     const res = z.number().int().min(0).max(1000).safeParse(value);
     return res.success

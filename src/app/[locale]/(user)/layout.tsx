@@ -44,6 +44,7 @@ export default async function UserLayout({
       <MotionProvider>
         <WhatsAppContactsProvider
           contacts={siteSettings.whatsappContacts}
+          mode={siteSettings.whatsappMode}
           operatingHours={formatOperatingHours(
             siteSettings.operatingHoursSchedule,
             locale

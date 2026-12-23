@@ -1,5 +1,56 @@
 import type { AppLocale } from "./constants";
 
+export type WhatsAppMode = "chooser" | "first" | "round_robin";
+
+export const DEFAULT_WHATSAPP_MODE: WhatsAppMode = "chooser";
+
+export function normalizeWhatsAppMode(raw: unknown): WhatsAppMode {
+  if (raw === "first" || raw === "round_robin" || raw === "chooser") {
+    return raw;
+  }
+  return DEFAULT_WHATSAPP_MODE;
+}
+
+export type WhatsAppSelectionResult =
+  | { action: "none" }
+  | { action: "picker" }
+  | { action: "direct"; contact: WhatsAppContact; nextIndex: number };
+
+/**
+ * Menentukan perilaku tombol WhatsApp berdasarkan jumlah kontak aktif & whatsapp_mode:
+ * - 0 kontak -> none (tautan ke /kontak)
+ * - 1 kontak -> direct ke kontak tunggal
+ * - >=2 kontak:
+ *   - 'chooser' -> buka pemilih kontak (Admin 1 / Admin 2)
+ *   - 'first' -> langsung ke kontak aktif pertama
+ *   - 'round_robin' -> bergiliran per perangkat memakai indeks lokal
+ */
+export function selectWhatsAppContact(
+  contacts: readonly WhatsAppContact[],
+  mode: WhatsAppMode = "chooser",
+  currentIndex = 0
+): WhatsAppSelectionResult {
+  if (contacts.length === 0) return { action: "none" };
+  if (contacts.length === 1) {
+    return { action: "direct", contact: contacts[0]!, nextIndex: 0 };
+  }
+  if (mode === "first") {
+    return { action: "direct", contact: contacts[0]!, nextIndex: 0 };
+  }
+  if (mode === "round_robin") {
+    const safeIdx =
+      Number.isInteger(currentIndex) && currentIndex >= 0
+        ? currentIndex % contacts.length
+        : 0;
+    return {
+      action: "direct",
+      contact: contacts[safeIdx]!,
+      nextIndex: (safeIdx + 1) % contacts.length,
+    };
+  }
+  return { action: "picker" };
+}
+
 export type WhatsAppContact = {
   id: string;
   label: string;
