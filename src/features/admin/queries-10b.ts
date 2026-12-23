@@ -149,6 +149,18 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
     .eq("key", "home_hero");
   const heroCustomized = Array.isArray(heroRows) && heroRows.length > 0;
 
+  // Cek NIB & Nama Penanggung Jawab di app_settings.company_profile (pemblokir peluncuran Fase 14)
+  const { data: companyProfileRow } = await supabase
+    .from("app_settings")
+    .select("value")
+    .eq("key", "company_profile")
+    .maybeSingle();
+  const cpVal = ((companyProfileRow as unknown as { value?: Record<string, unknown> } | null)?.value ?? {}) as Record<string, unknown>;
+  const hasNib = typeof cpVal.nib === "string" && cpVal.nib.trim().length > 0;
+  const hasPic =
+    typeof cpVal.responsiblePerson === "string" &&
+    cpVal.responsiblePerson.trim().length > 0;
+
   // Cek konfirmasi tarif pengantaran (fee_confirmed)
   const { data: zoneFeeRows } = await supabase
     .from("delivery_zones")
@@ -163,6 +175,16 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
   const unconfirmedZonesCount = activeZones.length - confirmedZonesCount;
 
   const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "company_legal_identity",
+      label: "Identitas Usaha: NIB & Penanggung Jawab (/admin/pengaturan)",
+      status: hasNib && hasPic ? "ok" : "block",
+      detail:
+        hasNib && hasPic
+          ? "NIB dan Nama Penanggung Jawab sudah diisi di Profil Usaha."
+          : `Pemblokir peluncuran: ${!hasNib ? "NIB" : ""}${!hasNib && !hasPic ? " dan " : ""}${!hasPic ? "Nama Penanggung Jawab" : ""} belum diisi di Pengaturan.`,
+      fix_path: adminPath("/pengaturan"),
+    },
     {
       key: "delivery_zones_fee_confirmed",
       label: "Konfirmasi tarif pengantaran nyata (/admin/pengantaran)",

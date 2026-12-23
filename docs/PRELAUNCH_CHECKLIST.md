@@ -1,14 +1,15 @@
-# Checklist Pra-Peluncuran (Pre-Launch Checklist) V-com.id
+# Checklist Pra-Peluncuran (Pre-Launch Checklist) Via Computer (v-com.id)
 
 Semua item di bawah ini menggunakan nilai sementara (`PLACEHOLDER`) selama masa pengembangan. **Wajib** diganti dengan data resmi perusahaan sebelum situs dipublikasikan.
 
 ## 1. Identitas Perusahaan & Klaim Layanan
 Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari kata kunci `PLACEHOLDER`)
 
-- [ ] `companyLegalName`: Ganti dengan nama badan usaha resmi (saat ini `"PT V-com Solusi Teknologi"`).
+- [x] `companyLegalName`: Nama usaha resmi ditetapkan sebagai `"Via Computer"` (tanpa awalan PT).
+- [ ] **NIB & Nama Penanggung Jawab (PEMBLOKIR PELUNCURAN)**: Isi `nib` dan `responsiblePerson` di `/admin/pengaturan` (`app_settings.company_profile`); tampil di halaman Kebijakan Privasi & Syarat & Ketentuan.
 - [x] `email`: Diisi email resmi toko `viacomputertangerang@gmail.com` (`0035_seed_company_profile.sql` & `site-config.ts`).
 - [x] `phoneDisplay`: Diisi telepon resmi toko `+62 857-1111-7108` (`tel:+6285711117108`, juga Admin 2 WhatsApp).
-- [x] `officeAddress`: Diisi alamat resmi `Jl. Inpres IX RT 05 RW 08 No. 54, Larangan Ciledug, Tangerang, Banten 15154`.
+- [x] `officeAddress`: Diisi alamat resmi `Jl. Inpres XI No. 54, RT 05/RW 08, Larangan, Kota Tangerang, Banten 15154` (listing Maps `"ViaComputer"`).
 - [ ] `operatingHours`: Sesuaikan jam operasional layanan pelanggan.
 - [ ] `rfqResponseEta`: Sesuaikan estimasi waktu respons penawaran RFQ korporat (saat ini `"1×24 jam kerja"`).
 - [ ] `pricesIncludeTax`: Tentukan kebijakan PPN (`true` / `false` / `null`) di [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts).
@@ -42,9 +43,8 @@ Lokasi template: [.env.example](file:///d:/V-com.id/.env.example) | Lokal: `.env
 - [ ] **Authentication → Providers → Email:** pastikan **Confirm email** aktif dan SMTP kustom terkonfigurasi agar tidak terkena batas rate-limit email bawaan.
 
 ## 5. Halaman Legal & Kebijakan
-- [ ] Lengkapi isi resmi [kebijakan-privasi/page.tsx](file:///d:/V-com.id/src/app/(user)/kebijakan-privasi/page.tsx) (ditargetkan selesai di Fase 8).
-- [ ] Lengkapi isi resmi [syarat-ketentuan/page.tsx](file:///d:/V-com.id/src/app/(user)/syarat-ketentuan/page.tsx) (ditargetkan selesai di Fase 8).
-- [ ] Tinjau teks persetujuan pemrosesan data RFQ (`rfq.wizard.consentPrefix`) di [id.json](file:///d:/V-com.id/src/messages/id.json) dan [en.json](file:///d:/V-com.id/src/messages/en.json) bersama tim legal sebelum publikasi.
+- [ ] **Tinjauan penasihat hukum (WAJIB sebelum launch)**: Kebijakan Privasi (`/kebijakan-privasi` & `/en/kebijakan-privasi`) dan Syarat & Ketentuan (`/syarat-ketentuan` & `/en/syarat-ketentuan`) telah ditulis ulang secara dwibahasa mengacu pada UU 27/2022, PP 33/2026, UU 8/1999, UU ITE, PP 80/2019, dan Permendag 19/2026 (sumber di [docs/LEGAL_SOURCES.md](file:///d:/V-com.id/docs/LEGAL_SOURCES.md)), namun **perlu ditinjau penasihat hukum** sebelum situs dipublikasikan.
+- [ ] Tinjau teks persetujuan pemrosesan data RFQ (`rfq.wizard.consentPrefix`) di `src/messages/id/rfq.json` dan `src/messages/en/rfq.json` bersama tim legal sebelum publikasi.
 
 ---
 
@@ -82,8 +82,8 @@ Daftar terpusat seluruh data nyata, konfigurasi operasional, dan verifikasi lapa
 - [x] **Pencabutan Login `auth.users` Saat Anonimisasi (Fase 10B-B selesai)**: Edge Function terisolasi `admin-user-actions` (deployed, wajib JWT admin `aal2`, tanpa `SUPABASE_SERVICE_ROLE_KEY` di Next.js) + tombol **"Selesaikan anonimisasi akun"** di `/admin/privasi` (tidak memakai `deleteUser` agar transaksi keuangan tetap utuh).
 - [x] **Dasbor Kesiapan Launch & Pembersihan Data Demo (Fase 10B-D selesai)**: halaman `/admin/peluncuran`, RPC `admin_prelaunch_status()` & `admin_purge_demo_data()` (dry-run + konfirmasi `HAPUS DATA DEMO` + `aal2`), serta CLI `npm run check:prelaunch`.
 - [ ] **Hapus akun uji E2E & pastikan `admin_mfa_required = true` (Koreksi Pra-10A)**: hapus seluruh akun uji (`user.uji@v-com.id`, `admin.uji@v-com.id`, atau akun uji lain yang dipakai Playwright) dari Supabase Auth, pastikan `.env.test.local` tidak ada di server produksi, dan aktifkan `admin_mfa_required = true` di `/admin/keamanan` setelah admin produksi terdaftar MFA TOTP (`AAL2`).
-- [ ] **Replay seluruh 39 migration dari nol (`0001`–`0039`, PENDING)**: jalankan `supabase start && supabase db reset` di lingkungan yang memiliki Docker + Supabase CLI (atau pada project staging kosong) sesuai prosedur di [TESTING.md](file:///d:/V-com.id/docs/TESTING.md) sebelum go-live.
-- [ ] **Suite RLS penuh via `psql` (`01`–`19` termasuk `04` & `08`, PENDING)**: isi `DATABASE_URL` (jangan pernah dikomit) lalu jalankan `DATABASE_URL="postgres://..." npm run db:test`.
+- [ ] **Replay seluruh 41 migration dari nol (`0001`–`0041`, PENDING)**: jalankan `supabase start && supabase db reset` di lingkungan yang memiliki Docker + Supabase CLI (atau pada project staging kosong) sesuai prosedur di [TESTING.md](file:///d:/V-com.id/docs/TESTING.md) sebelum go-live.
+- [ ] **Suite RLS penuh via `psql` (`01`–`20` termasuk `04` & `08`, PENDING)**: isi `DATABASE_URL` (jangan pernah dikomit) lalu jalankan `DATABASE_URL="postgres://..." npm run db:test`.
 - [ ] **Suite E2E terautentikasi (PENDING)**: isi `.env.test.local` (`E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`), lalu jalankan `E2E_ALLOW_WRITES=1 PLAYWRIGHT_CHANNEL=msedge npm run test:e2e` (mencakup unggah foto 6 MB terkompresi, konfirmasi ongkir, mode WhatsApp, pembayaran, dan revalidasi), lalu hapus akun uji sebelum launch.
 - [ ] **Konfirmasi biaya ongkir zona pengantaran (`delivery_zones.fee_confirmed`, PENDING)**: saat ini 20/20 zona aktif berstatus `fee_confirmed = false`; buka `/admin/pengantaran`, cek ongkir nyata per kota/kecamatan, dan centang **"Biaya sudah benar"** (atau konfirmasi massal per kota) sebelum menerima checkout B2C.
 - [ ] **Relay Gmail Apps Script & SMTP Auth Gratis (PENDING)**: pasang skrip relay di [docs/email/apps-script/README.md](file:///d:/V-com.id/docs/email/apps-script/README.md) (`EMAIL_PROVIDER=gmail_script`, `GMAIL_RELAY_URL`, `GMAIL_RELAY_SECRET`), serta konfigurasi Gmail SMTP kustom untuk Supabase Auth sesuai [docs/OPERATIONS.md](file:///d:/V-com.id/docs/OPERATIONS.md).

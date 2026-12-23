@@ -70,6 +70,12 @@ export function SettingsManager({
       ? cpRaw.companyLegalName
       : SITE_CONFIG.companyLegalName
   );
+  const [nib, setNib] = useState(
+    typeof cpRaw.nib === "string" ? cpRaw.nib : ""
+  );
+  const [responsiblePerson, setResponsiblePerson] = useState(
+    typeof cpRaw.responsiblePerson === "string" ? cpRaw.responsiblePerson : ""
+  );
   const [email, setEmail] = useState(
     typeof cpRaw.email === "string" ? cpRaw.email : SITE_CONFIG.email
   );
@@ -166,6 +172,8 @@ export function SettingsManager({
           e.preventDefault();
           saveSetting("company_profile", {
             companyLegalName,
+            nib: nib.trim() || null,
+            responsiblePerson: responsiblePerson.trim() || null,
             email,
             phoneDisplay,
             officeAddress,
@@ -191,12 +199,30 @@ export function SettingsManager({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="set-legal">Nama Badan Usaha</Label>
+              <Label htmlFor="set-legal">Nama Usaha / Penyelenggara</Label>
               <Input
                 id="set-legal"
                 value={companyLegalName}
                 onChange={(e) => setCompanyLegalName(e.target.value)}
                 required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="set-nib">NIB (Nomor Induk Berusaha)</Label>
+              <Input
+                id="set-nib"
+                value={nib}
+                onChange={(e) => setNib(e.target.value)}
+                placeholder="Isi NIB resmi (wajib sebelum launch)"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="set-pic">Nama Penanggung Jawab</Label>
+              <Input
+                id="set-pic"
+                value={responsiblePerson}
+                onChange={(e) => setResponsiblePerson(e.target.value)}
+                placeholder="Nama lengkap penanggung jawab usaha (wajib sebelum launch)"
               />
             </div>
             <div className="space-y-1.5">

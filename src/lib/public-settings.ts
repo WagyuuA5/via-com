@@ -20,6 +20,8 @@ import { whatsappContactsSchema } from "@/lib/whatsapp-schema";
 export type PublicSiteSettings = {
   brandName: string;
   companyLegalName: string;
+  nib: string | null;
+  responsiblePerson: string | null;
   email: string;
   phoneDisplay: string;
   officeAddress: string;
@@ -40,6 +42,8 @@ export type PublicSiteSettings = {
 const FALLBACK_PUBLIC_SETTINGS: PublicSiteSettings = {
   brandName: SITE_CONFIG.brandName,
   companyLegalName: SITE_CONFIG.companyLegalName,
+  nib: null,
+  responsiblePerson: null,
   email: SITE_CONFIG.email,
   phoneDisplay: SITE_CONFIG.phoneDisplay,
   officeAddress: SITE_CONFIG.officeAddress,
@@ -123,6 +127,11 @@ async function fetchPublicSettingsUncached(): Promise<PublicSiteSettings> {
     return {
       brandName: strOr(cp, "brandName", FALLBACK_PUBLIC_SETTINGS.brandName),
       companyLegalName: strOr(cp, "companyLegalName", FALLBACK_PUBLIC_SETTINGS.companyLegalName),
+      nib: typeof cp?.nib === "string" && cp.nib.trim() ? cp.nib.trim() : null,
+      responsiblePerson:
+        typeof cp?.responsiblePerson === "string" && cp.responsiblePerson.trim()
+          ? cp.responsiblePerson.trim()
+          : null,
       email: strOr(cp, "email", FALLBACK_PUBLIC_SETTINGS.email),
       phoneDisplay: strOr(cp, "phoneDisplay", FALLBACK_PUBLIC_SETTINGS.phoneDisplay),
       officeAddress: strOr(cp, "officeAddress", FALLBACK_PUBLIC_SETTINGS.officeAddress),
