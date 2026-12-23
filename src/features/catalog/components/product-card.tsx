@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,8 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { CatalogMode, CatalogProduct } from "../types";
-import { summarizeSpecs } from "../utils";
 import { PriceBlock } from "./price-block";
+import { ProductCardOverlay } from "./product-card-overlay";
 import { StockBadge } from "./stock-badge";
 
 type ProductCardProps = {
@@ -24,23 +25,44 @@ export function ProductCard({ product, mode }: ProductCardProps) {
   const basePath = mode === "rent" ? "/sewa" : "/beli";
   const detailHref = `${basePath}/${product.slug}`;
   const imageSrc = product.images[0] || "/images/laptop-placeholder.svg";
-  const specSummary = summarizeSpecs(product.specs);
+
+  const specChips = [
+    product.specs.cpu,
+    product.specs.ram,
+    product.specs.storage,
+  ].filter(Boolean) as string[];
 
   return (
-    <Card className="vcom-card-interactive flex flex-col transition-colors duration-150 hover:border-primary/40 hover:shadow-md">
+    <Card className="group/card vcom-card-interactive vcom-elev-1 flex flex-col transition-colors duration-150 hover:border-primary/40 hover:shadow-md">
       <CardHeader className="space-y-3 pb-3">
-        <Link
-          href={detailHref}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-surface-subtle focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        {/* Media 4:3 — Link utama + sibling overlay buttons (tanpa elemen interaktif bersarang) */}
+        <div
+          data-card-media
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface-subtle"
         >
-          <Image
-            src={imageSrc}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="vcom-card-img object-cover"
-          />
-        </Link>
+          <Link
+            href={detailHref}
+            aria-label={product.name}
+            className="block h-full w-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Image
+              src={imageSrc}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="vcom-card-img object-cover transition-transform duration-300 group-hover/card:scale-[1.04]"
+            />
+          </Link>
+
+          <Badge
+            variant="secondary"
+            className="pointer-events-none absolute left-2.5 top-2.5 bg-background/90 text-[11px] font-semibold text-primary backdrop-blur-xs"
+          >
+            {mode === "rent" ? t("modeRentBadge") : t("modeBuyBadge")}
+          </Badge>
+
+          <ProductCardOverlay product={product} mode={mode} />
+        </div>
 
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-muted-foreground uppercase">
@@ -60,10 +82,17 @@ export function ProductCard({ product, mode }: ProductCardProps) {
       </CardHeader>
 
       <CardContent className="flex-1 space-y-3">
-        {specSummary ? (
-          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {specSummary}
-          </p>
+        {specChips.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {specChips.map((chip) => (
+              <span
+                key={chip}
+                className="rounded-lg border border-border/80 bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
         ) : null}
 
         <PriceBlock

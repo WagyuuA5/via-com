@@ -58,5 +58,21 @@
   "notFoundTitle": "Produk Tidak Ditemukan",
   "notFoundDesc": "Maaf, produk yang Anda cari tidak tersedia atau sudah tidak aktif.",
   "backToRent": "Kembali ke Katalog Sewa",
-  "backToBuy": "Kembali ke Katalog Beli"
+  "backToBuy": "Kembali ke Katalog Beli",
+  "modeRentBadge": "Sewa",
+  "modeBuyBadge": "Jual",
+  "quickView": "Lihat Cepat",
+  "zoomPhoto": "Perbesar Foto",
+  "closeLightbox": "Tutup penampil foto",
+  "prevPhoto": "Foto sebelumnya",
+  "nextPhoto": "Foto berikutnya",
+  "zoomIn": "Perbesar",
+  "zoomOut": "Perkecil",
+  "resetZoom": "Reset zoom",
+  "share": "Bagikan",
+  "linkCopied": "Tautan disalin",
+  "tabSpecs": "Spesifikasi",
+  "tabDescription": "Deskripsi",
+  "tabDeliveryWarranty": "Pengantaran & Garansi",
+  "deliveryWarrantySummary": "Pengantaran kurir V-com area Jabodetabek dengan pengecekan unit saat serah terima, didukung garansi dan dukungan teknisi resmi V-com."
 }

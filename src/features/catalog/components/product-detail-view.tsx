@@ -11,6 +11,10 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { ImageGallery } from "./image-gallery";
 import { PriceBlock } from "./price-block";
 import { ProductCard } from "./product-card";
+import {
+  ProductDetailTabs,
+  ProductShareButton,
+} from "./product-detail-extras";
 import { SpecList } from "./spec-list";
 import { StockBadge } from "./stock-badge";
 
@@ -108,9 +112,12 @@ export async function ProductDetailView({
               <StockBadge status={product.stockStatus} />
             </div>
 
-            <h1 className="vcom-h2 font-bold text-foreground">
-              {product.name}
-            </h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="vcom-h2 font-bold text-foreground">
+                {product.name}
+              </h1>
+              <ProductShareButton title={product.name} url={productUrl} />
+            </div>
 
             {product.description ? (
               <p className="vcom-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -159,12 +166,44 @@ export async function ProductDetailView({
             )}
           </div>
 
-          <div className="space-y-3 pt-2">
-            <h2 className="text-base font-semibold text-foreground">
-              {t("specsTitle")}
-            </h2>
-            <SpecList specs={product.specs} />
-          </div>
+          <ProductDetailTabs
+            specsNode={<SpecList specs={product.specs} />}
+            description={product.description}
+          />
+        </div>
+      </div>
+
+      {/* Bilah CTA lengket di HP untuk halaman detail produk */}
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 p-3 backdrop-blur-md lg:hidden">
+        <div className="vcom-container flex items-center gap-2 px-0">
+          {mode === "rent" ? (
+            <Button variant="primary" size="sm" asChild className="min-h-[44px] flex-1">
+              <Link href={`/penawaran?produk=${product.slug}`}>
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{t("requestQuoteUnit")}</span>
+              </Link>
+            </Button>
+          ) : (
+            <div className="flex-1">
+              <AddToCartButton
+                productId={product.id}
+                disabled={product.stockSale <= 0}
+              />
+            </div>
+          )}
+          <WhatsAppContactButton
+            variant="outline"
+            size="sm"
+            context={{
+              type: "product",
+              productName: product.name,
+              productUrl,
+              mode,
+            }}
+            customMessage={waMessage}
+            label="WhatsApp"
+            className="min-h-[44px] shrink-0"
+          />
         </div>
       </div>
 
