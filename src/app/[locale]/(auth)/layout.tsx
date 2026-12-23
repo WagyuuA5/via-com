@@ -1,5 +1,6 @@
 import "@/styles/motion.css";
 import { CheckCircle2, FileText, ShieldCheck, Truck } from "lucide-react";
+import Image from "next/image";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Link } from "@/lib/i18n/navigation";
@@ -83,12 +84,17 @@ export default async function AuthLayout({
         <header className="relative z-10 flex h-16 items-center justify-between border-b border-white/60 bg-white/75 px-4 backdrop-blur-md supports-[not(backdrop-filter:blur(0))]:bg-white sm:px-8">
           <Link
             href="/"
-            className="inline-flex items-center rounded-lg text-lg font-extrabold tracking-tight text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-xl"
+            aria-label="Via Computer"
+            className="inline-flex items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <span className="bg-gradient-to-r from-primary to-sky-600 bg-clip-text text-transparent">
-              Via
-            </span>
-            <span className="ml-1 text-foreground">Computer</span>
+            <Image
+              src="/images/via-computer-logo.png"
+              alt="Via Computer"
+              width={1008}
+              height={135}
+              priority
+              className="h-6 w-auto sm:h-7"
+            />
           </Link>
           <Link
             href="/"

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Link, usePathname } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -81,12 +82,17 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
       <div className="vcom-container flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-lg text-lg font-extrabold tracking-tight text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-xl"
+          aria-label="Via Computer"
+          className="flex shrink-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          <span className="bg-gradient-to-r from-primary to-sky-600 bg-clip-text text-transparent">
-            Via
-          </span>
-          <span className="ml-1 text-foreground">Computer</span>
+          <Image
+            src="/images/via-computer-logo.png"
+            alt="Via Computer"
+            width={1008}
+            height={135}
+            priority
+            className="h-6 w-auto sm:h-7"
+          />
         </Link>
 
         <nav

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Link } from "@/lib/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Mail, MapPin, Phone } from "lucide-react";
@@ -64,12 +65,16 @@ export async function UserFooter() {
           <div className="space-y-4 lg:col-span-4">
             <Link
               href="/"
-              className="inline-flex items-center text-lg font-extrabold tracking-tight text-foreground sm:text-xl"
+              aria-label="Via Computer"
+              className="inline-flex items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              <span className="bg-gradient-to-r from-primary to-sky-600 bg-clip-text text-transparent">
-                Via
-              </span>
-              <span className="ml-1 text-foreground">Computer</span>
+              <Image
+                src="/images/via-computer-logo.png"
+                alt="Via Computer"
+                width={1008}
+                height={135}
+                className="h-7 w-auto"
+              />
             </Link>
             <p className="vcom-prose text-sm leading-relaxed text-muted-foreground">
               {t("common.tagline")}
