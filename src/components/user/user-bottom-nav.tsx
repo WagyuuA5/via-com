@@ -70,12 +70,19 @@ export function UserBottomNav({ isAuthenticated }: UserBottomNavProps) {
                 href={item.href}
                 aria-current={item.isActive ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  "relative flex h-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                   item.isActive
                     ? "font-semibold text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-0 h-0.5 w-8 rounded-full bg-primary transition-transform duration-200",
+                    item.isActive ? "scale-x-100" : "scale-x-0"
+                  )}
+                />
                 <Icon className="h-5 w-5" aria-hidden="true" />
                 <span className="truncate">{item.label}</span>
               </Link>

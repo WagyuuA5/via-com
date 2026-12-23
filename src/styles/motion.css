@@ -255,10 +255,59 @@
 }
 
 /* --------------------------------------------------------------------------
- * 10. Mode Hemat (data-motion="lite") untuk perangkat lemah / saveData
- * Matikan animasi dekoratif (marquee, melayang, shimmer), pertahankan umpan balik klik.
+ * 10. Sorotan Bento Hover (hanya perangkat hover, tanpa layout thrash) &
+ *     Latar Gradien Hero Halus (dijeda di luar viewport, mati pada lite/reduced)
+ * -------------------------------------------------------------------------- */
+.vcom-bento-card {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (hover: hover) {
+  .vcom-bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgba(37, 99, 235, 0.09),
+      transparent 70%
+    );
+    transition: opacity var(--motion-duration-base) var(--motion-ease-out);
+  }
+  .vcom-bento-card:hover::before {
+    opacity: 1;
+  }
+}
+
+@keyframes vcom-hero-ambient {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03);
+    opacity: 0.72;
+  }
+}
+
+.vcom-hero-ambient {
+  animation: vcom-hero-ambient 12s ease-in-out infinite;
+}
+
+.vcom-hero-ambient[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+ * 11. Mode Hemat (data-motion="lite") untuk perangkat lemah / saveData
+ * Matikan animasi dekoratif (marquee, melayang, shimmer, ambient), pertahankan umpan balik klik.
  * -------------------------------------------------------------------------- */
 html[data-motion="lite"] .vcom-hero-float,
+html[data-motion="lite"] .vcom-hero-ambient,
 html[data-motion="lite"] .vcom-marquee-track,
 html[data-motion="lite"] .vcom-shimmer::after {
   animation: none !important;
@@ -286,6 +335,7 @@ html[data-motion="lite"] [data-reveal="hidden"] {
   }
 
   .vcom-hero-float,
+  .vcom-hero-ambient,
   .vcom-marquee-track,
   .vcom-badge-bump,
   .vcom-step-enter,

@@ -58,6 +58,25 @@ export default function DevUiShowcasePage() {
       <Separator />
 
       <section className="space-y-4">
+        <p className="vcom-eyebrow">Design Tokens · Fase 13A</p>
+        <h2 className="vcom-h2 font-bold">Elevations &amp; Gradients</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <div className="vcom-elev-1 rounded-2xl border border-border bg-surface p-5 text-sm font-medium">
+            Elevation 1 (Card)
+          </div>
+          <div className="vcom-elev-2 rounded-2xl border border-border bg-surface p-5 text-sm font-medium">
+            Elevation 2 (Hover / CTA)
+          </div>
+          <div className="vcom-elev-3 rounded-2xl border border-border bg-surface p-5 text-sm font-medium">
+            Elevation 3 (Popover / Bar)
+          </div>
+          <div className="vcom-elev-2 rounded-2xl bg-gradient-to-br from-primary via-blue-600 to-sky-600 p-5 text-sm font-semibold text-white">
+            Accent Blue → Sky
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-4">
         <h2 className="vcom-h2 font-bold">Buttons</h2>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary">Primary</Button>

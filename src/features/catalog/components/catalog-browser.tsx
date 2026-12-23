@@ -75,16 +75,18 @@ export async function CatalogBrowser({
 
         {/* Main Content */}
         <div className="space-y-5 lg:col-span-9">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <SearchBox basePath={basePath} filters={filters} />
-            <div className="flex items-center gap-2">
-              <FilterSheet
-                basePath={basePath}
-                filters={filters}
-                options={options}
-                activeCount={activeFilterCount}
-              />
-              <SortSelect basePath={basePath} filters={filters} />
+          <div className="sticky top-[68px] z-20 -mx-1 rounded-2xl border border-border/70 bg-background/95 p-2.5 shadow-xs backdrop-blur-sm sm:mx-0">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <SearchBox basePath={basePath} filters={filters} />
+              <div className="flex items-center gap-2">
+                <FilterSheet
+                  basePath={basePath}
+                  filters={filters}
+                  options={options}
+                  activeCount={activeFilterCount}
+                />
+                <SortSelect basePath={basePath} filters={filters} />
+              </div>
             </div>
           </div>
 

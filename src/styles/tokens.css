@@ -22,6 +22,8 @@
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-foreground: #ffffff;
+  --accent-sky: #0284c7;
+  --accent-gradient: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
 
   --secondary: #eff6ff;
   --secondary-foreground: #1e3a8a;
@@ -45,11 +47,20 @@
   --destructive-foreground: #ffffff;
 
   --border: #e2e8f0;
+  --border-subtle: rgba(15, 23, 42, 0.08);
   --input: #cbd5e1;
   --ring: #2563eb;
 
+  /* 3 tingkat elevasi V-com (Fase 13A) */
+  --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --elevation-2: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --elevation-3: 0 12px 28px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+
+  /* Skala radius */
+  --radius-xs: 0.5rem;
   --radius: 0.75rem;
   --radius-card: 1rem;
+  --radius-pill: 9999px;
   --container-max: 1200px;
 }
 
