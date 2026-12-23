@@ -81,10 +81,18 @@ export async function adminUpsertCategoryAction(
     return { ok: false, error: mapAdminDbError(error) };
   }
 
+  const savedId = (data as unknown as { id: string }).id;
+  if (parsed.data.nameEn !== undefined) {
+    await supabase.rpc("admin_set_category_name_en", {
+      p_id: savedId,
+      p_name_en: parsed.data.nameEn.trim() || null,
+    } as never);
+  }
+
   revalidateCatalogPages();
   return {
     ok: true,
-    data: { id: (data as unknown as { id: string }).id },
+    data: { id: savedId },
     message: "Kategori berhasil disimpan.",
   };
 }
@@ -151,10 +159,12 @@ export async function adminUpsertProductAction(
   const payload = {
     id: d.id ?? null,
     name: d.name,
+    name_en: d.nameEn?.trim() || null,
     slug: d.slug,
     brand: d.brand,
     category_id: d.categoryId ?? null,
     description: d.description || null,
+    description_en: d.descriptionEn?.trim() || null,
     specs: specsObj,
     images: d.images,
     is_for_sale: d.isForSale,

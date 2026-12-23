@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { AppLocale } from "@/lib/constants";
 import { CatalogBrowser } from "@/features/catalog/components/catalog-browser";
 import { ProductGridSkeleton } from "@/features/catalog/components/product-grid-skeleton";
 import {
@@ -30,12 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function RentCatalogContent({ searchParams }: PageProps) {
-  const rawParams = await searchParams;
+  const [rawParams, locale] = await Promise.all([
+    searchParams,
+    getLocale() as Promise<AppLocale>,
+  ]);
   const filters = parseCatalogSearchParams(rawParams);
 
   const [options, result] = await Promise.all([
-    getCatalogFilterOptions("rent"),
-    getCatalogProducts("rent", filters),
+    getCatalogFilterOptions("rent", locale),
+    getCatalogProducts("rent", filters, locale),
   ]);
 
   return (

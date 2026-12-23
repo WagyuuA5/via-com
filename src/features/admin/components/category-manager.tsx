@@ -24,6 +24,7 @@ export function CategoryManager({
   const router = useRouter();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [nameEn, setNameEn] = useState("");
   const [slug, setSlug] = useState("");
   const [parentId, setParentId] = useState("");
   const [sortOrder, setSortOrder] = useState(0);
@@ -39,6 +40,7 @@ export function CategoryManager({
   function resetForm() {
     setEditingId(null);
     setName("");
+    setNameEn("");
     setSlug("");
     setParentId("");
     setSortOrder(0);
@@ -48,6 +50,7 @@ export function CategoryManager({
   function startEdit(cat: AdminCategoryRow) {
     setEditingId(cat.id);
     setName(cat.name);
+    setNameEn(cat.nameEn ?? "");
     setSlug(cat.slug);
     setParentId(cat.parentId ?? "");
     setSortOrder(cat.sortOrder);
@@ -62,6 +65,7 @@ export function CategoryManager({
       const res = await adminUpsertCategoryAction({
         id: editingId,
         name,
+        nameEn,
         slug,
         parentId: parentId || null,
         sortOrder: Number(sortOrder) || 0,
@@ -113,6 +117,25 @@ export function CategoryManager({
                   if (!editingId) setSlug(slugifyText(val));
                 }}
                 required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="cat-name-en">Nama Kategori (EN)</Label>
+                <button
+                  type="button"
+                  onClick={() => setNameEn(name)}
+                  className="text-xs font-medium text-primary hover:underline"
+                >
+                  Salin dari ID
+                </button>
+              </div>
+              <Input
+                id="cat-name-en"
+                value={nameEn}
+                onChange={(e) => setNameEn(e.target.value)}
+                placeholder="Opsional (cadangan: ID)"
               />
             </div>
 
@@ -202,7 +225,16 @@ export function CategoryManager({
           <tbody className="divide-y divide-border">
             {categories.map((cat) => (
               <tr key={cat.id} className="hover:bg-muted/20">
-                <td className="px-4 py-3 font-medium">{cat.name}</td>
+                <td className="px-4 py-3 font-medium">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span>{cat.name}</span>
+                    {!cat.nameEn ? (
+                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                        EN belum diisi
+                      </span>
+                    ) : null}
+                  </div>
+                </td>
                 <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                   {cat.slug}
                 </td>

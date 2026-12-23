@@ -19,7 +19,11 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
   function switchLocale(nextLocale: AppLocale) {
     if (nextLocale === locale) return;
     document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.replace(pathname, { locale: nextLocale });
+    const suffix =
+      typeof window !== "undefined"
+        ? `${window.location.search}${window.location.hash}`
+        : "";
+    router.replace(`${pathname}${suffix}`, { locale: nextLocale });
   }
 
   return (

@@ -128,7 +128,7 @@ export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
   const [{ data: cats }, { data: prods }] = await Promise.all([
     supabase
       .from("categories")
-      .select("id, name, slug, parent_id, sort_order, is_active")
+      .select("id, name, name_en, slug, parent_id, sort_order, is_active")
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true }),
     supabase.from("products").select("category_id"),
@@ -145,6 +145,7 @@ export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
   const rows = (cats ?? []) as Array<{
     id: string;
     name: string;
+    name_en?: string | null;
     slug: string;
     parent_id: string | null;
     sort_order: number;
@@ -155,6 +156,7 @@ export async function getAdminCategories(): Promise<AdminCategoryRow[]> {
   return rows.map((c) => ({
     id: c.id,
     name: c.name,
+    nameEn: c.name_en ?? null,
     slug: c.slug,
     parentId: c.parent_id,
     parentName: c.parent_id ? nameMap.get(c.parent_id) ?? null : null,
@@ -196,7 +198,7 @@ export async function getAdminProductsList(
     supabase
       .from("products")
       .select(
-        "id, name, slug, brand, category_id, description, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, is_active, updated_at, categories(name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_total, stock_available)"
+        "id, name, name_en, slug, brand, category_id, description, description_en, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, is_active, updated_at, categories(name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_total, stock_available)"
       )
       .order("updated_at", { ascending: false }),
   ]);
@@ -208,10 +210,12 @@ export async function getAdminProductsList(
   type RawProd = {
     id: string;
     name: string;
+    name_en?: string | null;
     slug: string;
     brand: string;
     category_id: string | null;
     description: string | null;
+    description_en?: string | null;
     specs: Record<string, string> | null;
     images: string[] | null;
     is_for_sale: boolean;
@@ -235,11 +239,13 @@ export async function getAdminProductsList(
     (p) => ({
       id: p.id,
       name: p.name,
+      nameEn: p.name_en ?? null,
       slug: p.slug,
       brand: p.brand,
       categoryId: p.category_id,
       categoryName: p.categories?.name ?? null,
       description: p.description,
+      descriptionEn: p.description_en ?? null,
       specs: p.specs ?? {},
       images: p.images ?? [],
       isForSale: p.is_for_sale,
@@ -310,7 +316,7 @@ export async function getAdminProductDetail(
       supabase
         .from("products")
         .select(
-          "id, name, slug, brand, category_id, description, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, is_active, updated_at, categories(name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_total, stock_available)"
+          "id, name, name_en, slug, brand, category_id, description, description_en, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, is_active, updated_at, categories(name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_total, stock_available)"
         )
         .eq("id", id)
         .maybeSingle(),
@@ -335,10 +341,12 @@ export async function getAdminProductDetail(
   const p = raw as unknown as {
     id: string;
     name: string;
+    name_en?: string | null;
     slug: string;
     brand: string;
     category_id: string | null;
     description: string | null;
+    description_en?: string | null;
     specs: Record<string, string> | null;
     images: string[] | null;
     is_for_sale: boolean;
@@ -361,11 +369,13 @@ export async function getAdminProductDetail(
   const product: AdminProductRow = {
     id: p.id,
     name: p.name,
+    nameEn: p.name_en ?? null,
     slug: p.slug,
     brand: p.brand,
     categoryId: p.category_id,
     categoryName: p.categories?.name ?? null,
     description: p.description,
+    descriptionEn: p.description_en ?? null,
     specs: p.specs ?? {},
     images: p.images ?? [],
     isForSale: p.is_for_sale,

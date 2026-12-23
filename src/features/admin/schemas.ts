@@ -27,6 +27,12 @@ export const categoryFormSchema = z.object({
     .trim()
     .min(2, "Nama kategori minimal 2 karakter.")
     .max(100, "Nama kategori maksimal 100 karakter."),
+  nameEn: z
+    .string()
+    .trim()
+    .max(100, "Nama kategori (EN) maksimal 100 karakter.")
+    .optional()
+    .or(z.literal("")),
   slug: z
     .string()
     .trim()
@@ -70,6 +76,12 @@ export const productFormSchema = z
       .trim()
       .min(2, "Nama produk minimal 2 karakter.")
       .max(180, "Nama produk maksimal 180 karakter."),
+    nameEn: z
+      .string()
+      .trim()
+      .max(180, "Nama produk (EN) maksimal 180 karakter.")
+      .optional()
+      .or(z.literal("")),
     slug: z
       .string()
       .trim()
@@ -87,6 +99,12 @@ export const productFormSchema = z
       .string()
       .trim()
       .max(4000, "Deskripsi maksimal 4000 karakter.")
+      .optional()
+      .or(z.literal("")),
+    descriptionEn: z
+      .string()
+      .trim()
+      .max(5000, "Deskripsi produk (EN) maksimal 5000 karakter.")
       .optional()
       .or(z.literal("")),
     specs: z

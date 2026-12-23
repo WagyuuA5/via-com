@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import type { AppLocale } from "@/lib/constants";
 import { ProductDetailView } from "@/features/catalog/components/product-detail-view";
 import {
   getActiveProductSlugs,
@@ -23,31 +25,48 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: DetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const product = await getProductDetailBySlug("buy", slug);
+  const [{ slug }, locale] = await Promise.all([
+    params,
+    getLocale() as Promise<AppLocale>,
+  ]);
+  const product = await getProductDetailBySlug("buy", slug, locale);
   if (!product) {
     notFound();
   }
 
+  const prefix = locale === "en" ? "Buy" : "Beli";
   const desc =
     product.description ??
-    `Beli ${product.name} (${summarizeSpecs(product.specs)}) bergaransi resmi di V-com.`;
+    (locale === "en"
+      ? `Buy ${product.name} (${summarizeSpecs(product.specs)}) with official warranty at V-com.`
+      : `Beli ${product.name} (${summarizeSpecs(product.specs)}) bergaransi resmi di V-com.`);
 
   return {
-    title: `Beli ${product.name}`,
+    title: `${prefix} ${product.name}`,
     description: desc,
+    alternates: {
+      canonical: `/beli/${product.slug}`,
+      languages: {
+        id: `/beli/${product.slug}`,
+        en: `/en/beli/${product.slug}`,
+        "x-default": `/beli/${product.slug}`,
+      },
+    },
     openGraph: {
-      title: `Beli ${product.name} | V-com`,
+      title: `${prefix} ${product.name} | V-com`,
       description: desc,
-      url: `${env.appUrl}/beli/${product.slug}`,
+      url: `${env.appUrl}${locale === "en" ? "/en" : ""}/beli/${product.slug}`,
       type: "website",
     },
   };
 }
 
 export default async function BeliDetailPage({ params }: DetailPageProps) {
-  const { slug } = await params;
-  const product = await getProductDetailBySlug("buy", slug);
+  const [{ slug }, locale] = await Promise.all([
+    params,
+    getLocale() as Promise<AppLocale>,
+  ]);
+  const product = await getProductDetailBySlug("buy", slug, locale);
 
   if (!product) {
     notFound();
@@ -57,7 +76,8 @@ export default async function BeliDetailPage({ params }: DetailPageProps) {
     "buy",
     product.category?.id ?? null,
     product.id,
-    4
+    4,
+    locale
   );
 
   return (

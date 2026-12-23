@@ -50,6 +50,7 @@ export function ProductEditorForm({
   );
 
   const [name, setName] = useState(initialProduct?.name ?? "");
+  const [nameEn, setNameEn] = useState(initialProduct?.nameEn ?? "");
   const [slug, setSlug] = useState(initialProduct?.slug ?? "");
   const [slugChangedConfirm, setSlugChangedConfirm] = useState(false);
   const [brand, setBrand] = useState(initialProduct?.brand ?? "");
@@ -58,6 +59,9 @@ export function ProductEditorForm({
   );
   const [description, setDescription] = useState(
     initialProduct?.description ?? ""
+  );
+  const [descriptionEn, setDescriptionEn] = useState(
+    initialProduct?.descriptionEn ?? ""
   );
 
   const [specs, setSpecs] = useState<Array<{ key: string; value: string }>>(() => {
@@ -202,10 +206,12 @@ export function ProductEditorForm({
       const res = await adminUpsertProductAction({
         id: initialProduct?.id ?? null,
         name,
+        nameEn,
         slug,
         brand,
         categoryId: categoryId || null,
         description,
+        descriptionEn,
         specs: specs.filter((s) => s.key.trim() && s.value.trim()),
         images,
         isForSale,
@@ -321,13 +327,51 @@ export function ProductEditorForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="prod-desc">Deskripsi Produk</Label>
+          <Label htmlFor="prod-desc">Deskripsi Produk (ID)</Label>
           <Textarea
             id="prod-desc"
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-muted/20 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Terjemahan Bahasa Inggris (Opsional · Cadangan ke ID)
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setNameEn(name);
+                setDescriptionEn(description);
+              }}
+            >
+              Salin dari ID
+            </Button>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prod-name-en">Nama Produk (EN)</Label>
+            <Input
+              id="prod-name-en"
+              value={nameEn}
+              onChange={(e) => setNameEn(e.target.value)}
+              placeholder="Contoh: Lenovo ThinkPad T14 Gen 4 Business Laptop"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="prod-desc-en">Deskripsi Produk (EN)</Label>
+            <Textarea
+              id="prod-desc-en"
+              rows={3}
+              value={descriptionEn}
+              onChange={(e) => setDescriptionEn(e.target.value)}
+              placeholder="Optional English product summary..."
+            />
+          </div>
         </div>
       </FormSection>
 

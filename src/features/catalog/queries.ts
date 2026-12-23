@@ -1,3 +1,4 @@
+import type { AppLocale } from "@/lib/constants";
 import { hasSupabaseEnv } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import type {
@@ -16,8 +17,10 @@ type RawProductRow = {
   id: string;
   slug: string;
   name: string;
+  name_en?: string | null;
   brand: string;
   description: string | null;
+  description_en?: string | null;
   specs: unknown;
   images: string[] | null;
   is_for_sale: boolean;
@@ -25,7 +28,7 @@ type RawProductRow = {
   sale_price: number | null;
   stock_sale: number | null;
   created_at: string;
-  categories: { id: string; slug: string; name: string } | null;
+  categories: { id: string; slug: string; name: string; name_en?: string | null } | null;
   rental_items:
     | {
         price_per_day: number;
@@ -44,7 +47,11 @@ type RawProductRow = {
     | null;
 };
 
-function mapProduct(row: RawProductRow, mode: CatalogMode): CatalogProduct {
+function mapProduct(
+  row: RawProductRow,
+  mode: CatalogMode,
+  locale: AppLocale = "id"
+): CatalogProduct {
   const rentalRaw = Array.isArray(row.rental_items)
     ? (row.rental_items[0] ?? null)
     : row.rental_items;
@@ -59,19 +66,36 @@ function mapProduct(row: RawProductRow, mode: CatalogMode): CatalogProduct {
       }
     : null;
 
+  const localizedName =
+    locale === "en" && row.name_en?.trim() ? row.name_en.trim() : row.name;
+  const localizedDesc =
+    locale === "en" && row.description_en?.trim()
+      ? row.description_en.trim()
+      : row.description;
+  const localizedCategory = row.categories
+    ? {
+        id: row.categories.id,
+        slug: row.categories.slug,
+        name:
+          locale === "en" && row.categories.name_en?.trim()
+            ? row.categories.name_en.trim()
+            : row.categories.name,
+      }
+    : null;
+
   return {
     id: row.id,
     slug: row.slug,
-    name: row.name,
+    name: localizedName,
     brand: row.brand,
-    description: row.description,
+    description: localizedDesc,
     specs: normalizeSpecs(row.specs),
     images: row.images ?? [],
     isForSale: row.is_for_sale,
     isForRent: row.is_for_rent,
     salePrice: row.sale_price !== null ? Number(row.sale_price) : null,
     stockSale: row.stock_sale ?? 0,
-    category: row.categories,
+    category: localizedCategory,
     rental,
     stockStatus: getStockStatus(
       mode,
@@ -84,10 +108,11 @@ function mapProduct(row: RawProductRow, mode: CatalogMode): CatalogProduct {
 }
 
 const PRODUCT_SELECT =
-  "id, slug, name, brand, description, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, created_at, categories(id, slug, name), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_available)";
+  "id, slug, name, name_en, brand, description, description_en, specs, images, is_for_sale, is_for_rent, sale_price, stock_sale, created_at, categories(id, slug, name, name_en), rental_items(price_per_day, price_per_month, min_qty, min_duration_days, stock_available)";
 
 export async function getCatalogFilterOptions(
-  mode: CatalogMode
+  mode: CatalogMode,
+  locale: AppLocale = "id"
 ): Promise<CatalogFilterOptions> {
   if (!hasSupabaseEnv()) return { categories: [], brands: [] };
 
@@ -97,7 +122,7 @@ export async function getCatalogFilterOptions(
   const [catRes, brandRes] = await Promise.all([
     supabase
       .from("categories")
-      .select("id, slug, name")
+      .select("id, slug, name, name_en")
       .eq("is_active", true)
       .order("sort_order", { ascending: true }),
     supabase
@@ -107,10 +132,20 @@ export async function getCatalogFilterOptions(
       .eq(modeColumn, true),
   ]);
 
-  const categories = (catRes.data ?? []) as CatalogCategory[];
+  const rawCats = ((catRes.data ?? []) as unknown) as Array<{
+    id: string;
+    slug: string;
+    name: string;
+    name_en?: string | null;
+  }>;
+  const categories: CatalogCategory[] = rawCats.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: locale === "en" && c.name_en?.trim() ? c.name_en.trim() : c.name,
+  }));
   const brandRows = (brandRes.data ?? []) as Array<{ brand: string }>;
   const brands = Array.from(new Set(brandRows.map((b) => b.brand))).sort(
-    (a, b) => a.localeCompare(b, "id")
+    (a, b) => a.localeCompare(b, locale)
   );
 
   return { categories, brands };
@@ -118,7 +153,8 @@ export async function getCatalogFilterOptions(
 
 export async function getCatalogProducts(
   mode: CatalogMode,
-  filters: CatalogFilterParams
+  filters: CatalogFilterParams,
+  locale: AppLocale = "id"
 ): Promise<CatalogListResult> {
   if (!hasSupabaseEnv()) {
     return {
@@ -142,7 +178,9 @@ export async function getCatalogProducts(
   if (filters.q) {
     const safeQ = filters.q.replace(/[%_,]/g, " ").trim();
     if (safeQ) {
-      query = query.or(`name.ilike.%${safeQ}%,brand.ilike.%${safeQ}%`);
+      query = query.or(
+        `name.ilike.%${safeQ}%,name_en.ilike.%${safeQ}%,brand.ilike.%${safeQ}%`
+      );
     }
   }
 
@@ -162,7 +200,7 @@ export async function getCatalogProducts(
   }
 
   let items = (data as unknown as RawProductRow[]).map((row) =>
-    mapProduct(row, mode)
+    mapProduct(row, mode, locale)
   );
 
   if (filters.kategori) {
@@ -218,7 +256,8 @@ export async function getCatalogProducts(
 
 export async function getProductDetailBySlug(
   mode: CatalogMode,
-  slug: string
+  slug: string,
+  locale: AppLocale = "id"
 ): Promise<CatalogProduct | null> {
   if (!hasSupabaseEnv()) return null;
 
@@ -234,14 +273,15 @@ export async function getProductDetailBySlug(
     .maybeSingle();
 
   if (error || !data) return null;
-  return mapProduct(data as unknown as RawProductRow, mode);
+  return mapProduct(data as unknown as RawProductRow, mode, locale);
 }
 
 export async function getSimilarProducts(
   mode: CatalogMode,
   categoryId: string | null,
   excludeProductId: string,
-  limit = 4
+  limit = 4,
+  locale: AppLocale = "id"
 ): Promise<CatalogProduct[]> {
   if (!hasSupabaseEnv() || !categoryId) return [];
 
@@ -259,7 +299,7 @@ export async function getSimilarProducts(
 
   if (error || !data) return [];
   return (data as unknown as RawProductRow[]).map((row) =>
-    mapProduct(row, mode)
+    mapProduct(row, mode, locale)
   );
 }
 

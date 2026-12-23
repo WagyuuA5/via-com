@@ -72,10 +72,10 @@ describe("scripts/check-rpc-coverage.mjs (migration-derived parser)", () => {
     ]);
   });
 
-  it("repositori nyata menghasilkan tepat 69/69 client-callable tertutup dan 0 belum tertutup", () => {
+  it("repositori nyata menghasilkan tepat 70/70 client-callable tertutup dan 0 belum tertutup", () => {
     const res = runRepoRpcCoverageAudit(process.cwd());
-    expect(res.clientFns).toHaveLength(69);
-    expect(res.covered).toHaveLength(69);
+    expect(res.clientFns).toHaveLength(70);
+    expect(res.covered).toHaveLength(70);
     expect(res.uncovered).toHaveLength(0);
     expect(res.internalFns).toHaveLength(12);
   });

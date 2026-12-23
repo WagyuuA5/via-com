@@ -37,6 +37,7 @@ export type AdminAuditLogRow = {
 export type AdminCategoryRow = {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   parentId: string | null;
   parentName: string | null;
@@ -48,11 +49,13 @@ export type AdminCategoryRow = {
 export type AdminProductRow = {
   id: string;
   name: string;
+  nameEn?: string | null;
   slug: string;
   brand: string;
   categoryId: string | null;
   categoryName: string | null;
   description: string | null;
+  descriptionEn?: string | null;
   specs: Record<string, string>;
   images: string[];
   isForSale: boolean;
