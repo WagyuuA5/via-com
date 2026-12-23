@@ -23,7 +23,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CoverageChecker } from "@/features/delivery/components/coverage-checker";
-import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-lazy";
 import { getActiveDeliveryZonesGeo } from "@/features/delivery/queries";
 import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { env } from "@/lib/env";
@@ -132,14 +131,6 @@ export default async function PengantaranPage() {
             zones={zones}
             whatsappNumber={settings.whatsappNumber}
           />
-        </section>
-
-        {/* Interactive Lazy Map */}
-        <section aria-labelledby="coverage-map-heading">
-          <h2 id="coverage-map-heading" className="sr-only">
-            {t("mapTitle")}
-          </h2>
-          <CoverageMapLazy zones={zones} />
         </section>
       </ClientMessagesProvider>
 

@@ -13,14 +13,15 @@ export const REAL_STORE_PROFILE = {
   email: "viacomputertangerang@gmail.com",
   phoneDisplay: "+62 857-1111-7108",
   phoneDigits: "6285711117108",
-  streetAddress: "Jl. Inpres IX RT 05 RW 08 No. 54",
-  district: "Larangan Ciledug",
-  city: "Tangerang",
+  streetAddress: "Jl. Inpres XI No. 54, RT 05/RW 08",
+  district: "Larangan",
+  city: "Kota Tangerang",
   province: "Banten",
   postalCode: "15154",
   country: "ID",
   fullAddress:
-    "Jl. Inpres IX RT 05 RW 08 No. 54, Larangan Ciledug, Tangerang, Banten 15154",
+    "Jl. Inpres XI No. 54, RT 05/RW 08, Larangan, Kota Tangerang, Banten 15154",
+  mapsListingName: "ViaComputer",
 } as const;
 
 /**
@@ -108,7 +109,7 @@ export function buildLocalBusinessJsonLd(input: LocalBusinessJsonLdInput) {
     areaServed:
       input.areaServed.length > 0
         ? input.areaServed
-        : ["Tangerang", "Tangerang Selatan", "Jakarta"],
+        : ["Indonesia"],
   };
 
   if (

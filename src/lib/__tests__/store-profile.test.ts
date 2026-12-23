@@ -19,7 +19,7 @@ describe("store-profile (Phase 12 Part 2)", () => {
       REAL_STORE_PROFILE.fullAddress
     );
     expect(gmapsAddr).toContain("https://www.google.com/maps/search/?api=1&query=");
-    expect(gmapsAddr).toContain("Jl.%20Inpres%20IX");
+    expect(gmapsAddr).toContain("Jl.%20Inpres%20XI");
     expect(gmapsAddr).not.toContain("key=");
 
     const gmapsCoords = buildGoogleMapsDirectionsUrl(
@@ -58,8 +58,8 @@ describe("store-profile (Phase 12 Part 2)", () => {
     expect(ldNoGeo.telephone).toBe("+6285711117108");
     expect(ldNoGeo.address).toEqual({
       "@type": "PostalAddress",
-      streetAddress: "Jl. Inpres IX RT 05 RW 08 No. 54",
-      addressLocality: "Tangerang",
+      streetAddress: "Jl. Inpres XI No. 54, RT 05/RW 08",
+      addressLocality: "Kota Tangerang",
       addressRegion: "Banten",
       postalCode: "15154",
       addressCountry: "ID",

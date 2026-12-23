@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
 import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
-import { buildOpenStreetMapUrl } from "@/features/delivery/utils";
+import { buildGoogleMapsDirectionsUrl } from "@/lib/store-profile";
 import type { OrderDetailData } from "../types";
 import { formatOrderDateTime } from "../utils";
 import { CancelOrderDialog } from "./cancel-order-dialog";
@@ -218,15 +218,18 @@ export async function OrderDetailView({ order }: { order: OrderDetailData }) {
                   <div className="pt-2">
                     <Button variant="outline" size="sm" asChild>
                       <a
-                        href={buildOpenStreetMapUrl(
-                          order.addressCoordinates.latitude,
-                          order.addressCoordinates.longitude
+                        href={buildGoogleMapsDirectionsUrl(
+                          `${order.addressSnapshot.street}, ${order.addressSnapshot.district}, ${order.addressSnapshot.city}`,
+                          {
+                            lat: order.addressCoordinates.latitude,
+                            lng: order.addressCoordinates.longitude,
+                          }
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Buka titik di peta</span>
+                        <span>Buka di Google Maps</span>
                       </a>
                     </Button>
                   </div>

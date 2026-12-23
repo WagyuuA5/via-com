@@ -12,8 +12,6 @@ import type { AppLocale } from "@/lib/constants";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { formatTelHref } from "@/lib/store-profile";
-import { formatWhatsAppDisplay } from "@/lib/whatsapp";
-import { WhatsAppContactButton } from "./whatsapp-contact-button";
 
 export async function UserFooter() {
   const [locale, t, settings] = await Promise.all([
@@ -108,16 +106,6 @@ export async function UserFooter() {
                   {settings.email}
                 </a>
               </li>
-              {settings.whatsappContacts.length > 0 ? (
-                <li className="pt-1">
-                  <WhatsAppContactButton
-                    variant="link"
-                    context={{ type: "general" }}
-                    label={`WhatsApp: ${settings.whatsappContacts.map((c) => `${c.label} (${formatWhatsAppDisplay(c.number)})`).join(" / ")}`}
-                    className="text-xs"
-                  />
-                </li>
-              ) : null}
             </ul>
           </div>
 

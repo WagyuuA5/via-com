@@ -1,24 +1,16 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
-import { Clock, ExternalLink, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { ClientMessagesProvider } from "@/components/providers/client-messages-provider";
-import { Button } from "@/components/ui/button";
+import { Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/features/contact/components/contact-form";
-import { CoverageMapLazy } from "@/features/delivery/components/coverage-map-lazy";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import {
   buildGoogleMapsDirectionsUrl,
-  buildOpenStreetMapUrl,
   formatTelHref,
+  REAL_STORE_PROFILE,
 } from "@/lib/store-profile";
-import {
-  buildContextWhatsAppMessage,
-  buildWaLink,
-  formatWhatsAppDisplay,
-} from "@/lib/whatsapp";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -26,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: isEn ? "Contact Us" : "Hubungi Kami",
     description: isEn
-      ? "Contact Via Computer for corporate laptop rentals, purchases, delivery schedules, or technical support."
-      : "Hubungi tim Via Computer untuk penawaran sewa korporat, pembelian perangkat, pengantaran, atau dukungan teknis.",
+      ? "Contact Via Computer for corporate laptop rentals, purchases, Indonesia-wide delivery coordination, or technical support."
+      : "Hubungi tim Via Computer untuk penawaran sewa korporat, pembelian perangkat, pengantaran seluruh Indonesia, atau dukungan teknis.",
     alternates: buildPageAlternates("/kontak", locale),
   };
 }
@@ -38,73 +30,66 @@ export default async function KontakPage() {
     getPublicSiteSettings(),
   ]);
   const isEn = locale === "en";
-  const waMsg = buildContextWhatsAppMessage(
-    { type: "contact" },
-    isEn ? "en" : "id"
-  );
 
   const officeCoords =
     settings.officeLatitude !== null && settings.officeLongitude !== null
       ? { lat: settings.officeLatitude, lng: settings.officeLongitude }
       : null;
-  const hasCoords = officeCoords !== null;
+
+  // Listing Maps "ViaComputer" (bukan VIA COMPUTER 2); koordinat dipakai hanya bila diisi admin
   const googleMapsUrl = buildGoogleMapsDirectionsUrl(
-    settings.officeAddress,
+    `${REAL_STORE_PROFILE.mapsListingName}, ${settings.officeAddress}`,
     officeCoords
   );
-  const osmUrl = buildOpenStreetMapUrl(settings.officeAddress, officeCoords);
 
   return (
-    <div className="vcom-container py-8 sm:py-12 space-y-10">
+    <div className="vcom-container space-y-10 py-8 sm:py-12">
       <section className="max-w-3xl space-y-2">
+        <p className="vcom-eyebrow">
+          {isEn ? "Contact & Store Location" : "Kontak & Lokasi Toko"}
+        </p>
         <h1 className="vcom-h1 font-bold tracking-tight text-foreground">
           {isEn ? "Contact Via Computer" : "Hubungi Via Computer"}
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-base leading-relaxed text-muted-foreground">
           {isEn
-            ? "Reach our team for corporate rental quotes, B2C orders, Jabodetabek delivery, or technical servicing."
-            : "Tim kami siap membantu kebutuhan sewa korporat, pembelian unit, pengantaran Jabodetabek, dan layanan servis."}
+            ? "Reach our team for corporate rental quotes, B2C orders, nationwide Indonesia delivery coordination, or technical servicing."
+            : "Tim kami siap membantu kebutuhan sewa korporat, pembelian unit, pengantaran ke seluruh Indonesia, dan layanan servis."}
         </p>
       </section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <Card className="border-border/80">
+          <Card className="vcom-elev-1 border-border/80">
             <CardHeader>
               <CardTitle className="text-base">
-                {settings.companyLegalName}
+                {settings.brandName}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-start gap-2.5">
                   <MapPin
                     className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                     aria-hidden="true"
                   />
-                  <span>{settings.officeAddress}</span>
+                  <span className="leading-relaxed">{settings.officeAddress}</span>
                 </div>
-                <div className="flex flex-wrap gap-2 pl-6">
+                <div className="pl-6">
                   <a
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/50"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                   >
-                    <span>{isEn ? "Directions (Google Maps)" : "Petunjuk arah"}</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={osmUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/50"
-                  >
-                    <span>OpenStreetMap</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {isEn ? "Get Directions (Google Maps)" : "Petunjuk arah"}
+                    </span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
+
               <div className="flex items-start gap-2.5">
                 <Clock
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -117,6 +102,7 @@ export default async function KontakPage() {
                   )}
                 </span>
               </div>
+
               <div className="flex items-start gap-2.5">
                 <Mail
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -124,11 +110,12 @@ export default async function KontakPage() {
                 />
                 <a
                   href={`mailto:${settings.email}`}
-                  className="hover:text-primary hover:underline"
+                  className="break-all hover:text-primary hover:underline"
                 >
                   {settings.email}
                 </a>
               </div>
+
               <div className="flex items-start gap-2.5">
                 <Phone
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
@@ -142,51 +129,11 @@ export default async function KontakPage() {
                 </a>
               </div>
 
-              {settings.whatsappContacts.length > 0 ? (
-                <div className="space-y-2.5 border-t border-border pt-3">
-                  <p className="text-xs font-semibold text-foreground">
-                    {isEn ? "WhatsApp Official Contacts" : "Kontak WhatsApp Resmi"}
-                  </p>
-                  {settings.whatsappContacts.map((contact) => {
-                    const href = buildWaLink(contact.number, waMsg);
-                    if (!href) return null;
-                    return (
-                      <Button
-                        key={contact.id}
-                        variant="outline"
-                        size="md"
-                        asChild
-                        className="w-full justify-between"
-                      >
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <MessageCircle
-                              className="h-4 w-4 text-[#15803D]"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              {contact.label}
-                              {contact.role ? ` — ${contact.role}` : ""}
-                            </span>
-                          </span>
-                          <span className="text-xs tabular-nums text-muted-foreground">
-                            {formatWhatsAppDisplay(contact.number)}
-                          </span>
-                        </a>
-                      </Button>
-                    );
-                  })}
-                  <p className="text-xs text-muted-foreground">
-                    {isEn
-                      ? `Replies during business hours (${formatOperatingHours(settings.operatingHoursSchedule, "en")})`
-                      : `Balasan pada jam kerja (${formatOperatingHours(settings.operatingHoursSchedule, "id")})`}
-                  </p>
-                </div>
-              ) : null}
+              <p className="border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+                {isEn
+                  ? "Need fast chat via WhatsApp? Use the floating WhatsApp button at the bottom-right corner to choose Admin 1 or Admin 2."
+                  : "Butuh respon cepat lewat WhatsApp? Gunakan ikon WhatsApp mengambang di pojok kanan bawah untuk memilih Admin 1 atau Admin 2."}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -195,14 +142,6 @@ export default async function KontakPage() {
           <ContactForm />
         </div>
       </div>
-
-      {hasCoords ? (
-        <section aria-label={isEn ? "Office Location Map" : "Peta Lokasi"}>
-          <ClientMessagesProvider namespaces={["delivery"]}>
-            <CoverageMapLazy zones={[]} />
-          </ClientMessagesProvider>
-        </section>
-      ) : null}
     </div>
   );
 }
