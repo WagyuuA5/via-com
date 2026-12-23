@@ -146,7 +146,7 @@ export async function UserFooter() {
 
           {/* Mobile Accordion */}
           <div className="lg:hidden">
-            <Accordion type="multiple" className="w-full">
+            <Accordion type="multiple" idPrefix="footer-nav" className="w-full">
               {columns.map((col) => (
                 <AccordionItem key={col.id} value={col.id}>
                   <AccordionTrigger>{col.title}</AccordionTrigger>

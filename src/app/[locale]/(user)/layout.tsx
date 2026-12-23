@@ -1,11 +1,11 @@
 import "@/styles/motion.css";
-import dynamic from "next/dynamic";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { RouteProgress } from "@/components/motion/route-progress";
 import { getCurrentUserProfile } from "@/features/auth/queries";
 import { CartProvider } from "@/features/cart/components/cart-provider";
+import { AnnouncementBar } from "@/components/user/announcement-bar";
 import { UserBottomNav } from "@/components/user/user-bottom-nav";
 import { UserFooter } from "@/components/user/user-footer";
 import { UserHeader } from "@/components/user/user-header";
@@ -19,10 +19,6 @@ import {
 import { getPublicSiteSettings } from "@/lib/public-settings";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteContent } from "@/lib/site-content";
-
-const AnnouncementBar = dynamic(() =>
-  import("@/components/user/announcement-bar").then((m) => m.AnnouncementBar)
-);
 
 export default async function UserLayout({
   children,
