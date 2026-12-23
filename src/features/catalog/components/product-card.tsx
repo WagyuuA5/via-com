@@ -64,8 +64,8 @@ export function ProductCard({ product, mode }: ProductCardProps) {
           <ProductCardOverlay product={product} mode={mode} />
         </div>
 
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase">
+        <div className="flex min-w-0 items-center justify-between gap-2">
+          <span className="truncate text-xs font-semibold text-muted-foreground uppercase">
             {product.brand}
           </span>
           <StockBadge status={product.stockStatus} />
@@ -87,7 +87,7 @@ export function ProductCard({ product, mode }: ProductCardProps) {
             {specChips.map((chip) => (
               <span
                 key={chip}
-                className="rounded-lg border border-border/80 bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                className="max-w-full truncate rounded-lg border border-border/80 bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
               >
                 {chip}
               </span>

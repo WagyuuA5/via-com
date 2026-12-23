@@ -26,27 +26,40 @@ export function Marquee({
     return null;
   }
 
-  const renderLogo = (item: MarqueeLogoItem, duplicate = false) => {
+  // Ulangi daftar agar track setengahnya selalu cukup lebar (>= 6 kartu) untuk animasi tanpa putus di layar lebar
+  const repeats = Math.max(1, Math.ceil(6 / items.length));
+  const halfTrack: Array<{ item: MarqueeLogoItem; copyIdx: number }> = [];
+  for (let c = 0; c < repeats; c += 1) {
+    for (const item of items) {
+      halfTrack.push({ item, copyIdx: c });
+    }
+  }
+
+  const renderLogo = (
+    item: MarqueeLogoItem,
+    keySuffix: string,
+    isDuplicate: boolean
+  ) => {
     const content = (
-      <div className="flex h-16 min-w-[140px] items-center justify-center rounded-xl border border-border bg-card px-5 py-2.5">
+      <div className="flex h-16 min-w-[152px] items-center justify-center rounded-xl border border-border/80 bg-card px-5 py-2.5 shadow-2xs transition-colors hover:border-primary/30">
         <Image
           src={item.logoUrl}
-          alt={duplicate ? "" : item.name}
+          alt={isDuplicate ? "" : item.name}
           width={120}
           height={40}
-          className="max-h-9 w-auto object-contain opacity-80 transition-opacity hover:opacity-100"
+          className="max-h-9 w-auto object-contain opacity-85 transition-opacity hover:opacity-100"
         />
       </div>
     );
 
-    if (item.url && !duplicate) {
+    if (item.url && !isDuplicate) {
       return (
         <a
-          key={item.id}
+          key={`${item.id}-${keySuffix}`}
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none rounded-xl"
+          className="shrink-0 rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={item.name}
         >
           {content}
@@ -56,8 +69,8 @@ export function Marquee({
 
     return (
       <div
-        key={duplicate ? `${item.id}-dup` : item.id}
-        aria-hidden={duplicate || undefined}
+        key={`${item.id}-${keySuffix}`}
+        aria-hidden={isDuplicate || undefined}
         className="shrink-0"
       >
         {content}
@@ -69,14 +82,21 @@ export function Marquee({
     <div
       role="region"
       aria-label={ariaLabel}
-      className={cn("vcom-marquee relative overflow-hidden py-1", className)}
+      className={cn(
+        "vcom-marquee relative overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]",
+        className
+      )}
     >
       <div className="vcom-marquee-track gap-4">
         <div className="flex shrink-0 items-center gap-4">
-          {items.map((item) => renderLogo(item, false))}
+          {halfTrack.map(({ item, copyIdx }) =>
+            renderLogo(item, `a-${copyIdx}`, copyIdx > 0)
+          )}
         </div>
         <div className="flex shrink-0 items-center gap-4" aria-hidden="true">
-          {items.map((item) => renderLogo(item, true))}
+          {halfTrack.map(({ item, copyIdx }) =>
+            renderLogo(item, `b-${copyIdx}`, true)
+          )}
         </div>
       </div>
     </div>

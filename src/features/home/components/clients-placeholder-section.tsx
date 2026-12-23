@@ -35,6 +35,11 @@ export async function ClientsPlaceholderSection() {
                 </h2>
               </div>
               <Marquee
+                ariaLabel={
+                  locale === "en"
+                    ? "Trusted client logos"
+                    : "Logo klien yang mempercayai Via Computer"
+                }
                 items={clientLogos.map((l) => ({
                   id: l.id,
                   name: l.name,
