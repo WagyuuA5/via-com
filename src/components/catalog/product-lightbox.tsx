@@ -92,26 +92,7 @@ export function ProductLightbox({
     [safeImages.length]
   );
 
-  // Set inert pada #main-content, kunci scroll, kembalikan fokus saat tutup
-  useEffect(() => {
-    const mainEl = document.getElementById("main-content");
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    if (mainEl) mainEl.setAttribute("inert", "");
-
-    // Fokus ke dialog saat terbuka
-    dialogRef.current?.focus();
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      if (mainEl) mainEl.removeAttribute("inert");
-      if (triggerEl && typeof triggerEl.focus === "function") {
-        triggerEl.focus();
-      }
-    };
-  }, [triggerEl]);
-
-  // Transisi masuk FLIP (hanya pada mode gerak normal, bukan reduced/lite/off)
+  // Transisi masuk FLIP + kunci scroll (baca rect SEBELUM mutasi layout untuk hindari reflow)
   useEffect(() => {
     const motionAttr = document.documentElement.getAttribute("data-motion");
     const reduced =
@@ -121,25 +102,43 @@ export function ProductLightbox({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const wrap = imgWrapRef.current;
-    if (!reduced && originRect && wrap) {
-      const targetRect = wrap.getBoundingClientRect();
+    const targetRect = !reduced && originRect && wrap ? wrap.getBoundingClientRect() : null;
+
+    const prevOverflow = document.body.style.overflow;
+    const mainEl = document.getElementById("main-content");
+
+    if (targetRect && originRect && wrap) {
       const delta = computeFlipDelta(originRect, targetRect);
       wrap.style.transition = "none";
       wrap.style.transform = `translate3d(${delta.dx}px, ${delta.dy}px, 0) scale(${delta.scaleX}, ${delta.scaleY})`;
       wrap.style.opacity = "0.6";
       requestAnimationFrame(() => {
+        document.body.style.overflow = "hidden";
+        if (mainEl) mainEl.setAttribute("inert", "");
+        dialogRef.current?.focus({ preventScroll: true });
         requestAnimationFrame(() => {
           wrap.style.transition =
-            "transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out";
+            "transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out";
           wrap.style.transform = "translate3d(0, 0, 0) scale(1)";
           wrap.style.opacity = "1";
           setEntered(true);
         });
       });
     } else {
+      document.body.style.overflow = "hidden";
+      if (mainEl) mainEl.setAttribute("inert", "");
+      dialogRef.current?.focus({ preventScroll: true });
       setEntered(true);
     }
-  }, [originRect]);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      if (mainEl) mainEl.removeAttribute("inert");
+      if (triggerEl && typeof triggerEl.focus === "function") {
+        triggerEl.focus({ preventScroll: true });
+      }
+    };
+  }, [originRect, triggerEl]);
 
   // Preload foto berikutnya
   useEffect(() => {
@@ -267,7 +266,7 @@ export function ProductLightbox({
       aria-label={`${alt} (${index + 1} / ${safeImages.length})`}
       tabIndex={-1}
       className={cn(
-        "fixed inset-0 z-50 flex flex-col bg-slate-950/92 text-white backdrop-blur-sm transition-opacity duration-200 focus:outline-none",
+        "fixed inset-0 z-50 flex flex-col bg-slate-950/94 text-white transition-opacity duration-200 focus:outline-none",
         entered ? "opacity-100" : "opacity-0"
       )}
       onClick={(e) => {

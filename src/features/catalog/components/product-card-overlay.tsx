@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Expand, Eye } from "lucide-react";
@@ -49,6 +49,21 @@ export function ProductCardOverlay({ product, mode }: ProductCardOverlayProps) {
   const [originRect, setOriginRect] = useState<RectLike | null>(null);
   const zoomBtnRef = useRef<HTMLButtonElement | null>(null);
   const quickBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // Prefetch saat idle agar klik pertama di HP (tanpa hover) tetap instan <= 100ms
+  useEffect(() => {
+    if (prefetched) return;
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(() => prefetchOverlays(), { timeout: 1200 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => prefetchOverlays(), 400);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   function openLightbox() {
     const cardMedia = zoomBtnRef.current?.closest("[data-card-media]");
