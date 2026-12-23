@@ -13,7 +13,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **Product Cards, Lightbox & Quick View (Phase 13B)**: Upgraded `ProductCard` to 4:3 with spec chips and non-nested overlay buttons, added zero-dep lazy-loaded FLIP `ProductLightbox` (`lightbox-math.ts`, zoom/pan/swipe/a11y), `ProductQuickView`, product detail Share + Tabs + mobile sticky CTA, and `tests/e2e/lightbox.spec.ts`.
 - **Full Bilingual Content (Phase 13C)**: Added migration `0038_bilingual_content.sql` (`products.name_en`, `products.description_en`, `categories.name_en`, `admin_set_category_name_en`), `19_bilingual_content.sql` (5/5 PASS), admin EN fields with "Salin dari ID", bilingual catalog queries/search, query+hash-preserving `LocaleSwitcher`, and `tests/e2e/language-audit.spec.ts`.
 - **WhatsApp Modes (Part 6)**: Added migration `0039_whatsapp_mode.sql` (`chooser` | `first` | `round_robin`), `selectWhatsAppContact`, and mode selector in `/admin/pengaturan`.
-- **Final Package (Part 7)**: Captured 8 curated WebP screenshots (`docs/screenshots/`, all ≤ 55 kB) and compiled `docs/REPORT_PHASE_13.md` & `docs/pr/PR_PHASE_13.md`.
+- **Final Package (Part 7)**: Captured 8 curated WebP screenshots (`docs/screenshots/`, all ≤ 55 kB) and consolidated all open `PENDING` items into `docs/PRELAUNCH_CHECKLIST.md`.
 
 ### Added & Fixed (Phase 12: Audit Corrections, Real Store Data, Free Stack & Free Gmail Email Relay)
 - **Audit Corrections (Part 1)**: Structured bilingual `operating_hours` (`src/lib/operating-hours.ts`, `/admin/pengaturan`, footer, kontak, pengantaran, servis, JSON-LD) with ID/EN locale-leakage E2E check; Leaflet activation via click/keyboard focus + SSR text alternative; responsive `WizardPageSkeleton` + `min-h-screen` on `<main>` (`CLS <= 0.02` across 360/390/768/1440 px); migration history `0034`–`0034d` in `docs/DATABASE.md`.
@@ -45,7 +45,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Sem
 - **Managed Playwright WebServer**: `playwright.config.ts` + `scripts/playwright-webserver.mjs` start isolated builds with port-availability checks, `reuseExistingServer: false`, and full Windows process-tree teardown (`taskkill /T /F`) on pass or failure.
 - **Dev Diagnostics, Cleanup & Smoke Suite**: added `npm run doctor` (`scripts/dev-doctor.mjs`), `npm run clean` (`scripts/dev-clean.mjs`, guards live port 3000 unless `--force`), `npm run dev:two-host`, and `npm run dev:smoke` (`scripts/dev-smoke.mjs`, cold & warm cache verification for path and two-host modes).
 - **Test Env Consistency**: unified DB test env naming to `DATABASE_URL` and added `npm run check:env-names` (`scripts/check-env-names.mjs`) in CI.
-- **Manual Audit & Documentation**: added auto-generated `docs/ROUTE_INVENTORY.md` (`npm run docs:routes` & CI `npm run check:routes`), `docs/MANUAL_AUDIT.md`, `docs/AUDIT_FINDINGS_TEMPLATE.md`, `docs/DEV.md`, updated `docs/TESTING.md` & `docs/FINAL_AUDIT.md`, and created `docs/pr/PR_PHASE_10D_FIX.md`.
+- **Manual Audit & Documentation**: added auto-generated `docs/ROUTE_INVENTORY.md` (`npm run docs:routes` & CI `npm run check:routes`), `docs/MANUAL_AUDIT.md`, `docs/AUDIT_FINDINGS_TEMPLATE.md`, `docs/DEV.md`, and updated `docs/TESTING.md` & `docs/FINAL_AUDIT.md`.
 
 ## [1.0.0-rc.1] - 2026-12-07
 

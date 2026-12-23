@@ -28,7 +28,7 @@ Seluruh branch fase dibangun secara berurutan dari `feat/phase-0-foundation` hin
 18. `feat/phase-12-real-data-free-stack`
 19. `feat/phase-13-premium-polish`
 
-Setiap fase memiliki ringkasan PR siap tempel di folder `docs/pr/PR_PHASE_*.md` (`PR_PHASE_0.md` sampai `PR_PHASE_13.md`).
+Ringkasan perubahan per fase tercatat di [docs/CHANGELOG.md](CHANGELOG.md) dan seluruh item pra-peluncuran di [docs/PRELAUNCH_CHECKLIST.md](PRELAUNCH_CHECKLIST.md).
 
 ---
 
@@ -36,7 +36,7 @@ Setiap fase memiliki ringkasan PR siap tempel di folder `docs/pr/PR_PHASE_*.md` 
 
 ### Opsi A (Direkomendasikan — Riwayat Per Fase via `--no-ff`)
 
-Menggabungkan setiap branch fase ke `develop` secara berurutan menggunakan `--no-ff` agar setiap fase tercatat sebagai satu merge commit yang jelas (atau buka 1 PR per fase ke `develop` menggunakan templat `docs/pr/PR_PHASE_*.md`):
+Menggabungkan setiap branch fase ke `develop` secara berurutan menggunakan `--no-ff` agar setiap fase tercatat sebagai satu merge commit yang jelas (atau buka 1 PR per fase ke `develop` dengan merujuk [docs/CHANGELOG.md](CHANGELOG.md)):
 
 ```bash
 git fetch origin
@@ -71,8 +71,8 @@ git push origin develop
 
 ### Opsi B (PR Per Fase di GitHub)
 
-1. Buka PR dari `feat/phase-0-foundation` -> `develop` dengan isi dari `docs/pr/PR_PHASE_0.md`, tunggu CI hijau, lalu merge (Create a merge commit).
-2. Ulangi berurutan hingga `feat/phase-10c-release-readiness` -> `develop`.
+1. Buka PR dari `feat/phase-0-foundation` -> `develop` dengan ringkasan dari `docs/CHANGELOG.md`, tunggu CI hijau, lalu merge (Create a merge commit).
+2. Ulangi berurutan hingga `feat/phase-13-premium-polish` -> `develop`.
 
 ---
 
