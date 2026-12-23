@@ -49,10 +49,10 @@ export function MobileFloatingCta({
       <div
         aria-hidden={!visible}
         className={cn(
-          "fixed inset-x-3 bottom-[72px] z-30 transition-[transform,opacity] duration-200 lg:hidden",
+          "fixed inset-x-3 bottom-[72px] z-30 transition-[transform,opacity,visibility] duration-200 lg:hidden",
           visible
-            ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none translate-y-3 opacity-0"
+            ? "visible pointer-events-auto translate-y-0 opacity-100"
+            : "invisible pointer-events-none translate-y-3 opacity-0"
         )}
       >
         <div className="vcom-elev-3 flex items-center gap-2 rounded-2xl border border-border bg-background/95 p-2 backdrop-blur-md">

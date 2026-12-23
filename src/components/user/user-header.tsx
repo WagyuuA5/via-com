@@ -91,7 +91,7 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
             width={1008}
             height={135}
             priority
-            className="h-6 w-auto sm:h-7"
+            className="h-5 max-w-[140px] w-auto object-contain sm:h-7 sm:max-w-none"
           />
         </Link>
 
