@@ -20,7 +20,8 @@ Verifikasi harga terbaru langsung pada halaman resmi masing-masing penyedia sebe
 
 ## 2. Pra-Peluncuran: Supabase Produksi
 
-1. Pastikan seluruh 31 migration (`0001` sampai `0031`) sudah diterapkan ke proyek Supabase produksi.
+1. Pastikan seluruh 39 migration (`0001` sampai `0039`, termasuk `0037_zone_fee_confirmed`, `0038_bilingual_content`, dan `0039_whatsapp_mode`) sudah diterapkan ke proyek Supabase produksi.
+2. Ikuti urutan transisi data nyata pada [docs/GO_LIVE_DATA.md](GO_LIVE_DATA.md): masukkan produk nyata (panduan di [docs/DATA_ENTRY_GUIDE.md](DATA_ENTRY_GUIDE.md)), konfirmasi biaya ongkir zona di `/admin/pengantaran`, lalu jalankan purge demo dry-run → konfirmasi.
 2. Verifikasi **Supabase Advisors** (`Security` dan `Performance`): 0 temuan `ERROR` / `CRITICAL`.
 3. Set secrets Edge Functions (`send-emails` dan `admin-user-actions`):
    - `RESEND_API_KEY`, `EMAIL_CRON_SECRET` (`openssl rand -hex 32`), `EMAIL_FROM`, `SITE_URL=https://v-com.id`.

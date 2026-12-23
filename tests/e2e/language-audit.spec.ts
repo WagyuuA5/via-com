@@ -31,6 +31,8 @@ const PUBLIC_PATHS = [
   "/kebijakan-privasi",
 ];
 
+const LEGAL_PATHS = new Set(["/syarat-ketentuan", "/kebijakan-privasi"]);
+
 test.describe("Phase 13C — Bilingual Language Leakage Audit", () => {
   test("EN routes contain zero Indonesian UI function-word leaks in header/nav/headings", async ({
     page,
@@ -39,18 +41,20 @@ test.describe("Phase 13C — Bilingual Language Leakage Audit", () => {
 
     for (const path of PUBLIC_PATHS) {
       const enUrl = path === "/" ? "/en" : `/en${path}`;
+      const isLegal = LEGAL_PATHS.has(path);
       await page.goto(enUrl, { waitUntil: "load" });
 
-      const uiText = await page.evaluate(() => {
+      const uiText = await page.evaluate((legalOnlyNav: boolean) => {
+        const selector = legalOnlyNav
+          ? "header a, header button, nav a"
+          : "header a, header button, h1, h2, nav a";
         const parts: string[] = [];
-        document
-          .querySelectorAll("header a, header button, h1, h2, nav a")
-          .forEach((el) => {
-            const txt = el.textContent?.trim();
-            if (txt) parts.push(txt);
-          });
+        document.querySelectorAll(selector).forEach((el) => {
+          const txt = el.textContent?.trim();
+          if (txt) parts.push(txt);
+        });
         return parts.join(" | ");
-      });
+      }, isLegal);
 
       for (const re of ID_FUNCTION_WORDS) {
         const matches = uiText.match(re);

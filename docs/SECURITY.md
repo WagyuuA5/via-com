@@ -88,7 +88,7 @@ Lakukan langkah berikut di **Supabase Dashboard → Project `v-com-id` (`xxygmro
 ## Inventaris Fungsi `SECURITY DEFINER` & Penjelasan Advisors
 
 Dihasilkan otomatis dari `supabase/migrations/*.sql` oleh `node scripts/list-definer-functions.mjs --write`.
-Total fungsi non-trigger `SECURITY DEFINER`: **77** (**2** dapat dipanggil `anon`, **65** khusus `authenticated`, **10** khusus `service_role`/internal).
+Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon`, **67** khusus `authenticated`, **10** khusus `service_role`/internal).
 
 ### Penjelasan WARN Supabase Security Advisor
 
@@ -109,6 +109,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **77** (**2** dapat dipanggil `anon
 | `admin_archive_faq` | authenticated, service_role | Operasi admin: archive faq | search_path='', is_admin() |
 | `admin_archive_testimonial` | authenticated, service_role | Operasi admin: archive testimonial | search_path='', is_admin() |
 | `admin_cancel_order` | authenticated, service_role | Operasi admin: cancel order | search_path='', is_admin(), auth.uid() |
+| `admin_confirm_city_zone_fees` | authenticated, service_role | Operasi admin: confirm city zone fees | search_path='', is_admin() |
 | `admin_confirm_delivery` | authenticated, service_role | Operasi admin: confirm delivery | search_path='', is_admin(), auth.uid() |
 | `admin_delete_category` | authenticated, service_role | Operasi admin: delete category | search_path='', is_admin() |
 | `admin_delete_product` | authenticated, service_role | Operasi admin: delete product | search_path='', is_admin() |
@@ -130,6 +131,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **77** (**2** dapat dipanggil `anon
 | `admin_report_timeseries` | authenticated, service_role | Operasi admin: report timeseries | search_path='', is_admin() |
 | `admin_report_top_products` | authenticated, service_role | Operasi admin: report top products | search_path='', is_admin() |
 | `admin_retry_email` | authenticated, service_role | Operasi admin: retry email | search_path='', is_admin() |
+| `admin_set_category_name_en` | authenticated, service_role | Operasi admin: set category name en | search_path='', is_admin() |
 | `admin_set_message_status` | authenticated, service_role | Operasi admin: set message status | search_path='', is_admin() |
 | `admin_set_product_featured` | authenticated, service_role | Operasi admin: set product featured | search_path='', is_admin() |
 | `admin_set_rfq_status` | authenticated, service_role | Operasi admin: set rfq status | search_path='', is_admin() |

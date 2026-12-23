@@ -1,16 +1,16 @@
 # Final Release Audit (`docs/FINAL_AUDIT.md`)
 
-Audit tanggal: **2026-12-15** | Branch: `feat/phase-12-real-data-free-stack` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
+Audit tanggal: **2026-12-23** | Branch: `feat/phase-13-premium-polish` | Proyek Supabase uji: `v-com-id` (`xxygmrowmxiutzynbojl`).
 
 ---
 
-## 1. Ringkasan Status Keterlacakan (32 Item)
+## 1. Ringkasan Status Keterlacakan (38 Item)
 
-- **Selesai**: **22**
+- **Selesai**: **28**
 - **Sebagian**: **4**
 - **PENDING**: **5**
 - **Ditunda (Tidak Diimplementasikan)**: **1**
-- **Total**: **32** (`22 + 4 + 5 + 1 = 32`)
+- **Total**: **38** (`28 + 4 + 5 + 1 = 38`)
 
 ---
 
@@ -50,6 +50,12 @@ Audit tanggal: **2026-12-15** | Branch: `feat/phase-12-real-data-free-stack` | P
 | 30 | Data toko nyata, LocalBusiness JSON-LD & peta gratis | `src/lib/store-profile.ts`, `0035_seed_company_profile.sql`, `office-coord-picker.tsx`, `real-store-data.spec.ts` | Vitest 3/3 PASS, E2E `real-store-data` 1/1 PASS (0 placeholder lama, `tel:`/`mailto:` & tautan Google Maps/OSM valid) | **Selesai** |
 | 31 | Mode gratis, `ALLOW_ADMIN_PATH_IN_PRODUCTION` & pagar biaya CI | `docs/FREE_STACK.md`, `scripts/check-free-stack.mjs`, `free-stack.test.ts`, `ci.yml` | `check:free-stack` PASS (24 deps, 18 devDeps, 11 env, 0 pelanggaran), Vitest 3/3 PASS | **Selesai** |
 | 32 | Email transaksional gratis (`gmail_script`), prioritas & batas harian | `supabase/functions/send-emails/*`, `docs/email/apps-script/*`, `0036_email_priority_cap.sql`, `17_email_cap.sql`, `/admin/email` | Vitest `email-relay` 4/4 PASS, RLS `17_email_cap.sql` 8/8 PASS, `plpgsql_check` 0 error; pemasangan Apps Script & SMTP Auth PENDING pemilik | **Selesai** |
+| 33 | Koreksi audit Fase 12 (404 favicon, hidrasi, inventaris SECURITY DEFINER) | `public/favicon.ico`, `user-header.tsx`, `scripts/list-definer-functions.mjs`, `docs/SECURITY.md` | Crawl 27 rute 3/3 hijau (0 error 404/hidrasi), 79 fungsi `SECURITY DEFINER` terdokumentasi | **Selesai** |
+| 34 | Transisi data nyata (`fee_confirmed`, `FORCE_EMPTY_DATA`, panduan go-live) | `0037_zone_fee_confirmed.sql`, `18_zone_fee_confirmed.sql`, `empty-data-hook.ts`, `GO_LIVE_DATA.md`, `DATA_ENTRY_GUIDE.md` | RLS `18` 6/6 PASS, Vitest 2/2 PASS, dry-run purge tercatat (tanpa hapus data) | **Selesai** |
+| 35 | Unggahan siap produksi (batas 4 MB, Canvas kompresor, `sharp` hapus EXIF/GPS) | `next.config.ts`, `src/lib/upload/*`, `upload.test.ts` | Integrasi `sharp` 3/3 PASS (EXIF/GPS terhapus, spoof ditolak, `blurDataURL` < 600 B) | **Selesai** |
+| 36 | Tampilan Premium 13A & Kartu 4:3 + Lightbox FLIP + Quick View 13B | `tokens.css`, `hero-section.tsx`, `services-section.tsx`, `product-card.tsx`, `product-lightbox.tsx`, `product-quick-view.tsx` | Vitest 5/5 PASS, E2E `lightbox` 4/4 PASS (3 viewport + axe + no-JS), `motion-budget` CLS `0.0000`, `/admin` tetap `107 kB` | **Selesai** |
+| 37 | Dwibahasa lengkap 13C (`name_en`/`description_en`, audit bahasa) | `0038_bilingual_content.sql`, `19_bilingual_content.sql`, `locale-switcher.tsx`, `language-audit.spec.ts` | RLS `19` 5/5 PASS, `check:rpc` 70/70, `i18n:check` 648 kunci, E2E `language-audit` 3/3 PASS | **Selesai** |
+| 38 | Mode WhatsApp (`chooser` / `first` / `round_robin`) & paket publik | `0039_whatsapp_mode.sql`, `src/lib/whatsapp.ts`, `whatsapp-contacts-settings.tsx`, `docs/screenshots/*`, `REPORT_PHASE_13.md` | Vitest 7/7 PASS, DB live 3/3 PASS, 8 WebP kurasi ≤ 55 kB | **Selesai** |
 
 ---
 
