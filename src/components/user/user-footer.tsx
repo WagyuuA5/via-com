@@ -1,6 +1,6 @@
 import { Link } from "@/lib/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Laptop, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -66,12 +66,12 @@ export async function UserFooter() {
           <div className="space-y-4 lg:col-span-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-foreground"
+              className="inline-flex items-center text-lg font-extrabold tracking-tight text-foreground sm:text-xl"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Laptop className="h-5 w-5" aria-hidden="true" />
+              <span className="bg-gradient-to-r from-primary to-sky-600 bg-clip-text text-transparent">
+                Via
               </span>
-              <span>{t("common.brand")}</span>
+              <span className="ml-1 text-foreground">Computer</span>
             </Link>
             <p className="vcom-prose text-sm leading-relaxed text-muted-foreground">
               {t("common.tagline")}

@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: locale === "en" ? "Terms & Conditions" : "Syarat & Ketentuan",
     description:
       locale === "en"
-        ? "General terms and conditions for using V-com services, purchases, rentals, and repairs."
-        : "Syarat dan ketentuan umum penggunaan layanan, pembelian, penyewaan, dan servis di V-com.",
+        ? "General terms and conditions for using Via Computer services, purchases, rentals, and repairs."
+        : "Syarat dan ketentuan umum penggunaan layanan, pembelian, penyewaan, dan servis di Via Computer.",
     alternates: buildPageAlternates("/syarat-ketentuan", locale),
   };
 }
@@ -24,12 +24,12 @@ export default async function SyaratKetentuanPage() {
   return (
     <LegalDocumentLayout
       title="Syarat & Ketentuan Umum"
-      subtitle={`Ketentuan ini mengatur penggunaan situs web dan layanan ${c.companyLegalName} ("V-com") untuk penyewaan perangkat korporat, pembelian perangkat IT, pengantaran, serta layanan servis dan garansi.`}
+      subtitle={`Ketentuan ini mengatur penggunaan situs web dan layanan ${c.companyLegalName} ("Via Computer") untuk penyewaan perangkat korporat, pembelian perangkat IT, pengantaran, serta layanan servis dan garansi.`}
       sections={[
         {
           heading: "1. Cakupan & Definisi",
           paragraphs: [
-            `"Pengguna" berarti setiap individu atau badan hukum yang mengakses situs web atau membuat akun di V-com. "Layanan" mencakup pengajuan penawaran sewa korporat (RFQ), pembelian unit B2C, pengantaran Jabodetabek, pengecekan/klaim garansi, dan tiket servis.`,
+            `"Pengguna" berarti setiap individu atau badan hukum yang mengakses situs web atau membuat akun di Via Computer. "Layanan" mencakup pengajuan penawaran sewa korporat (RFQ), pembelian unit B2C, pengantaran Jabodetabek, pengecekan/klaim garansi, dan tiket servis.`,
           ],
         },
         {
@@ -54,13 +54,13 @@ export default async function SyaratKetentuanPage() {
         {
           heading: "5. Keadaan Kahar (Force Majeure)",
           paragraphs: [
-            "V-com tidak bertanggung jawab atas keterlambatan atau kegagalan pemenuhan kewajiban yang disebabkan oleh peristiwa di luar kendali wajar (bencana alam, gangguan jaringan nasional, pembatasan pemerintah, atau keadaan kahar lainnya).",
+            "Via Computer tidak bertanggung jawab atas keterlambatan atau kegagalan pemenuhan kewajiban yang disebabkan oleh peristiwa di luar kendali wajar (bencana alam, gangguan jaringan nasional, pembatasan pemerintah, atau keadaan kahar lainnya).",
           ],
         },
         {
           heading: "6. Data Pribadi, Perubahan Kebijakan & Hukum Berlaku",
           paragraphs: [
-            "Pemrosesan data pribadi diatur dalam Kebijakan Privasi V-com. V-com dapat memperbarui syarat ini sewaktu-waktu dengan mencantumkan tanggal pembaruan terbaru.",
+            "Pemrosesan data pribadi diatur dalam Kebijakan Privasi Via Computer. Via Computer dapat memperbarui syarat ini sewaktu-waktu dengan mencantumkan tanggal pembaruan terbaru.",
             `Syarat dan ketentuan ini tunduk pada ${c.legalConfig.governingLaw}.`,
           ],
         },

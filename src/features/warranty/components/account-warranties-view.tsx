@@ -142,7 +142,7 @@ export function AccountWarrantiesView({ warranties }: Props) {
                       {w.serialNumber}
                     </p>
                     <p className="text-sm font-semibold text-foreground">
-                      {w.productName ?? "Perangkat V-com"}
+                      {w.productName ?? "Perangkat Via Computer"}
                     </p>
                     {w.productBrand ? (
                       <p className="text-xs text-muted-foreground">

@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: t("seoTitle"),
       description: t("seoDescription"),
       type: "website",
-      siteName: "V-com",
+      siteName: "Via Computer",
       url: env.appUrl,
     },
   };

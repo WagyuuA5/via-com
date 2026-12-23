@@ -29,11 +29,11 @@ import { SITE_CONFIG } from "@/lib/site-config";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Servis Laptop & PC Jabodetabek — Diagnosis & Perbaikan | V-com",
+  title: "Servis Laptop & PC Jabodetabek — Diagnosis & Perbaikan | Via Computer",
   description:
-    "Layanan servis laptop dan PC oleh teknisi internal V-com untuk diagnosis, perbaikan hardware, dan penggantian komponen di wilayah Jabodetabek.",
+    "Layanan servis laptop dan PC oleh teknisi internal Via Computer untuk diagnosis, perbaikan hardware, dan penggantian komponen di wilayah Jabodetabek.",
   openGraph: {
-    title: "Servis Laptop & PC | V-com",
+    title: "Servis Laptop & PC | Via Computer",
     description:
       "Buat tiket servis online, pantau progres perbaikan dari akun Anda, dan pilih antar sendiri atau jemput Jabodetabek.",
     url: `${env.appUrl}/servis`,

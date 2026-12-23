@@ -65,7 +65,7 @@ export default async function AdminServiceReceiptPrintPage({
         </div>
         <div>
           <div className="h-16 border-b border-slate-400" />
-          <p className="mt-2 font-medium">Penerima / Teknisi V-com</p>
+          <p className="mt-2 font-medium">Penerima / Teknisi Via Computer</p>
         </div>
       </div>
     </div>

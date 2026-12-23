@@ -118,7 +118,7 @@ export function ProductDetailTabs({
                 className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>V-com Warranty</span>
+                <span>Via Computer Warranty</span>
               </Link>
             </div>
           </div>

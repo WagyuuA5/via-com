@@ -10,7 +10,7 @@ describe("Contact message schema", () => {
         phone: "081234567890",
         company: "PT Contoh Maju",
         subject: "Pertanyaan Sewa 20 Laptop",
-        message: "Halo tim V-com, kami ingin berdiskusi mengenai sewa 20 laptop untuk proyek 6 bulan.",
+        message: "Halo tim Via Computer, kami ingin berdiskusi mengenai sewa 20 laptop untuk proyek 6 bulan.",
         startedAt: Date.now() - 5000,
       }).success
     ).toBe(true);

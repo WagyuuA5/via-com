@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const isEn = locale === "en";
   return {
-    title: isEn ? "About V-com" : "Tentang V-com",
+    title: isEn ? "About Via Computer" : "Tentang Via Computer",
     description: isEn
       ? "Corporate laptop & PC rental, B2C device sales, Jabodetabek delivery, and in-house technical support."
       : "Solusi penyewaan laptop & PC korporat, penjualan perangkat IT, pengantaran Jabodetabek, dan layanan servis internal.",
@@ -39,8 +39,8 @@ export default async function TentangPage() {
           </h1>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
             {isEn
-              ? "V-com helps companies scale their teams smoothly with corporate laptop and workstation rentals, backed by direct purchase options, Jabodetabek fleet delivery, and in-house servicing."
-              : "V-com membantu perusahaan menyediakan perangkat kerja secara cepat melalui penyewaan laptop dan workstation korporat, dilengkapi opsi pembelian langsung, pengantaran armada Jabodetabek, dan layanan servis internal."}
+              ? "Via Computer helps companies scale their teams smoothly with corporate laptop and workstation rentals, backed by direct purchase options, Jabodetabek fleet delivery, and in-house servicing."
+              : "Via Computer membantu perusahaan menyediakan perangkat kerja secara cepat melalui penyewaan laptop dan workstation korporat, dilengkapi opsi pembelian langsung, pengantaran armada Jabodetabek, dan layanan servis internal."}
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Button variant="primary" size="lg" asChild>

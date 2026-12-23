@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
   } else {
     const resendApiKey = (Deno.env.get("RESEND_API_KEY") ?? "").trim();
     const emailFrom = (
-      Deno.env.get("EMAIL_FROM") ?? "V-com <notifikasi@v-com.id>"
+      Deno.env.get("EMAIL_FROM") ?? "Via Computer <notifikasi@v-com.id>"
     ).trim();
     if (!resendApiKey) {
       return new Response(

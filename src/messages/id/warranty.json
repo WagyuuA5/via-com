@@ -1,7 +1,7 @@
 {
   "pageTitle": "Cek Garansi Perangkat",
   "pageSubtitle": "Periksa masa berlaku garansi perangkat Anda menggunakan nomor seri (Serial Number) yang tertera pada unit atau dokumen serah terima.",
-  "badge": "Verifikasi Garansi V-com",
+  "badge": "Verifikasi Garansi Via Computer",
   "formTitle": "Masukkan Nomor Seri Perangkat",
   "serialLabel": "Nomor Seri (Serial Number)",
   "serialPlaceholder": "Contoh: DEMO-SN-1001",
@@ -23,7 +23,7 @@
   "exclusionHeading": "Yang Tidak Termasuk Garansi",
   "termsLinkText": "Baca selengkapnya di Syarat & Ketentuan",
   "accountTitle": "Garansi Saya",
-  "accountSubtitle": "Kelola garansi perangkat yang terhubung dengan akun V-com Anda.",
+  "accountSubtitle": "Kelola garansi perangkat yang terhubung dengan akun Via Computer Anda.",
   "linkFormTitle": "Tautkan Garansi dari Pesanan",
   "linkFormSubtitle": "Masukkan nomor seri unit dan nomor pesanan yang sudah berstatus selesai diantar untuk menautkan garansi ke akun Anda.",
   "orderNumberLabel": "Nomor Pesanan",

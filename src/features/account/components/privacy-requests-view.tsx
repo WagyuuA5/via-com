@@ -121,7 +121,7 @@ export function PrivacyRequestsView({
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     Ajukan peninjauan penghapusan akun & data pribadi Anda oleh
-                    tim V-com.
+                    tim Via Computer.
                   </p>
                 </div>
               </button>

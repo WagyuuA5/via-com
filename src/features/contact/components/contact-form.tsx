@@ -58,7 +58,7 @@ export function ContactForm() {
     <Card className="border-border/80 shadow-xs">
       <CardHeader>
         <CardTitle className="text-lg">
-          {isEn ? "Send Us a Message" : "Kirim Pesan ke Tim V-com"}
+          {isEn ? "Send Us a Message" : "Kirim Pesan ke Tim Via Computer"}
         </CardTitle>
       </CardHeader>
       <CardContent>

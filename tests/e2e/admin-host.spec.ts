@@ -32,7 +32,7 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
     expect(home.status()).toBe(200);
     const homeHtml = await home.text();
     expect(homeHtml).not.toContain("admin.localhost");
-    expect(homeHtml).not.toContain("Buka V-com Admin");
+    expect(homeHtml).not.toContain("Buka Via Computer Admin");
 
     const health = await request.get(`${PUBLIC_URL}/api/health`);
     expect(health.status()).toBe(200);
@@ -99,7 +99,7 @@ test.describe("10D-F.3 Two-Host Separation E2E (localhost & admin.localhost)", (
       waitUntil: "domcontentloaded",
     });
     expect(res?.status()).toBe(200);
-    await expect(page.getByText("V-com Admin", { exact: true })).toBeVisible();
+    await expect(page.getByText("Via Computer Admin", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Masuk Admin" })).toBeVisible();
     await expect(page.getByRole("link", { name: /daftar|register/i })).toHaveCount(0);
 

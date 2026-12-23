@@ -33,13 +33,13 @@ import { SITE_CONFIG } from "@/lib/site-config";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Pengantaran Jabodetabek — Peta Jangkauan, Ongkir & Jadwal | V-com",
+  title: "Pengantaran Jabodetabek — Peta Jangkauan, Ongkir & Jadwal | Via Computer",
   description:
-    "Cek jangkauan pengantaran armada internal V-com untuk sewa korporat dan pembelian laptop/PC di wilayah Jabodetabek, lengkap dengan peta, estimasi ongkir, dan jadwal kirim.",
+    "Cek jangkauan pengantaran armada internal Via Computer untuk sewa korporat dan pembelian laptop/PC di wilayah Jabodetabek, lengkap dengan peta, estimasi ongkir, dan jadwal kirim.",
   openGraph: {
-    title: "Pengantaran Jabodetabek | V-com",
+    title: "Pengantaran Jabodetabek | Via Computer",
     description:
-      "Cek jangkauan pengantaran, estimasi ongkos kirim, dan preferensi jadwal kirim V-com untuk wilayah Jabodetabek.",
+      "Cek jangkauan pengantaran, estimasi ongkos kirim, dan preferensi jadwal kirim Via Computer untuk wilayah Jabodetabek.",
     url: `${env.appUrl}/pengantaran`,
     type: "website",
   },
@@ -66,7 +66,7 @@ export default async function PengantaranPage() {
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
-    name: "Pengantaran Laptop & PC Jabodetabek V-com",
+    name: "Pengantaran Laptop & PC Jabodetabek Via Computer",
     serviceType: "IT Equipment Delivery",
     provider: {
       "@type": "Organization",
@@ -286,7 +286,7 @@ export default async function PengantaranPage() {
             Butuh konfirmasi jadwal atau pengiriman khusus korporat?
           </h2>
           <p className="text-sm text-muted-foreground">
-            Tim logistik V-com siap membantu penjadwalan pengiriman multi-unit di
+            Tim logistik Via Computer siap membantu penjadwalan pengiriman multi-unit di
             Jabodetabek maupun proyek luar kota.
           </p>
         </div>

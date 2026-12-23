@@ -1,6 +1,6 @@
 export const BRAND = {
-  userName: "V-com",
-  adminName: "V-com Admin",
+  userName: "Via Computer",
+  adminName: "Via Computer Admin",
   domain: "v-com.id",
 } as const;
 

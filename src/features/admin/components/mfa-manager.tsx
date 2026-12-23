@@ -62,7 +62,7 @@ export function MfaSecurityManager({
       const supabase = createClient();
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: "V-com Admin Authenticator",
+        friendlyName: "Via Computer Admin Authenticator",
       });
       if (error || !data) {
         setFeedback({

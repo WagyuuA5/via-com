@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "V-com Admin",
+  title: "Via Computer Admin",
   robots: { index: false, follow: false },
 };
 
@@ -20,7 +20,7 @@ export default function AdminAuthLayout({
           </span>
           <div>
             <p className="text-base font-bold tracking-tight text-foreground">
-              V-com Admin
+              Via Computer Admin
             </p>
             <p className="text-xs text-muted-foreground">
               Portal operasional internal (khusus staf terverifikasi)

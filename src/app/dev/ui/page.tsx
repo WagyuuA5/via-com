@@ -47,7 +47,7 @@ export default function DevUiShowcasePage() {
       <header className="space-y-2">
         <Badge>Internal · Development Only</Badge>
         <h1 className="vcom-h1 font-bold text-foreground">
-          V-com Design System (/dev/ui)
+          Via Computer Design System (/dev/ui)
         </h1>
         <p className="vcom-prose text-sm text-muted-foreground">
           Referensi komponen UI, token warna, tipografi Plus Jakarta Sans, dan
@@ -149,7 +149,7 @@ export default function DevUiShowcasePage() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-muted-foreground">
-                Kartu standar V-com dengan sudut rounded-2xl dan border tipis.
+                Kartu standar Via Computer dengan sudut rounded-2xl dan border tipis.
               </p>
             </CardContent>
             <CardFooter className="gap-2">
@@ -191,7 +191,7 @@ export default function DevUiShowcasePage() {
               </SheetTrigger>
               <SheetContent>
                 <SheetHeader>
-                  <SheetTitle>Menu Mobile V-com</SheetTitle>
+                  <SheetTitle>Menu Mobile Via Computer</SheetTitle>
                   <SheetDescription>
                     Contoh panel samping responsif.
                   </SheetDescription>

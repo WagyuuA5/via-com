@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-// PLACEHOLDER: ganti dengan favicon/ikon final merek V-com sebelum peluncuran
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
@@ -14,15 +13,16 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#2563EB",
+          background: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0284C7 100%)",
           color: "#FFFFFF",
           borderRadius: 8,
-          fontSize: 20,
+          fontSize: 15,
           fontWeight: 800,
+          letterSpacing: "-0.04em",
           fontFamily: "sans-serif",
         }}
       >
-        V
+        VC
       </div>
     ),
     size

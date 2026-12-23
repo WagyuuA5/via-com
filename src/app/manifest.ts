@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-// PLACEHOLDER: ganti ikon manifest dengan aset final merek V-com sebelum peluncuran
+// PLACEHOLDER: ganti ikon manifest dengan aset final merek Via Computer sebelum peluncuran
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "V-com — Sewa & Jual Laptop Korporat",
-    short_name: "V-com",
+    name: "Via Computer — Sewa & Jual Laptop Korporat",
+    short_name: "Via Computer",
     description:
       "Solusi sewa laptop & PC korporat, penjualan perangkat IT, pengantaran Jabodetabek, dan layanan servis.",
     start_url: "/",

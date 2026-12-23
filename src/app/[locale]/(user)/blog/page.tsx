@@ -50,7 +50,7 @@ export default async function BlogListPage({
       <section className="max-w-3xl space-y-2">
         <Badge variant="secondary" className="gap-1.5">
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>V-com Journal</span>
+          <span>Via Computer Journal</span>
         </Badge>
         <h1 className="vcom-h1 font-bold tracking-tight text-foreground">
           {isEn ? "Blog & IT Guides" : "Blog & Panduan Perangkat IT"}

@@ -9,7 +9,7 @@ export type OfficeCoordinates = {
 };
 
 export const REAL_STORE_PROFILE = {
-  brandName: "V-com",
+  brandName: "Via Computer",
   email: "viacomputertangerang@gmail.com",
   phoneDisplay: "+62 857-1111-7108",
   phoneDigits: "6285711117108",

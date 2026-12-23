@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import {
   ChevronDown,
   FileText,
-  Laptop,
   Menu,
   ShieldCheck,
   Truck,
@@ -82,12 +81,12 @@ export function UserHeader({ isAuthenticated }: UserHeaderProps) {
       <div className="vcom-container flex h-16 items-center justify-between gap-3">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex shrink-0 items-center rounded-lg text-lg font-extrabold tracking-tight text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:text-xl"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-sky-600 text-primary-foreground shadow-xs">
-            <Laptop className="h-5 w-5" aria-hidden="true" />
+          <span className="bg-gradient-to-r from-primary to-sky-600 bg-clip-text text-transparent">
+            Via
           </span>
-          <span>{t("common.brand")}</span>
+          <span className="ml-1 text-foreground">Computer</span>
         </Link>
 
         <nav

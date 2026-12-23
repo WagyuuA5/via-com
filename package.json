@@ -26,6 +26,7 @@
     "check:env-names": "node scripts/check-env-names.mjs",
     "check:free-stack": "node scripts/check-free-stack.mjs",
     "check:routes": "node scripts/generate-route-inventory.mjs --check",
+    "check:brand": "node scripts/check-brand.mjs",
     "docs:routes": "node scripts/generate-route-inventory.mjs",
     "type-check": "tsc --noEmit",
     "test": "vitest run",

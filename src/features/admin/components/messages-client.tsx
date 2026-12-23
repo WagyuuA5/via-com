@@ -69,7 +69,7 @@ export function MessagesClient({ rows }: { rows: MessageRow[] }) {
                 const waClean = (m.phone ?? "").replace(/\D/g, "");
                 const waUrl = waClean
                   ? `https://wa.me/${waClean.startsWith("0") ? `62${waClean.slice(1)}` : waClean}?text=${encodeURIComponent(
-                      `Halo ${m.name}, terima kasih telah menghubungi V-com terkait "${m.subject}".`,
+                      `Halo ${m.name}, terima kasih telah menghubungi Via Computer terkait "${m.subject}".`,
                     )}`
                   : null;
                 return (

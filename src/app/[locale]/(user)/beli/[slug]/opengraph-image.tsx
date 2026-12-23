@@ -12,7 +12,7 @@ export default async function SaleProductOgImage({
   const { slug } = await params;
   const product = await getProductDetailBySlug("buy", slug);
   const title = product?.name ?? "Jual Laptop & PC Bisnis";
-  const brand = product?.brand ?? "V-com";
+  const brand = product?.brand ?? "Via Computer";
 
   return new ImageResponse(
     (
@@ -30,7 +30,7 @@ export default async function SaleProductOgImage({
         }}
       >
         <div style={{ fontSize: 26, fontWeight: 700, color: "#A7F3D0" }}>
-          V-com · Beli Perangkat · {brand}
+          Via Computer · Beli Perangkat · {brand}
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.2 }}>
           {title}

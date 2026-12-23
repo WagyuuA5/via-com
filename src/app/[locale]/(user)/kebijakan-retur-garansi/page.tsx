@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
         : "Kebijakan Retur & Garansi",
     description:
       locale === "en"
-        ? "Return policy and warranty coverage details for devices purchased from V-com."
-        : "Kebijakan pengembalian unit dan cakupan garansi pembelian perangkat di V-com.",
+        ? "Return policy and warranty coverage details for devices purchased from Via Computer."
+        : "Kebijakan pengembalian unit dan cakupan garansi pembelian perangkat di Via Computer.",
     alternates: buildPageAlternates("/kebijakan-retur-garansi", locale),
   };
 }
@@ -27,7 +27,7 @@ export default async function KebijakanReturGaransiPage() {
   return (
     <LegalDocumentLayout
       title="Kebijakan Retur & Garansi"
-      subtitle="Ketentuan pengembalian unit cacat pabrik dan cakupan layanan garansi perangkat V-com."
+      subtitle="Ketentuan pengembalian unit cacat pabrik dan cakupan layanan garansi perangkat Via Computer."
       sections={[
         {
           heading: "1. Kebijakan Retur Pembelian B2C",
@@ -53,7 +53,7 @@ export default async function KebijakanReturGaransiPage() {
         {
           heading: "5. Prosedur Klaim Garansi",
           paragraphs: [
-            "Masuk ke akun V-com, buka menu Garansi Saya (/akun/garansi), pilih garansi aktif, lalu klik Ajukan Klaim untuk membuat tiket servis bertipe klaim garansi. Progres penanganan dapat dipantau langsung di /akun/servis.",
+            "Masuk ke akun Via Computer, buka menu Garansi Saya (/akun/garansi), pilih garansi aktif, lalu klik Ajukan Klaim untuk membuat tiket servis bertipe klaim garansi. Progres penanganan dapat dipantau langsung di /akun/servis.",
           ],
         },
       ]}

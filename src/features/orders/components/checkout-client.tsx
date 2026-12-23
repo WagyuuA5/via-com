@@ -311,7 +311,7 @@ export function CheckoutClient({
                   variant="outline"
                   size="sm"
                   context={{ type: "delivery", location: "luar Jabodetabek" }}
-                  customMessage="Halo tim V-com, saya ingin membeli laptop untuk pengiriman di luar area Jabodetabek."
+                  customMessage="Halo tim Via Computer, saya ingin membeli laptop untuk pengiriman di luar area Jabodetabek."
                   label={t("contactWaBtn")}
                 />
               </div>

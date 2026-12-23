@@ -424,7 +424,7 @@ export function Settings9bSections({ settings, isPending, onSave }: Props) {
             <Label htmlFor="comm-legal">Nama Penjual (Invoice / Penawaran)</Label>
             <Input
               id="comm-legal"
-              placeholder="PT V-com Solusi Teknologi"
+              placeholder="Via Computer"
               value={sellerLegalName}
               onChange={(e) => setSellerLegalName(e.target.value)}
             />

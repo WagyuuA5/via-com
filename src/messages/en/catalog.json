@@ -37,7 +37,7 @@
   "viewDetail": "View Details",
   "requestQuoteUnit": "Request Quote for This Unit",
   "askWhatsapp": "Inquire via WhatsApp",
-  "waProductPrefill": "Hello V-com team, I am interested in buying {name} ({url}). Is it available?",
+  "waProductPrefill": "Hello Via Computer team, I am interested in buying {name} ({url}). Is it available?",
   "specsTitle": "Technical Specifications",
   "specLabels": {
     "cpu": "Processor",
@@ -74,5 +74,5 @@
   "tabSpecs": "Specifications",
   "tabDescription": "Description",
   "tabDeliveryWarranty": "Delivery & Warranty",
-  "deliveryWarrantySummary": "Dedicated Jabodetabek delivery with handover inspection, backed by official V-com warranty and technician support."
+  "deliveryWarrantySummary": "Dedicated Jabodetabek delivery with handover inspection, backed by official Via Computer warranty and technician support."
 }

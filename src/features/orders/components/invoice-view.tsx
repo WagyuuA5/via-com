@@ -52,7 +52,7 @@ export function InvoiceView({
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
             <p className="text-xl font-bold tracking-tight text-blue-600">
-              V-com
+              Via Computer
             </p>
             <p className="text-sm font-semibold">{sellerInfo.legalName}</p>
             <p className="text-xs text-slate-600">{sellerInfo.address}</p>

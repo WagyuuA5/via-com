@@ -26,8 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: isEn ? "Contact Us" : "Hubungi Kami",
     description: isEn
-      ? "Contact V-com for corporate laptop rentals, purchases, delivery schedules, or technical support."
-      : "Hubungi tim V-com untuk penawaran sewa korporat, pembelian perangkat, pengantaran, atau dukungan teknis.",
+      ? "Contact Via Computer for corporate laptop rentals, purchases, delivery schedules, or technical support."
+      : "Hubungi tim Via Computer untuk penawaran sewa korporat, pembelian perangkat, pengantaran, atau dukungan teknis.",
     alternates: buildPageAlternates("/kontak", locale),
   };
 }
@@ -58,7 +58,7 @@ export default async function KontakPage() {
     <div className="vcom-container py-8 sm:py-12 space-y-10">
       <section className="max-w-3xl space-y-2">
         <h1 className="vcom-h1 font-bold tracking-tight text-foreground">
-          {isEn ? "Contact V-com" : "Hubungi V-com"}
+          {isEn ? "Contact Via Computer" : "Hubungi Via Computer"}
         </h1>
         <p className="text-base text-muted-foreground">
           {isEn

@@ -1,9 +1,9 @@
 {
-  "brand": "V-com Admin",
+  "brand": "Via Computer Admin",
   "sidebarTitle": "Admin Panel",
   "dashboard": "Dashboard",
   "statusBadge": "Admin Role Protected",
-  "placeholderTitle": "V-com Admin Shell Is Ready",
+  "placeholderTitle": "Via Computer Admin Shell Is Ready",
   "placeholderDescription": "Access to /admin is protected by middleware and admin role verification from profiles.",
-  "backToUser": "Back to V-com Site"
+  "backToUser": "Back to Via Computer Site"
 }

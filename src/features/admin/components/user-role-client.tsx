@@ -94,7 +94,7 @@ export function UserRoleClient({
                 id="roleReason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Contoh: Penugasan operasional tim V-com..."
+                placeholder="Contoh: Penugasan operasional tim Via Computer..."
                 required
               />
             </div>

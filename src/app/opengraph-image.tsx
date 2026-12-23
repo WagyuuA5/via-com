@@ -38,14 +38,15 @@ export default function OpenGraphImage() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 28,
+                fontSize: 22,
                 fontWeight: 800,
+                letterSpacing: "-0.04em",
               }}
             >
-              V
+              VC
             </div>
             <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
-              V-com
+              Via Computer
             </div>
           </div>
           <div

@@ -366,7 +366,7 @@ export function SettingsManager({
               {showCoordPicker ? (
                 <div className="space-y-2 pt-2">
                   <p className="text-xs text-muted-foreground">
-                    Klik pada peta atau geser pin biru ke lokasi kantor V-com, lalu klik Simpan Profil Perusahaan.
+                    Klik pada peta atau geser pin biru ke lokasi kantor Via Computer, lalu klik Simpan Profil Perusahaan.
                   </p>
                   <OfficeCoordPicker
                     latitude={officeLat}
@@ -478,7 +478,7 @@ export function SettingsManager({
               {showCoordPicker ? (
                 <div className="space-y-2 pt-2">
                   <p className="text-xs text-muted-foreground">
-                    Klik pada peta atau geser pin biru ke lokasi kantor V-com, lalu klik Simpan Profil Perusahaan.
+                    Klik pada peta atau geser pin biru ke lokasi kantor Via Computer, lalu klik Simpan Profil Perusahaan.
                   </p>
                   <OfficeCoordPicker
                     latitude={officeLat}

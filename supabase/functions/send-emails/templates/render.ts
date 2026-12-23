@@ -100,8 +100,8 @@ function wrapHtml(params: {
 }): string {
   const footerNote =
     params.locale === "en"
-      ? "This is an automated transactional email from V-com. Please do not reply directly."
-      : "Ini adalah email transaksional otomatis dari V-com. Mohon tidak membalas langsung email ini.";
+      ? "This is an automated transactional email from Via Computer. Please do not reply directly."
+      : "Ini adalah email transaksional otomatis dari Via Computer. Mohon tidak membalas langsung email ini.";
 
   const paragraphs = params.bodyLines
     .map(
@@ -117,7 +117,7 @@ function wrapHtml(params: {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;margin:0 auto;background:#FFFFFF;border-radius:12px;border:1px solid #E2E8F0;overflow:hidden;">
     <tr>
       <td style="background:#2563EB;padding:20px 24px;">
-        <span style="color:#FFFFFF;font-size:18px;font-weight:700;letter-spacing:0.2px;">V-com</span>
+        <span style="color:#FFFFFF;font-size:18px;font-weight:700;letter-spacing:0.2px;">Via Computer</span>
       </td>
     </tr>
     <tr>
@@ -157,7 +157,7 @@ export function renderEmailTemplate(
   const st = escapeHtml(status);
   const isEn = locale === "en";
 
-  let subject = `[V-com] #${ref}`;
+  let subject = `[Via Computer] #${ref}`;
   let heading = isEn ? `Update for #${ref}` : `Pembaruan untuk #${ref}`;
   let bodyLines: string[] = [];
   let plainLines: string[] = [];
@@ -166,8 +166,8 @@ export function renderEmailTemplate(
   switch (template) {
     case "rfq_submitted":
       subject = isEn
-        ? `[V-com] Rental Quote Request Received (${ref})`
-        : `[V-com] Permintaan Penawaran Sewa Diterima (${ref})`;
+        ? `[Via Computer] Rental Quote Request Received (${ref})`
+        : `[Via Computer] Permintaan Penawaran Sewa Diterima (${ref})`;
       heading = isEn ? "Quote Request Received" : "Permintaan Penawaran Diterima";
       bodyLines = isEn
         ? [
@@ -186,8 +186,8 @@ export function renderEmailTemplate(
     case "rfq_quoted": {
       const validUntil = payload.valid_until ? String(payload.valid_until) : "-";
       subject = isEn
-        ? `[V-com] Quotation Ready (${ref})`
-        : `[V-com] Penawaran Resmi Siap Ditinjau (${ref})`;
+        ? `[Via Computer] Quotation Ready (${ref})`
+        : `[Via Computer] Penawaran Resmi Siap Ditinjau (${ref})`;
       heading = isEn ? "Your Quotation Is Ready" : "Penawaran Anda Siap Ditinjau";
       bodyLines = isEn
         ? [
@@ -206,8 +206,8 @@ export function renderEmailTemplate(
 
     case "order_created":
       subject = isEn
-        ? `[V-com] Order Created — Payment Instructions (${ref})`
-        : `[V-com] Pesanan Dibuat — Instruksi Pembayaran (${ref})`;
+        ? `[Via Computer] Order Created — Payment Instructions (${ref})`
+        : `[Via Computer] Pesanan Dibuat — Instruksi Pembayaran (${ref})`;
       heading = isEn ? "Order Created" : "Pesanan Anda Berhasil Dibuat";
       bodyLines = isEn
         ? [
@@ -226,8 +226,8 @@ export function renderEmailTemplate(
 
     case "payment_rejected":
       subject = isEn
-        ? `[V-com] Payment Verification Needs Attention (${ref})`
-        : `[V-com] Verifikasi Pembayaran Perlu Perbaikan (${ref})`;
+        ? `[Via Computer] Payment Verification Needs Attention (${ref})`
+        : `[Via Computer] Verifikasi Pembayaran Perlu Perbaikan (${ref})`;
       heading = isEn ? "Payment Proof Rejected" : "Bukti Pembayaran Perlu Diunggah Ulang";
       bodyLines = isEn
         ? [
@@ -246,8 +246,8 @@ export function renderEmailTemplate(
 
     case "payment_verified":
       subject = isEn
-        ? `[V-com] Payment Verified (${ref})`
-        : `[V-com] Pembayaran Terverifikasi (${ref})`;
+        ? `[Via Computer] Payment Verified (${ref})`
+        : `[Via Computer] Pembayaran Terverifikasi (${ref})`;
       heading = isEn ? "Payment Verified" : "Pembayaran Anda Terverifikasi";
       bodyLines = isEn
         ? [
@@ -265,8 +265,8 @@ export function renderEmailTemplate(
       const courier = String(payload.courier_name ?? "-");
       const tracking = String(payload.tracking_number ?? "-");
       subject = isEn
-        ? `[V-com] Order Shipped (${ref})`
-        : `[V-com] Pesanan Sedang Dikirim (${ref})`;
+        ? `[Via Computer] Order Shipped (${ref})`
+        : `[Via Computer] Pesanan Sedang Dikirim (${ref})`;
       heading = isEn ? "Your Order Is On The Way" : "Pesanan Anda Sedang Dikirim";
       bodyLines = isEn
         ? [
@@ -285,15 +285,15 @@ export function renderEmailTemplate(
 
     case "order_delivered":
       subject = isEn
-        ? `[V-com] Order Delivered (${ref})`
-        : `[V-com] Pesanan Telah Diterima (${ref})`;
+        ? `[Via Computer] Order Delivered (${ref})`
+        : `[Via Computer] Pesanan Telah Diterima (${ref})`;
       heading = isEn ? "Order Delivered" : "Pesanan Telah Diterima";
       bodyLines = isEn
         ? [
-            `Order <strong>${r}</strong> has been marked as delivered. Thank you for choosing V-com.`,
+            `Order <strong>${r}</strong> has been marked as delivered. Thank you for choosing Via Computer.`,
           ]
         : [
-            `Pesanan <strong>${r}</strong> telah selesai diantar. Terima kasih telah berbelanja di V-com.`,
+            `Pesanan <strong>${r}</strong> telah selesai diantar. Terima kasih telah berbelanja di Via Computer.`,
           ];
       plainLines = isEn
         ? [`Order ${ref} has been delivered.`]
@@ -304,8 +304,8 @@ export function renderEmailTemplate(
       const dDate = String(payload.delivery_date ?? "-");
       const dWin = String(payload.delivery_window ?? "-");
       subject = isEn
-        ? `[V-com] Delivery Schedule Confirmed (${ref})`
-        : `[V-com] Jadwal Pengantaran Dikonfirmasi (${ref})`;
+        ? `[Via Computer] Delivery Schedule Confirmed (${ref})`
+        : `[Via Computer] Jadwal Pengantaran Dikonfirmasi (${ref})`;
       heading = isEn ? "Delivery Schedule Confirmed" : "Jadwal Pengantaran Dikonfirmasi";
       bodyLines = isEn
         ? [
@@ -322,8 +322,8 @@ export function renderEmailTemplate(
 
     case "ticket_created":
       subject = isEn
-        ? `[V-com] Service Ticket Created (${ref})`
-        : `[V-com] Tiket Servis Diterima (${ref})`;
+        ? `[Via Computer] Service Ticket Created (${ref})`
+        : `[Via Computer] Tiket Servis Diterima (${ref})`;
       heading = isEn ? "Service Ticket Created" : "Tiket Servis Anda Diterima";
       bodyLines = isEn
         ? [
@@ -339,8 +339,8 @@ export function renderEmailTemplate(
 
     case "ticket_status_changed":
       subject = isEn
-        ? `[V-com] Service Ticket Status Updated (${ref})`
-        : `[V-com] Status Tiket Servis Diperbarui (${ref})`;
+        ? `[Via Computer] Service Ticket Status Updated (${ref})`
+        : `[Via Computer] Status Tiket Servis Diperbarui (${ref})`;
       heading = isEn ? "Service Ticket Updated" : "Pembaruan Status Tiket Servis";
       bodyLines = isEn
         ? [
@@ -356,9 +356,9 @@ export function renderEmailTemplate(
 
     case "ticket_reply":
       subject = isEn
-        ? `[V-com] New Reply on Service Ticket (${ref})`
-        : `[V-com] Balasan Baru pada Tiket Servis (${ref})`;
-      heading = isEn ? "New Reply from V-com Team" : "Balasan Baru dari Tim V-com";
+        ? `[Via Computer] New Reply on Service Ticket (${ref})`
+        : `[Via Computer] Balasan Baru pada Tiket Servis (${ref})`;
+      heading = isEn ? "New Reply from Via Computer Team" : "Balasan Baru dari Tim Via Computer";
       bodyLines = isEn
         ? [
             `Our team has posted a new reply on service ticket <strong>${r}</strong>. Open your account to read the full update.`,
@@ -373,8 +373,8 @@ export function renderEmailTemplate(
 
     case "service_estimate_proposed":
       subject = isEn
-        ? `[V-com] Service Cost Estimate Ready (${ref})`
-        : `[V-com] Estimasi Biaya Servis Siap Ditinjau (${ref})`;
+        ? `[Via Computer] Service Cost Estimate Ready (${ref})`
+        : `[Via Computer] Estimasi Biaya Servis Siap Ditinjau (${ref})`;
       heading = isEn ? "Service Estimate Proposed" : "Estimasi Biaya Servis Tersedia";
       bodyLines = isEn
         ? [
@@ -391,8 +391,8 @@ export function renderEmailTemplate(
 
     case "privacy_request_received":
       subject = isEn
-        ? `[V-com] Privacy Request Received (${ref})`
-        : `[V-com] Permintaan Privasi Diterima (${ref})`;
+        ? `[Via Computer] Privacy Request Received (${ref})`
+        : `[Via Computer] Permintaan Privasi Diterima (${ref})`;
       heading = isEn ? "Privacy Request Logged" : "Permintaan Privasi Diterima";
       bodyLines = isEn
         ? [
@@ -408,8 +408,8 @@ export function renderEmailTemplate(
 
     case "privacy_request_handled":
       subject = isEn
-        ? `[V-com] Privacy Request Updated (${ref})`
-        : `[V-com] Status Permintaan Privasi Diperbarui (${ref})`;
+        ? `[Via Computer] Privacy Request Updated (${ref})`
+        : `[Via Computer] Status Permintaan Privasi Diperbarui (${ref})`;
       heading = isEn ? "Privacy Request Updated" : "Pembaruan Permintaan Privasi";
       bodyLines = isEn
         ? [
@@ -426,8 +426,8 @@ export function renderEmailTemplate(
     case "warranty_registered": {
       const endDate = String(payload.end_date ?? "-");
       subject = isEn
-        ? `[V-com] Warranty Registered (${ref})`
-        : `[V-com] Garansi Perangkat Terdaftar (${ref})`;
+        ? `[Via Computer] Warranty Registered (${ref})`
+        : `[Via Computer] Garansi Perangkat Terdaftar (${ref})`;
       heading = isEn ? "Device Warranty Registered" : "Garansi Perangkat Anda Terdaftar";
       bodyLines = isEn
         ? [
@@ -444,7 +444,7 @@ export function renderEmailTemplate(
 
     // --- STAFF NOTIFICATIONS (ID) ---
     case "rfq_submitted_staff":
-      subject = `[Admin V-com] RFQ Baru Masuk (${ref})`;
+      subject = `[Admin Via Computer] RFQ Baru Masuk (${ref})`;
       heading = "Permintaan Penawaran (RFQ) Baru";
       bodyLines = [
         `RFQ baru <strong>${r}</strong> (${escapeHtml(payload.company_name ?? "-")}) menunggu peninjauan tim sales.`,
@@ -454,7 +454,7 @@ export function renderEmailTemplate(
       break;
 
     case "payment_proof_submitted_staff":
-      subject = `[Admin V-com] Bukti Bayar Diunggah (${ref})`;
+      subject = `[Admin Via Computer] Bukti Bayar Diunggah (${ref})`;
       heading = "Bukti Pembayaran Menunggu Verifikasi";
       bodyLines = [
         `Pelanggan mengunggah bukti pembayaran untuk pesanan <strong>${r}</strong>. Silakan verifikasi mutasi di panel admin.`,
@@ -464,7 +464,7 @@ export function renderEmailTemplate(
       break;
 
     case "ticket_created_staff":
-      subject = `[Admin V-com] Tiket Servis Baru (${ref})`;
+      subject = `[Admin Via Computer] Tiket Servis Baru (${ref})`;
       heading = "Tiket Servis Baru Masuk";
       bodyLines = [
         `Tiket servis baru <strong>${r}</strong> telah dibuat dan menunggu diagnosis.`,
@@ -474,7 +474,7 @@ export function renderEmailTemplate(
       break;
 
     case "contact_message_received_staff":
-      subject = `[Admin V-com] Pesan Kontak Baru (${ref})`;
+      subject = `[Admin Via Computer] Pesan Kontak Baru (${ref})`;
       heading = "Pesan Kontak Publik Baru";
       bodyLines = [
         `Pesan kontak baru <strong>${r}</strong> (subjek: <strong>${escapeHtml(payload.subject ?? "-")}</strong>) masuk di kotak pesan admin.`,
@@ -484,7 +484,7 @@ export function renderEmailTemplate(
       break;
 
     case "privacy_request_staff":
-      subject = `[Admin V-com] Permintaan Privasi Baru (${ref})`;
+      subject = `[Admin Via Computer] Permintaan Privasi Baru (${ref})`;
       heading = "Permintaan Privasi Data Baru";
       bodyLines = [
         `Permintaan privasi <strong>${r}</strong> (tipe: <strong>${escapeHtml(payload.request_type ?? "-")}</strong>) perlu ditindaklanjuti di panel admin.`,

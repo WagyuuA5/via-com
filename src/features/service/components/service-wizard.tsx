@@ -515,7 +515,7 @@ export function ServiceWizard({
                     <option value="">-- Pilih garansi aktif --</option>
                     {activeWarranties.map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.serialNumber} — {w.productName ?? "Perangkat V-com"}{" "}
+                        {w.serialNumber} — {w.productName ?? "Perangkat Via Computer"}{" "}
                         (s.d. {w.endDate})
                       </option>
                     ))}

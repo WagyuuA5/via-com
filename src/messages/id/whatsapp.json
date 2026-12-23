@@ -1,9 +1,9 @@
 {
   "label": "Chat WhatsApp",
-  "ariaLabel": "Hubungi tim V-com melalui WhatsApp",
-  "prefill": "Halo tim V-com, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan.",
+  "ariaLabel": "Hubungi tim Via Computer melalui WhatsApp",
+  "prefill": "Halo tim Via Computer, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan.",
   "pickerTitle": "Pilih Admin WhatsApp",
-  "pickerSubtitle": "Pilih kontak tim V-com yang ingin Anda hubungi.",
+  "pickerSubtitle": "Pilih kontak tim Via Computer yang ingin Anda hubungi.",
   "lastContacted": "Terakhir dihubungi",
   "replyHoursNote": "Balasan pada jam kerja",
   "contactAdmin": "Hubungi {label}",

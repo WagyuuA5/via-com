@@ -38,8 +38,8 @@ export async function generateMetadata({
   const desc =
     product.description ??
     (locale === "en"
-      ? `Rent ${product.name} (${summarizeSpecs(product.specs)}) for corporate needs at V-com.`
-      : `Sewa ${product.name} (${summarizeSpecs(product.specs)}) untuk kebutuhan korporat di V-com.`);
+      ? `Rent ${product.name} (${summarizeSpecs(product.specs)}) for corporate needs at Via Computer.`
+      : `Sewa ${product.name} (${summarizeSpecs(product.specs)}) untuk kebutuhan korporat di Via Computer.`);
 
   return {
     title: `${prefix} ${product.name}`,
@@ -53,7 +53,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${prefix} ${product.name} | V-com`,
+      title: `${prefix} ${product.name} | Via Computer`,
       description: desc,
       url: `${env.appUrl}${locale === "en" ? "/en" : ""}/sewa/${product.slug}`,
       type: "website",

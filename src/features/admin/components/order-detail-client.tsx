@@ -109,7 +109,7 @@ export function OrderDetailClient({ order, schedule }: Props) {
     : cleanPhone;
   const waHref = waPhone
     ? `https://wa.me/${waPhone}?text=${encodeURIComponent(
-        `Halo ${order.addressSnapshot?.recipient ?? order.customerName}, kami dari tim V-com mengonfirmasi pesanan ${order.orderNumber}.`
+        `Halo ${order.addressSnapshot?.recipient ?? order.customerName}, kami dari tim Via Computer mengonfirmasi pesanan ${order.orderNumber}.`
       )}`
     : null;
 
@@ -528,7 +528,7 @@ export function OrderDetailClient({ order, schedule }: Props) {
                     id="ord-ship-note"
                     value={shipNote}
                     onChange={(e) => setShipNote(e.target.value)}
-                    placeholder="Diantar armada V-com (Budi)"
+                    placeholder="Diantar armada Via Computer (Budi)"
                   />
                 </div>
                 <Button

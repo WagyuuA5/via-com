@@ -59,7 +59,7 @@ export function DeliveryNotePrintView({
             >
               <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div>
-                  <p className="text-lg font-bold text-blue-600">V-com</p>
+                  <p className="text-lg font-bold text-blue-600">Via Computer</p>
                   <p className="text-xs font-semibold">{companyLegalName}</p>
                 </div>
                 <div className="sm:text-right">
@@ -157,7 +157,7 @@ export function DeliveryNotePrintView({
 
               <div className="mt-8 grid grid-cols-2 gap-8 pt-4 text-center text-xs text-slate-600">
                 <div>
-                  <p className="mb-12">Diserahkan Oleh (Kurir / V-com)</p>
+                  <p className="mb-12">Diserahkan Oleh (Kurir / Via Computer)</p>
                   <div className="border-t border-slate-400 pt-1">
                     Nama & Tanda Tangan
                   </div>

@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: locale === "en" ? "Privacy Policy" : "Kebijakan Privasi",
     description:
       locale === "en"
-        ? "How V-com collects, stores, and protects your personal data under Indonesian PDP Law."
-        : "Penjelasan pengumpulan, penyimpanan, dan perlindungan data pribadi pengguna di V-com selaras UU PDP.",
+        ? "How Via Computer collects, stores, and protects your personal data under Indonesian PDP Law."
+        : "Penjelasan pengumpulan, penyimpanan, dan perlindungan data pribadi pengguna di Via Computer selaras UU PDP.",
     alternates: buildPageAlternates("/kebijakan-privasi", locale),
   };
 }

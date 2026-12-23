@@ -100,7 +100,7 @@ export async function HeroSection() {
                     <div className="flex items-center justify-between text-[11px] text-sky-200/90">
                       <span className="inline-flex items-center gap-1.5 font-semibold">
                         <Laptop className="h-3.5 w-3.5" />
-                        V-com Enterprise Fleet
+                        Via Computer Enterprise Fleet
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 font-medium text-white">
                         <ShieldCheck className="h-3 w-3 text-sky-300" />

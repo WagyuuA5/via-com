@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: locale === "en" ? "Corporate Rental Terms" : "Syarat Sewa Korporat",
     description:
       locale === "en"
-        ? "Terms and conditions for B2B corporate laptop and PC rentals at V-com."
-        : "Ketentuan penyewaan laptop, PC, dan workstation korporat (B2B) di V-com.",
+        ? "Terms and conditions for B2B corporate laptop and PC rentals at Via Computer."
+        : "Ketentuan penyewaan laptop, PC, dan workstation korporat (B2B) di Via Computer.",
     alternates: buildPageAlternates("/syarat-sewa", locale),
   };
 }
@@ -48,7 +48,7 @@ export default async function SyaratSewaPage() {
         {
           heading: "4. Pemeliharaan, Kerusakan & Kehilangan",
           paragraphs: [
-            "Kerusakan perangkat keras akibat pemakaian wajar ditangani melalui mekanisme tiket servis V-com. Kerusakan akibat kelalaian berat, cairan, benturan, modifikasi tidak sah, atau kehilangan unit menjadi tanggung jawab penyewa sesuai nilai ganti rugi yang disepakati dalam perjanjian sewa.",
+            "Kerusakan perangkat keras akibat pemakaian wajar ditangani melalui mekanisme tiket servis Via Computer. Kerusakan akibat kelalaian berat, cairan, benturan, modifikasi tidak sah, atau kehilangan unit menjadi tanggung jawab penyewa sesuai nilai ganti rugi yang disepakati dalam perjanjian sewa.",
           ],
         },
         {

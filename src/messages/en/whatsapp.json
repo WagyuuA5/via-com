@@ -1,9 +1,9 @@
 {
   "label": "WhatsApp Chat",
-  "ariaLabel": "Contact V-com team via WhatsApp",
-  "prefill": "Hello V-com team, I would like to inquire about corporate laptop rental or purchase.",
+  "ariaLabel": "Contact Via Computer team via WhatsApp",
+  "prefill": "Hello Via Computer team, I would like to inquire about corporate laptop rental or purchase.",
   "pickerTitle": "Choose WhatsApp Admin",
-  "pickerSubtitle": "Select a V-com team contact to start chatting.",
+  "pickerSubtitle": "Select a Via Computer team contact to start chatting.",
   "lastContacted": "Last contacted",
   "replyHoursNote": "Replies during business hours",
   "contactAdmin": "Contact {label}",

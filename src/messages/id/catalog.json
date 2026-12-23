@@ -37,7 +37,7 @@
   "viewDetail": "Lihat Detail",
   "requestQuoteUnit": "Minta Penawaran Unit Ini",
   "askWhatsapp": "Tanya via WhatsApp",
-  "waProductPrefill": "Halo tim V-com, saya tertarik membeli {name} ({url}). Apakah unit tersedia?",
+  "waProductPrefill": "Halo tim Via Computer, saya tertarik membeli {name} ({url}). Apakah unit tersedia?",
   "specsTitle": "Spesifikasi Teknis",
   "specLabels": {
     "cpu": "Prosesor",
@@ -74,5 +74,5 @@
   "tabSpecs": "Spesifikasi",
   "tabDescription": "Deskripsi",
   "tabDeliveryWarranty": "Pengantaran & Garansi",
-  "deliveryWarrantySummary": "Pengantaran kurir V-com area Jabodetabek dengan pengecekan unit saat serah terima, didukung garansi dan dukungan teknisi resmi V-com."
+  "deliveryWarrantySummary": "Pengantaran kurir Via Computer area Jabodetabek dengan pengecekan unit saat serah terima, didukung garansi dan dukungan teknisi resmi Via Computer."
 }

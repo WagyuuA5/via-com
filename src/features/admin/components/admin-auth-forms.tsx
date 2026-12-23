@@ -120,7 +120,7 @@ export function AdminLoginForm() {
         disabled={isPending}
         className="w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-95 disabled:opacity-60"
       >
-        {isPending ? "Memverifikasi..." : "Masuk ke V-com Admin"}
+        {isPending ? "Memverifikasi..." : "Masuk ke Via Computer Admin"}
       </button>
     </form>
   );

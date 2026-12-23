@@ -12,7 +12,7 @@ export default async function RentProductOgImage({
   const { slug } = await params;
   const product = await getProductDetailBySlug("rent", slug);
   const title = product?.name ?? "Sewa Laptop & Workstation Korporat";
-  const brand = product?.brand ?? "V-com";
+  const brand = product?.brand ?? "Via Computer";
 
   return new ImageResponse(
     (
@@ -30,7 +30,7 @@ export default async function RentProductOgImage({
         }}
       >
         <div style={{ fontSize: 26, fontWeight: 700, color: "#93C5FD" }}>
-          V-com · Sewa Korporat · {brand}
+          Via Computer · Sewa Korporat · {brand}
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.2 }}>
           {title}

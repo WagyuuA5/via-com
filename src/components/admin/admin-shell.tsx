@@ -154,7 +154,7 @@ export function AdminShell({
         <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
         </span>
-        <span className="text-base font-bold tracking-tight">V-com Admin</span>
+        <span className="text-base font-bold tracking-tight">Via Computer Admin</span>
       </div>
 
       <nav aria-label="Menu Admin" className="flex-1 overflow-y-auto p-3.5 space-y-5">
@@ -261,7 +261,7 @@ export function AdminShell({
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
-            <span className="text-sm font-semibold md:hidden">V-com Admin</span>
+            <span className="text-sm font-semibold md:hidden">Via Computer Admin</span>
             <Badge variant={aal === "aal2" ? "success" : "secondary"}>
               {aal === "aal2"
                 ? "MFA Aktif (AAL2)"

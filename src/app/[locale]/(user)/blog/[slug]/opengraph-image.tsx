@@ -14,7 +14,7 @@ export default async function BlogOpenGraphImage({
     locale === "en" ? "en" : "id",
     slug
   );
-  const title = post?.title ?? "V-com Journal — Panduan Perangkat IT Korporat";
+  const title = post?.title ?? "Via Computer Journal — Panduan Perangkat IT Korporat";
 
   return new ImageResponse(
     (
@@ -32,7 +32,7 @@ export default async function BlogOpenGraphImage({
         }}
       >
         <div style={{ fontSize: 28, fontWeight: 700, color: "#93C5FD" }}>
-          V-com Journal
+          Via Computer Journal
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.2 }}>
           {title}
