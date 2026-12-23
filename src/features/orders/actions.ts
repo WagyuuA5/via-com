@@ -288,3 +288,42 @@ export async function cancelOrderAction(
 
   return { success: true };
 }
+
+export async function respondShippingQuoteAction(input: {
+  orderId: string;
+  action: "approve" | "appeal" | "cancel";
+  proposedFee?: number | null;
+  reason?: string | null;
+}): Promise<OrderActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, message: "Silakan masuk terlebih dahulu." };
+  }
+
+  const { error } = await supabase.rpc(
+    "customer_respond_shipping_quote" as never,
+    {
+      p_order_id: input.orderId,
+      p_action: input.action,
+      p_proposed_fee: input.proposedFee ?? null,
+      p_reason: input.reason?.trim() || null,
+    } as never
+  );
+
+  if (error) {
+    return {
+      success: false,
+      message: error.message || "Gagal memproses respons ongkir.",
+    };
+  }
+
+  revalidatePath("/akun/pesanan");
+  revalidatePath(`/akun/pesanan/${input.orderId}`);
+  revalidatePath(`/akun/pesanan/${input.orderId}/bayar`);
+
+  return { success: true };
+}

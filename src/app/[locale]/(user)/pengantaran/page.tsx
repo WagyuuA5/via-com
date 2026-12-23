@@ -22,7 +22,7 @@ import { ClientMessagesProvider } from "@/components/providers/client-messages-p
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CoverageChecker } from "@/features/delivery/components/coverage-checker";
+import { IndonesiaRegionChecker } from "@/features/delivery/components/indonesia-region-checker";
 import { getActiveDeliveryZonesGeo } from "@/features/delivery/queries";
 import { buildDeliveryWhatsAppUrl } from "@/features/delivery/utils";
 import { env } from "@/lib/env";
@@ -127,10 +127,7 @@ export default async function PengantaranPage() {
           <h2 id="coverage-checker-heading" className="sr-only">
             {t("checkerTitle")}
           </h2>
-          <CoverageChecker
-            zones={zones}
-            whatsappNumber={settings.whatsappNumber}
-          />
+          <IndonesiaRegionChecker />
         </section>
       </ClientMessagesProvider>
 

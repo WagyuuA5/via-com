@@ -600,3 +600,75 @@ export async function adminExportOrdersCsvAction(filters: {
     },
   };
 }
+
+export async function adminQuoteOrderShippingAction(input: {
+  orderId: string;
+  fee: number;
+  courier: string;
+  eta: string;
+  validHours?: number;
+}): Promise<AdminActionResult<null>> {
+  try {
+    await requireAdmin({ mode: "throw" });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof AdminAuthError ? err.message : "Akses ditolak.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_quote_order_shipping", {
+    p_order_id: input.orderId,
+    p_fee: input.fee,
+    p_courier: input.courier.trim(),
+    p_eta: input.eta.trim(),
+    p_valid_hours: input.validHours ?? 48,
+  } as never);
+
+  if (error) {
+    return { ok: false, error: mapAdminDbError(error) };
+  }
+
+  revalidateAdminPath("/pesanan");
+  revalidateAdminPath(`/pesanan/${input.orderId}`);
+  revalidatePath(`/akun/pesanan/${input.orderId}`);
+  return { ok: true, data: null, message: "Penawaran ongkir dikirim ke pelanggan." };
+}
+
+export async function adminResolveShippingAppealAction(input: {
+  orderId: string;
+  decision: "accept" | "counter" | "reject";
+  finalFee?: number | null;
+  courier?: string | null;
+  eta?: string | null;
+  note?: string | null;
+}): Promise<AdminActionResult<null>> {
+  try {
+    await requireAdmin({ mode: "throw" });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof AdminAuthError ? err.message : "Akses ditolak.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_resolve_shipping_appeal", {
+    p_order_id: input.orderId,
+    p_decision: input.decision,
+    p_final_fee: input.finalFee ?? null,
+    p_courier: input.courier?.trim() || null,
+    p_eta: input.eta?.trim() || null,
+    p_note: input.note?.trim() || null,
+  } as never);
+
+  if (error) {
+    return { ok: false, error: mapAdminDbError(error) };
+  }
+
+  revalidateAdminPath("/pesanan");
+  revalidateAdminPath(`/pesanan/${input.orderId}`);
+  revalidatePath(`/akun/pesanan/${input.orderId}`);
+  return { ok: true, data: null, message: "Keputusan banding ongkir disimpan." };
+}
