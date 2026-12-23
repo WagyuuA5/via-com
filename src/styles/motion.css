@@ -302,12 +302,33 @@
   animation-play-state: paused;
 }
 
+/* Aurora latar kaca halaman auth (CSS transform saja, mati di reduced/lite) */
+@keyframes vcom-aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+.vcom-aurora-orb {
+  animation: vcom-aurora-drift 16s ease-in-out infinite;
+}
+
+.vcom-aurora-orb-alt {
+  animation: vcom-aurora-drift 20s ease-in-out infinite reverse;
+}
+
 /* --------------------------------------------------------------------------
  * 11. Mode Hemat (data-motion="lite") untuk perangkat lemah / saveData
  * Matikan animasi dekoratif (marquee, melayang, shimmer, ambient), pertahankan umpan balik klik.
  * -------------------------------------------------------------------------- */
 html[data-motion="lite"] .vcom-hero-float,
 html[data-motion="lite"] .vcom-hero-ambient,
+html[data-motion="lite"] .vcom-aurora-orb,
+html[data-motion="lite"] .vcom-aurora-orb-alt,
 html[data-motion="lite"] .vcom-marquee-track,
 html[data-motion="lite"] .vcom-shimmer::after {
   animation: none !important;
@@ -336,6 +357,8 @@ html[data-motion="lite"] [data-reveal="hidden"] {
 
   .vcom-hero-float,
   .vcom-hero-ambient,
+  .vcom-aurora-orb,
+  .vcom-aurora-orb-alt,
   .vcom-marquee-track,
   .vcom-badge-bump,
   .vcom-step-enter,
