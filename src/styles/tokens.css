@@ -7,32 +7,41 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #0f172a;
+  --foreground: #111827;
 
   --surface: #ffffff;
   --surface-subtle: #eff6ff;
   --surface-muted: #f8fafc;
 
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #111827;
 
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --popover-foreground: #111827;
 
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary: #0d6efd;
+  --primary-hover: #2563eb;
   --primary-foreground: #ffffff;
   --accent-sky: #0284c7;
-  --accent-gradient: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  --accent-purple: #6610f2;
+  --accent-orange: #f97316;
+  --accent-yellow: #ffc107;
+  --accent-green: #16a34a;
+  --footer-navy: #111827;
+
+  --accent-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
+  --cta-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 48%, #6610f2 100%);
+  --news-gradient: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+  --hero-gradient: linear-gradient(135deg, #0b2545 0%, #0d47a1 45%, #1d4ed8 80%, #2563eb 100%);
 
   --secondary: #eff6ff;
   --secondary-foreground: #1e3a8a;
 
   --muted: #f1f5f9;
-  --muted-foreground: #475569;
+  --muted-foreground: #6b7280;
 
   --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
+  --accent-foreground: #0d6efd;
 
   --success: #16a34a;
   --success-subtle: #dcfce7;
@@ -46,15 +55,15 @@
   --destructive-subtle: #fee2e2;
   --destructive-foreground: #ffffff;
 
-  --border: #e2e8f0;
-  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border: #e5e7eb;
+  --border-subtle: rgba(17, 24, 39, 0.08);
   --input: #cbd5e1;
-  --ring: #2563eb;
+  --ring: #0d6efd;
 
-  /* 3 tingkat elevasi V-com (Fase 13A) */
-  --elevation-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --elevation-2: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --elevation-3: 0 12px 28px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+  /* 3 tingkat elevasi lembut berwarna (Fase 15) */
+  --elevation-1: 0 2px 10px -2px rgba(13, 110, 253, 0.08), 0 1px 3px rgba(17, 24, 39, 0.04);
+  --elevation-2: 0 10px 26px -8px rgba(13, 110, 253, 0.14), 0 2px 6px rgba(17, 24, 39, 0.05);
+  --elevation-3: 0 18px 38px -10px rgba(13, 110, 253, 0.2), 0 4px 12px rgba(17, 24, 39, 0.06);
 
   /* Skala radius */
   --radius-xs: 0.5rem;
