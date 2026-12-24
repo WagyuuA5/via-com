@@ -302,7 +302,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label={isEn ? "Search products and articles" : "Cari produk dan artikel"}
               placeholder={isEn ? "Search..." : "Cari..."}
-              className="h-9 w-28 rounded-full border border-border bg-surface-muted/80 pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-ring/30 2xl:w-36"
+              className="h-9 w-24 rounded-full border border-border bg-surface-muted/80 pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-ring/30 2xl:w-36"
             />
           </form>
 
