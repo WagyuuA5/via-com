@@ -19,8 +19,8 @@
   --popover: #ffffff;
   --popover-foreground: #111827;
 
-  --primary: #0d6efd;
-  --primary-hover: #2563eb;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
   --primary-foreground: #ffffff;
   --accent-sky: #0284c7;
   --accent-purple: #6610f2;
@@ -31,7 +31,7 @@
 
   --accent-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
   --cta-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 48%, #6610f2 100%);
-  --news-gradient: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+  --news-gradient: linear-gradient(135deg, #c2410c 0%, #dc2626 100%);
   --hero-gradient: linear-gradient(135deg, #0b2545 0%, #0d47a1 45%, #1d4ed8 80%, #2563eb 100%);
 
   --secondary: #eff6ff;

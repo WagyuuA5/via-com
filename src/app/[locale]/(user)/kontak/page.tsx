@@ -4,6 +4,7 @@ import { Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/features/contact/components/contact-form";
+import { GoogleMapsEmbed } from "@/features/contact/components/google-maps-embed";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import { formatOperatingHours } from "@/lib/operating-hours";
 import { getPublicSiteSettings } from "@/lib/public-settings";
@@ -85,16 +86,13 @@ export default async function KontakPage() {
           {/* Google Maps tersemat (gratis tanpa API key) */}
           <Card className="vcom-elev-2 overflow-hidden border-border/80">
             <div className="relative h-64 w-full bg-surface-muted">
-              <iframe
+              <GoogleMapsEmbed
                 title={
                   isEn
                     ? "Via Computer Location on Google Maps"
                     : "Lokasi Via Computer di Google Maps"
                 }
                 src={googleMapsEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-full w-full border-0"
               />
             </div>
             <CardContent className="flex items-center justify-between gap-3 p-4">

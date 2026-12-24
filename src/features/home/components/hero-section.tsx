@@ -103,7 +103,7 @@ export async function HeroSection() {
           </div>
 
           <div className="relative lg:col-span-5">
-            <div className="vcom-hero-float rounded-2xl border border-white/20 bg-white/10 p-5 shadow-2xl backdrop-blur-md supports-[not(backdrop-filter:blur(0))]:bg-[#0f2c59] sm:p-6">
+            <div className="vcom-hero-float rounded-2xl border border-white/20 bg-slate-950/45 p-5 shadow-2xl sm:p-6">
               {heroImagePath ? (
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/20 bg-slate-900/40">
                   <Image

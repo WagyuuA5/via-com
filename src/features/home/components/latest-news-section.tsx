@@ -43,7 +43,7 @@ export async function LatestNewsSection() {
             variant="outline"
             size="md"
             asChild
-            className="border-orange-500/40 text-orange-600 hover:bg-orange-500 hover:text-white"
+            className="border-orange-600/40 text-orange-700 hover:bg-orange-600 hover:text-white"
           >
             <Link href="/blog">
               <span>{isEn ? "View All News" : "Lihat Semua Berita"}</span>
