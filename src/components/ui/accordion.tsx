@@ -72,6 +72,7 @@ const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
       <AccordionContext.Provider value={ctx}>
         <div
           ref={ref}
+          data-accordion-root=""
           data-orientation="vertical"
           className={className}
           {...props}
@@ -115,7 +116,7 @@ export type AccordionTriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement
 const AccordionTrigger = React.forwardRef<
   HTMLButtonElement,
   AccordionTriggerProps
->(({ className, children, onClick, ...props }, ref) => {
+>(({ className, children, onClick, onKeyDown, ...props }, ref) => {
   const ctx = React.useContext(AccordionContext);
   const value = React.useContext(AccordionItemContext);
   const isOpen = ctx ? ctx.openValues.includes(value) : false;
@@ -124,16 +125,39 @@ const AccordionTrigger = React.forwardRef<
   const triggerId = `${prefix}-trigger-${safeVal}`;
   const contentId = `${prefix}-content-${safeVal}`;
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const root = e.currentTarget.closest("[data-accordion-root]");
+    if (!root) return;
+    const triggers = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("button[data-accordion-trigger]")
+    ).filter((btn) => !btn.disabled);
+    const idx = triggers.indexOf(e.currentTarget);
+    if (idx === -1 || triggers.length === 0) return;
+    e.preventDefault();
+    let nextIdx = idx;
+    if (e.key === "ArrowDown") nextIdx = (idx + 1) % triggers.length;
+    else if (e.key === "ArrowUp")
+      nextIdx = (idx - 1 + triggers.length) % triggers.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = triggers.length - 1;
+    triggers[nextIdx]?.focus();
+  };
+
   return (
     <h3 className="flex" data-orientation="vertical" data-state={isOpen ? "open" : "closed"}>
       <button
         ref={ref}
         id={triggerId}
         type="button"
+        data-accordion-trigger=""
         aria-expanded={isOpen}
         aria-controls={contentId}
         data-state={isOpen ? "open" : "closed"}
         data-orientation="vertical"
+        onKeyDown={handleKeyDown}
         onClick={(e) => {
           ctx?.toggle(value);
           onClick?.(e);

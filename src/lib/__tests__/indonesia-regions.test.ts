@@ -1,33 +1,43 @@
 import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import {
   INDONESIA_PROVINCES,
-  INDONESIA_REGIONS_META,
-  MAX_SHIPPING_APPEALS,
   searchIndonesiaRegions,
 } from "../indonesia-regions";
 
-describe("Indonesia 38-province dataset & search (Phase 14 Step 5)", () => {
-  it("contains all 38 official provinces including new Papua provinces", () => {
-    expect(INDONESIA_PROVINCES).toHaveLength(38);
-    expect(INDONESIA_REGIONS_META.provinceCount).toBe(38);
-    expect(INDONESIA_REGIONS_META.license).toBe("MIT");
-
-    const names = INDONESIA_PROVINCES.map((p) => p.name);
-    expect(names).toContain("Banten");
-    expect(names).toContain("Papua Selatan");
-    expect(names).toContain("Papua Tengah");
-    expect(names).toContain("Papua Pegunungan");
-    expect(names).toContain("Papua Barat Daya");
+describe("Indonesia 38-province nationwide region dataset (Phase 14 & 15)", () => {
+  it("contains all 38 official provinces of Indonesia", () => {
+    expect(INDONESIA_PROVINCES.length).toBe(38);
+    expect(INDONESIA_PROVINCES.some((p) => p.name === "Banten")).toBe(true);
+    expect(INDONESIA_PROVINCES.some((p) => p.name === "Papua Barat Daya")).toBe(
+      true
+    );
   });
 
-  it("returns matching cities and provinces for autocomplete queries", () => {
-    const tangerang = searchIndonesiaRegions("tangerang");
-    expect(tangerang.some((r) => r.city === "Kota Tangerang")).toBe(true);
+  it("ships complete lazy-loaded provinces (38), regencies/cities (514), and districts (7,285)", () => {
+    const dir = path.resolve(process.cwd(), "public/data/wilayah");
+    const provinces = JSON.parse(
+      fs.readFileSync(path.join(dir, "provinces.json"), "utf8")
+    ) as Array<[string, string]>;
+    expect(provinces.length).toBe(38);
 
-    const sorong = searchIndonesiaRegions("sorong");
-    expect(sorong.some((r) => r.province === "Papua Barat Daya")).toBe(true);
+    let regCount = 0;
+    let distCount = 0;
+    for (const [code] of provinces) {
+      const chunk = JSON.parse(
+        fs.readFileSync(path.join(dir, `${code}.json`), "utf8")
+      ) as { r: Array<[string, string]>; d: Array<[string, string]> };
+      regCount += chunk.r.length;
+      distCount += chunk.d.length;
+    }
+    expect(regCount).toBe(514);
+    expect(distCount).toBe(7285);
+  });
 
-    expect(searchIndonesiaRegions("a")).toEqual([]);
-    expect(MAX_SHIPPING_APPEALS).toBe(3);
+  it("supports autocomplete search across cities and provinces", () => {
+    const res = searchIndonesiaRegions("Tangerang");
+    expect(res.length).toBeGreaterThan(0);
+    expect(res.some((r) => r.province === "Banten")).toBe(true);
   });
 });

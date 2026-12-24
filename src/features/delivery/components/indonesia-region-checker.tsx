@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { CheckCircle2, MapPin, Search } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
@@ -14,11 +14,16 @@ import {
   type RegionSuggestion,
 } from "@/lib/indonesia-regions";
 
+type ProvinceChunk = {
+  r: Array<[string, string]>; // [code, regencyName]
+  d: Array<[string, string]>; // [code, districtName]
+};
+
 /**
- * Pencarian Wilayah Pengantaran Seluruh Indonesia (38 Provinsi, Kepmendagri terbaru).
- * - Autocomplete cepat + opsi alamat manual penuh bila tidak ditemukan
- * - TIDAK menampilkan ongkir otomatis atau estimasi angka di mana pun;
- *   ongkir dihitung manual oleh admin dengan dukungan banding maks. 3x.
+ * Pencarian Wilayah Pengantaran Seluruh Indonesia (38 Provinsi, 514 Kab/Kota, 7.285 Kecamatan).
+ * - Autocomplete cepat + pemilih bertingkat Provinsi -> Kab/Kota -> Kecamatan (dimuat malas per provinsi)
+ * - Opsi alamat manual penuh bila tidak ditemukan
+ * - TIDAK menampilkan ongkir otomatis atau estimasi angka di mana pun.
  */
 export function IndonesiaRegionChecker() {
   const locale = useLocale();
@@ -27,26 +32,92 @@ export function IndonesiaRegionChecker() {
   const [selected, setSelected] = useState<RegionSuggestion | null>(null);
   const [manualMode, setManualMode] = useState(false);
 
+  // Pemilih bertingkat lengkap (Provinsi -> Kab/Kota -> Kecamatan) dari /data/wilayah/<prov>.json
+  const [provCode, setProvCode] = useState("");
+  const [regCode, setRegCode] = useState("");
+  const [distCode, setDistCode] = useState("");
+  const [chunk, setChunk] = useState<ProvinceChunk | null>(null);
+  const [loadingChunk, setLoadingChunk] = useState(false);
+
+  useEffect(() => {
+    if (!provCode) {
+      setChunk(null);
+      setRegCode("");
+      setDistCode("");
+      return;
+    }
+    let cancelled = false;
+    setLoadingChunk(true);
+    setRegCode("");
+    setDistCode("");
+    fetch(`/data/wilayah/${provCode}.json`)
+      .then((res) => (res.ok ? (res.json() as Promise<ProvinceChunk>) : null))
+      .then((data) => {
+        if (!cancelled) {
+          setChunk(data);
+          setLoadingChunk(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setChunk(null);
+          setLoadingChunk(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [provCode]);
+
+  const districtsForRegency = useMemo(() => {
+    if (!chunk || !regCode) return [];
+    const prefix = `${regCode}.`;
+    return chunk.d.filter(([code]) => code.startsWith(prefix));
+  }, [chunk, regCode]);
+
+  const selectedProvince = useMemo(
+    () => INDONESIA_PROVINCES.find((p) => p.code === provCode) ?? null,
+    [provCode]
+  );
+
+  const selectedRegencyName = useMemo(
+    () => chunk?.r.find(([c]) => c === regCode)?.[1] ?? "",
+    [chunk, regCode]
+  );
+
+  const selectedDistrictName = useMemo(
+    () => districtsForRegency.find(([c]) => c === distCode)?.[1] ?? "",
+    [districtsForRegency, distCode]
+  );
+
+  const cascadeLabel = useMemo(() => {
+    if (!selectedProvince) return null;
+    const parts = [selectedDistrictName, selectedRegencyName, selectedProvince.name].filter(Boolean);
+    return parts.join(", ");
+  }, [selectedDistrictName, selectedRegencyName, selectedProvince]);
+
   const suggestions = useMemo(() => searchIndonesiaRegions(query, 8), [query]);
+  const activeLabel = selected?.label ?? cascadeLabel;
 
   return (
     <Card className="vcom-elev-1 border-border/80">
       <CardHeader className="space-y-1.5">
         <CardTitle className="text-lg">
           {isEn
-            ? "Check Indonesia-Wide Delivery Coverage (38 Provinces)"
-            : "Cek Wilayah Pengantaran Seluruh Indonesia (38 Provinsi)"}
+            ? "Check Indonesia-Wide Delivery Coverage"
+            : "Cek Wilayah Pengantaran Seluruh Indonesia"}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           {isEn
-            ? "Search your city or province below. Shipping fees are quoted manually by our admin after checkout — no automatic estimates — and you can approve, appeal (up to 3×), or cancel before paying."
-            : "Cari kota/kabupaten atau provinsi tujuan Anda. Ongkir dihitung manual oleh admin setelah pesanan masuk (tanpa estimasi otomatis) dan dapat Anda setujui, ajukan banding (maks. 3×), atau batalkan sebelum membayar."}
+            ? "Search or pick your province, city/regency, and district below. Shipping fees are quoted manually by our admin after checkout — no automatic estimates — and you can approve, appeal (up to 3×), or cancel before paying."
+            : "Cari atau pilih provinsi, kabupaten/kota, dan kecamatan tujuan Anda. Ongkir dihitung manual oleh admin setelah pesanan masuk (tanpa estimasi otomatis) dan dapat Anda setujui, ajukan banding (maks. 3×), atau batalkan sebelum membayar."}
         </p>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5">
+        {/* 1. Pencarian cepat */}
         <div className="space-y-1.5">
           <Label htmlFor="region-search-input">
-            {isEn ? "City, Regency, or Province" : "Kota, Kabupaten, atau Provinsi"}
+            {isEn ? "Quick Search (City or Province)" : "Pencarian Cepat (Kota atau Provinsi)"}
           </Label>
           <div className="relative">
             <Search
@@ -97,8 +168,8 @@ export function IndonesiaRegionChecker() {
           {query.trim().length >= 2 && !selected && suggestions.length === 0 ? (
             <div className="rounded-xl border border-border bg-surface-muted/60 p-3 text-xs text-muted-foreground">
               {isEn
-                ? "Region not listed in quick suggestions? No problem — we ship nationwide across all 38 Indonesian provinces. You can type your full manual address (street, RT/RW, village, district, city, province, postal code, landmark) directly at checkout."
-                : "Kecamatan atau kota tidak muncul di daftar cepat? Tenang — kami melayani pengantaran ke seluruh 38 provinsi Indonesia. Anda dapat menulis alamat manual lengkap (jalan, nomor, RT/RW, kelurahan, kecamatan, kota, provinsi, kode pos, patokan) langsung saat checkout."}
+                ? "Region not in quick suggestions? Use the province, city/regency, and district selector below or enter your full manual address directly at checkout."
+                : "Wilayah belum muncul di saran cepat? Gunakan pemilih provinsi, kabupaten/kota, dan kecamatan di bawah atau tulis alamat manual lengkap saat checkout."}
               <div className="mt-2">
                 <Button
                   type="button"
@@ -113,7 +184,87 @@ export function IndonesiaRegionChecker() {
           ) : null}
         </div>
 
-        {selected || manualMode ? (
+        {/* 2. Pemilih lengkap Provinsi -> Kab/Kota -> Kecamatan */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="region-prov-select">
+              {isEn ? "Province" : "Provinsi"}
+            </Label>
+            <select
+              id="region-prov-select"
+              value={provCode}
+              onChange={(e) => {
+                setProvCode(e.target.value);
+                setSelected(null);
+              }}
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <option value="">{isEn ? "Select province..." : "Pilih provinsi..."}</option>
+              {INDONESIA_PROVINCES.map((p) => (
+                <option key={p.code} value={p.code}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="region-reg-select">
+              {isEn ? "City / Regency" : "Kabupaten / Kota"}
+            </Label>
+            <select
+              id="region-reg-select"
+              value={regCode}
+              disabled={!provCode || loadingChunk || !chunk}
+              onChange={(e) => {
+                setRegCode(e.target.value);
+                setDistCode("");
+                setSelected(null);
+              }}
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <option value="">
+                {loadingChunk
+                  ? isEn
+                    ? "Loading..."
+                    : "Memuat..."
+                  : isEn
+                    ? "Select city/regency..."
+                    : "Pilih kab/kota..."}
+              </option>
+              {(chunk?.r ?? []).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="region-dist-select">
+              {isEn ? "District" : "Kecamatan"}
+            </Label>
+            <select
+              id="region-dist-select"
+              value={distCode}
+              disabled={!regCode || districtsForRegency.length === 0}
+              onChange={(e) => {
+                setDistCode(e.target.value);
+                setSelected(null);
+              }}
+              className="flex h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <option value="">{isEn ? "Select district..." : "Pilih kecamatan..."}</option>
+              {districtsForRegency.map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {activeLabel || manualMode ? (
           <div className="vcom-fade-up rounded-xl border border-primary/25 bg-surface-subtle/60 p-4 space-y-2.5">
             <div className="flex items-start gap-2.5">
               <CheckCircle2
@@ -122,13 +273,13 @@ export function IndonesiaRegionChecker() {
               />
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">
-                  {selected
+                  {activeLabel
                     ? isEn
-                      ? `Delivery available to ${selected.label}`
-                      : `Pengantaran tersedia ke ${selected.label}`
+                      ? `Delivery available to ${activeLabel}`
+                      : `Pengantaran tersedia ke ${activeLabel}`
                     : isEn
-                      ? "Nationwide manual address supported (all 38 provinces)"
-                      : "Alamat manual seluruh 38 provinsi Indonesia didukung"}
+                      ? "Nationwide manual address supported across Indonesia"
+                      : "Alamat manual seluruh Indonesia didukung"}
                 </p>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {isEn
@@ -154,8 +305,8 @@ export function IndonesiaRegionChecker() {
 
         <p className="text-xs text-muted-foreground">
           {isEn
-            ? `Covering all ${INDONESIA_PROVINCES.length} official provinces of Indonesia (Kepmendagri dataset).`
-            : `Mencakup seluruh ${INDONESIA_PROVINCES.length} provinsi resmi di Indonesia (data wilayah Kepmendagri).`}
+            ? `Covering all ${INDONESIA_PROVINCES.length} official provinces of Indonesia.`
+            : `Mencakup seluruh ${INDONESIA_PROVINCES.length} provinsi resmi di Indonesia.`}
         </p>
       </CardContent>
     </Card>
