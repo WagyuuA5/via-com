@@ -700,6 +700,20 @@ export function SiteContentManager({
               title={`Tambah Testimoni (${locale.toUpperCase()})`}
               description="Persetujuan publikasi (consent_confirmed) WAJIB dicentang sebelum testimoni dapat diaktifkan."
             >
+              <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-slate-700">
+                <strong className="text-[#0A3D91]">
+                  Pemberitahuan Sistem Ulasan Baru:
+                </strong>{" "}
+                Testimoni di beranda dan halaman publik kini bersumber dari
+                ulasan pelanggan di menu{" "}
+                <Link
+                  href="/admin/ulasan"
+                  className="font-semibold text-[#0A3D91] underline"
+                >
+                  Ulasan Pelanggan (/admin/ulasan)
+                </Link>
+                . Data lama di bawah tetap dipertahankan sebagai arsip.
+              </div>
               <div className="space-y-1">
                 <Label htmlFor="t-quote">Kutipan (10–600 karakter)</Label>
                 <Textarea

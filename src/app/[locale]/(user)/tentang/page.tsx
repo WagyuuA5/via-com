@@ -5,6 +5,7 @@ import { Marquee } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TestimonialsCarousel } from "@/features/home/components/testimonials-carousel";
+import { listApprovedReviews } from "@/features/reviews/queries";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import type { AppLocale } from "@/lib/constants";
 import { Link } from "@/lib/i18n/navigation";
@@ -26,9 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TentangPage() {
   const locale = (await getLocale()) as AppLocale;
   const isEn = locale === "en";
-  const [settings, content] = await Promise.all([
+  const [settings, content, approvedReviews] = await Promise.all([
     getPublicSiteSettings(),
     getPublicSiteContent(locale),
+    listApprovedReviews({ limit: 12 }),
   ]);
 
   return (
@@ -205,8 +207,8 @@ export default async function TentangPage() {
           </section>
         ) : null}
 
-        {/* Bagian Testimoni (tersembunyi bila belum ada testimoni berizin di admin) */}
-        {content.testimonials.length > 0 ? (
+        {/* Bagian Testimoni (sumber: tabel reviews yang disetujui) */}
+        {approvedReviews.length > 0 ? (
           <section id="testimoni" className="scroll-mt-24 space-y-6">
             <div className="space-y-2">
               <p className="text-xs font-bold tracking-wider text-[#0A3D91] uppercase">
@@ -220,7 +222,7 @@ export default async function TentangPage() {
                 aria-hidden="true"
               />
             </div>
-            <TestimonialsCarousel items={content.testimonials} isEn={isEn} />
+            <TestimonialsCarousel items={approvedReviews} isEn={isEn} />
           </section>
         ) : null}
       </div>

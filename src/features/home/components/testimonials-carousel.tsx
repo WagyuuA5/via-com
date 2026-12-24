@@ -1,40 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, Quote, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { ReviewCard } from "@/features/reviews/components/review-card";
+import type { PublicReview } from "@/features/reviews/types";
 import { Link } from "@/lib/i18n/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-
-export type CarouselTestimonial = {
-  id: string;
-  quote: string;
-  authorName: string;
-  authorRole?: string | null;
-  company?: string | null;
-};
 
 type TestimonialsCarouselProps = {
-  items: CarouselTestimonial[];
+  items: PublicReview[];
   isEn: boolean;
 };
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const first = parts[0];
-  const last = parts[parts.length - 1];
-  if (!first) return "VC";
-  if (parts.length === 1 || !last) return first.slice(0, 2).toUpperCase();
-  return `${first[0] ?? "V"}${last[0] ?? "C"}`.toUpperCase();
-}
-
 /**
- * Carousel Testimoni Klien (Fase 15 D.6):
- * - 3 kartu desktop / 2 tablet / 1 HP
- * - Bintang, tanda kutip biru, inisial, nama, jabatan, perusahaan
- * - Navigasi titik, tombol panah, geser sentuh, tombol jeda, tombol ungu "Lihat Semua Testimoni"
+ * Carousel Testimoni Klien di Beranda sesuai docs/DESIGN_SPEC.md Bagian 5:
+ * - Kartu: 3 desktop (>= 992px), 2 tablet (640-991px), 1 HP (< 640px), celah 20 px, min-height 300 px
+ * - Titik carousel: 10 px (aktif 13 px #0A3D91, tidak aktif #C5D3EA), celah 12 px, 24 px di bawah kartu
+ * - Tombol "Lihat Semua Ulasan →": 250×40 px pil gradien more, 28 px di bawah titik, menuju /ulasan
+ * - Geser otomatis tiap 6 detik, berhenti saat hover/fokus, bisa digeser dengan jari & keyboard
  */
-export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps) {
+export function TestimonialsCarousel({
+  items,
+  isEn,
+}: TestimonialsCarouselProps) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -63,9 +50,8 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
 
   if (total === 0) return null;
 
-  // Tampilkan hingga 3 kartu berurutan mulai dari `index` (wrap-around)
   const visibleCount = Math.min(3, total);
-  const visibleItems: CarouselTestimonial[] = [];
+  const visibleItems: PublicReview[] = [];
   for (let offset = 0; offset < visibleCount; offset += 1) {
     const picked = items[(index + offset) % total];
     if (picked) visibleItems.push(picked);
@@ -73,9 +59,23 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
 
   return (
     <div
-      className="space-y-8"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={isEn ? "Client testimonials" : "Testimoni klien"}
+      tabIndex={0}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          next();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          prev();
+        }
+      }}
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -86,129 +86,63 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
         if (dx < -40) next();
         else if (dx > 40) prev();
       }}
+      className="focus:outline-none"
     >
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Grid 3 / 2 / 1 dengan celah 20 px */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleItems.map((item, cardIdx) => (
-          <Card
+          <div
             key={`${item.id}-${cardIdx}`}
-            className={`vcom-elev-2 h-full border-[#E2E8F0] bg-white ${
+            className={
               cardIdx === 1
-                ? "hidden md:flex md:flex-col"
+                ? "hidden sm:block"
                 : cardIdx === 2
-                  ? "hidden lg:flex lg:flex-col"
-                  : "flex flex-col"
-            }`}
+                  ? "hidden lg:block"
+                  : "block"
+            }
           >
-            <CardContent className="flex flex-1 flex-col justify-between space-y-5 p-6">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-0.5 text-[#FFB000]" aria-label="5 / 5">
-                    {Array.from({ length: 5 }).map((_, s) => (
-                      <Star
-                        key={s}
-                        className="h-4 w-4 fill-current"
-                        aria-hidden="true"
-                      />
-                    ))}
-                  </div>
-                  <Quote
-                    className="h-7 w-7 text-[#0A3D91]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <blockquote className="text-sm leading-relaxed text-[#374151]">
-                  &ldquo;{item.quote}&rdquo;
-                </blockquote>
-              </div>
-
-              <div className="flex items-center gap-3 border-t border-border/80 pt-4">
-                <span
-                  aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F8FD] text-xs font-bold text-[#0A3D91]"
-                >
-                  {getInitials(item.authorName)}
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-[#111827]">
-                    {item.authorName}
-                  </p>
-                  <p className="truncate text-xs text-[#6b7280]">
-                    {[item.authorRole, item.company].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            <ReviewCard review={item} isEn={isEn} />
+          </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          {total > 1 ? (
-            <>
+      {/* Titik carousel: 10 px (aktif 13 px #0A3D91, lainnya #C5D3EA), celah 12 px, 24 px di bawah kartu */}
+      {total > 1 ? (
+        <div
+          className="mt-6 flex items-center justify-center gap-3"
+          role="tablist"
+          aria-label={isEn ? "Choose testimonial slide" : "Pilih slide testimoni"}
+        >
+          {items.map((it, dotIdx) => {
+            const active = dotIdx === index;
+            return (
               <button
+                key={it.id}
                 type="button"
-                onClick={prev}
-                aria-label={isEn ? "Previous testimonial" : "Testimoni sebelumnya"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#0A3D91] hover:text-[#0A3D91] cursor-pointer"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={next}
-                aria-label={isEn ? "Next testimonial" : "Testimoni berikutnya"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#0A3D91] hover:text-[#0A3D91] cursor-pointer"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={
-                  paused
-                    ? isEn
-                      ? "Play testimonials carousel"
-                      : "Jalankan carousel testimoni"
-                    : isEn
-                      ? "Pause testimonials carousel"
-                      : "Jeda carousel testimoni"
+                role="tab"
+                aria-selected={active}
+                aria-label={`${isEn ? "Slide" : "Slide"} ${dotIdx + 1}`}
+                onClick={() => setIndex(dotIdx)}
+                className={
+                  active
+                    ? "h-[13px] w-[13px] rounded-full bg-[#0A3D91] transition-all cursor-pointer"
+                    : "h-[10px] w-[10px] rounded-full bg-[#C5D3EA] transition-all hover:bg-[#0A3D91]/60 cursor-pointer"
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-[#0A3D91] cursor-pointer"
-              >
-                {paused ? (
-                  <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-              </button>
-
-              <div className="ml-2 flex items-center gap-1.5" role="tablist">
-                {items.map((it, dotIdx) => (
-                  <button
-                    key={it.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={dotIdx === index}
-                    aria-label={`${isEn ? "Slide" : "Slide"} ${dotIdx + 1}`}
-                    onClick={() => setIndex(dotIdx)}
-                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                      dotIdx === index
-                        ? "w-3.5 bg-[#0A3D91]"
-                        : "w-2.5 bg-[#C5D3EA] hover:bg-[#0A3D91]/60"
-                    }`}
-                  />
-                ))}
-              </div>
-            </>
-          ) : null}
+              />
+            );
+          })}
         </div>
+      ) : null}
 
-        <Button variant="more" size="md" asChild>
-          <Link href="/tentang#testimoni">
-            {isEn ? "View All Testimonials" : "Lihat Semua Testimoni"}
-          </Link>
-        </Button>
+      {/* Tombol "Lihat Semua Ulasan →": 250×40 px pil gradien more, 28 px di bawah titik */}
+      <div className="mt-7 flex justify-center">
+        <Link
+          href="/ulasan"
+          className="inline-flex h-10 w-[250px] items-center justify-center gap-2 whitespace-nowrap rounded-full vcom-more-gradient text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] transition-transform hover:-translate-y-0.5"
+        >
+          <span>{isEn ? "View All Reviews" : "Lihat Semua Ulasan"}</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

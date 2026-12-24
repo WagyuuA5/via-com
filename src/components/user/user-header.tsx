@@ -184,7 +184,6 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      prefetch={item.href === "/klien" ? false : undefined}
                       role="menuitem"
                       onClick={() => setOpenDropdown(null)}
                       className="flex min-h-[40px] items-center gap-2.5 rounded-[8px] px-3 text-sm font-medium text-[#0B1220] transition-colors hover:bg-[#F5F8FD] hover:text-[#0A3D91]"
@@ -241,7 +240,6 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      prefetch={item.href === "/klien" ? false : undefined}
                       role="menuitem"
                       onClick={() => setOpenDropdown(null)}
                       className={cn(

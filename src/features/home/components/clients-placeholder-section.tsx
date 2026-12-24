@@ -1,58 +1,61 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Marquee, Reveal } from "@/components/motion";
+import { listApprovedReviews } from "@/features/reviews/queries";
 import type { AppLocale } from "@/lib/constants";
 import { Link } from "@/lib/i18n/navigation";
 import { getPublicSiteContent } from "@/lib/site-content";
 import { TestimonialsCarousel } from "./testimonials-carousel";
 
 /**
- * Menampilkan bagian Dipercaya Oleh (D.5) dan Testimoni Klien (D.6)
- * HANYA bila ada data aktif di database (Aturan G: tanpa klien/testimoni contoh).
+ * Menampilkan bagian Dipercaya Oleh dan Testimoni Klien (Bagian 5):
+ * - Sumber Testimoni Klien: tabel `reviews` (hanya disetujui + disorot ke beranda).
+ * - Bila belum ada ulasan yang disetujui & disorot, seluruh section Testimoni Klien disembunyikan.
  */
 export async function ClientsPlaceholderSection() {
   const locale = (await getLocale()) as AppLocale;
   const isEn = locale === "en";
-  const [t, content] = await Promise.all([
+  const [t, content, featuredReviews] = await Promise.all([
     getTranslations("home.clients"),
     getPublicSiteContent(locale),
+    listApprovedReviews({ featuredOnly: true, limit: 12 }),
   ]);
 
-  const { clientLogos, testimonials } = content;
-  if (clientLogos.length === 0 && testimonials.length === 0) {
+  const { clientLogos } = content;
+  if (clientLogos.length === 0 && featuredReviews.length === 0) {
     return null;
   }
 
   return (
-    <section className="vcom-section-divider bg-white py-16 md:py-20">
+    <section className="vcom-section-divider bg-white py-10 md:py-16">
       <div className="vcom-container space-y-16">
         {clientLogos.length > 0 ? (
           <Reveal>
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-              {/* Kiri: judul kecil, angka besar biru (data nyata), tautan portofolio */}
               <div className="space-y-3 lg:col-span-4">
                 <p className="vcom-eyebrow">{t("eyebrow")}</p>
                 <div className="flex items-baseline gap-2">
                   <span className="text-4xl font-extrabold tracking-tight text-[#0A3D91] sm:text-5xl">
                     {clientLogos.length}+
                   </span>
-                  <span className="text-sm font-semibold text-[#111827]">
+                  <span className="text-sm font-semibold text-[#0B1220]">
                     {isEn ? "Partner Organizations" : "Klien & Mitra"}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-[#6b7280]">
+                <p className="text-sm leading-relaxed text-[#64748B]">
                   {t("title")}
                 </p>
                 <Link
-                  href="/tentang#klien"
+                  href="/klien"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A3D91] hover:underline"
                 >
-                  <span>{isEn ? "View Client Portfolio" : "Lihat Portofolio Klien"}</span>
+                  <span>
+                    {isEn ? "View Client Portfolio" : "Lihat Portofolio Klien"}
+                  </span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
 
-              {/* Kanan: marquee abu-abu -> berwarna saat hover, tepi memudar, jeda saat hover/fokus */}
               <div className="lg:col-span-8">
                 <Marquee
                   ariaLabel={
@@ -72,24 +75,24 @@ export async function ClientsPlaceholderSection() {
           </Reveal>
         ) : null}
 
-        {testimonials.length > 0 ? (
+        {featuredReviews.length > 0 ? (
           <div className="space-y-8 rounded-2xl bg-[#F5F8FD] p-6 sm:p-10">
-            <div className="space-y-3">
-              <p className="text-xs font-bold tracking-wider text-[#0A3D91] uppercase">
+            <div className="text-center">
+              <h2 className="text-[24px] font-bold text-[#0B1220] md:text-[32px]">
                 {isEn ? "Client Testimonials" : "Testimoni Klien"}
-              </p>
-              <h2 className="vcom-h2 font-extrabold">
-                {isEn
-                  ? "What Our Clients Say"
-                  : "Kata Klien Tentang Via Computer"}
               </h2>
               <span
-                className="block h-1 w-[50px] rounded-full bg-[#0A3D91]"
+                className="mx-auto mt-3 block h-1 w-[50px] rounded-full bg-[#0A3D91]"
                 aria-hidden="true"
               />
+              <p className="mt-4 text-[15px] text-[#56657A]">
+                {isEn
+                  ? "What our clients say about our services"
+                  : "Apa kata mereka tentang layanan kami"}
+              </p>
             </div>
 
-            <TestimonialsCarousel items={testimonials} isEn={isEn} />
+            <TestimonialsCarousel items={featuredReviews} isEn={isEn} />
           </div>
         ) : null}
       </div>

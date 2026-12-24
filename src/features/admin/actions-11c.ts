@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
 import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import { mapAdminDbError } from "./errors";
@@ -367,4 +368,80 @@ export async function adminSetProductFeaturedAction(
 
   revalidatePublicContent();
   return { ok: true, data: null, message: "Status produk unggulan diperbarui." };
+}
+
+const moderateReviewSchema = z.object({
+  reviewId: z.string().uuid(),
+  action: z.enum(["approve", "reject", "hide", "feature", "reply"]),
+  rejectionReason: z
+    .enum(["spam", "kata_kasar", "data_pribadi", "tidak_relevan"])
+    .optional()
+    .nullable(),
+  adminReply: z.string().trim().max(600).optional().nullable(),
+  isFeatured: z.boolean().optional().nullable(),
+});
+
+export async function adminModerateReviewAction(
+  input: unknown
+): Promise<AdminActionResult<null>> {
+  try {
+    await requireAdmin({ mode: "throw" });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof AdminAuthError ? err.message : "Akses ditolak.",
+    };
+  }
+
+  const parsed = moderateReviewSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Data moderasi ulasan tidak valid.",
+    };
+  }
+
+  const d = parsed.data;
+  if (d.action === "reject" && !d.rejectionReason) {
+    return {
+      ok: false,
+      error: "Alasan penolakan wajib dipilih (spam, kata kasar, data pribadi, atau tidak relevan).",
+    };
+  }
+  if (d.action === "reply" && (!d.adminReply || d.adminReply.trim().length === 0)) {
+    return { ok: false, error: "Balasan admin wajib diisi." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc(
+    "admin_moderate_review" as never,
+    {
+      p_review_id: d.reviewId,
+      p_action: d.action,
+      p_rejection_reason: d.rejectionReason ?? null,
+      p_admin_reply: d.adminReply ?? null,
+      p_is_featured: d.isFeatured ?? null,
+    } as never
+  );
+
+  if (error) return { ok: false, error: mapAdminDbError(error) };
+
+  revalidatePublicContent();
+  revalidatePath("/ulasan");
+  revalidatePath("/en/ulasan");
+  revalidatePath("/klien");
+  revalidatePath("/en/klien");
+  revalidatePath("/admin/ulasan");
+
+  const labelMap: Record<typeof d.action, string> = {
+    approve: "Ulasan disetujui dan tayang di situs.",
+    reject: "Ulasan ditolak beserta alasan.",
+    hide: "Ulasan disembunyikan dari publik.",
+    feature: d.isFeatured
+      ? "Ulasan disorot ke beranda."
+      : "Sorotan beranda untuk ulasan dihapus.",
+    reply: "Balasan admin berhasil disimpan.",
+  };
+
+  return { ok: true, data: null, message: labelMap[d.action] };
 }
