@@ -10,15 +10,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground shadow-[0_6px_18px_-6px_rgba(13,110,253,0.45)] hover:bg-primary-hover",
+          "bg-primary text-primary-foreground shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-primary-hover",
         gradient:
-          "vcom-cta-gradient text-white shadow-[0_8px_22px_-6px_rgba(102,16,242,0.42)] hover:opacity-95",
+          "vcom-cta-gradient text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
         yellow:
-          "bg-[#ffc107] text-[#111827] shadow-[0_6px_18px_-6px_rgba(255,193,7,0.5)] hover:bg-[#eab308]",
+          "vcom-cta-gradient text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
         green:
-          "bg-[#16a34a] text-white shadow-[0_6px_18px_-6px_rgba(22,163,74,0.45)] hover:bg-[#15803d]",
-        purple:
-          "bg-[#6610f2] text-white shadow-[0_6px_18px_-6px_rgba(102,16,242,0.45)] hover:bg-[#520dc2]",
+          "bg-[#157F3C] text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-[#116830]",
+        more:
+          "vcom-more-gradient text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         outline:

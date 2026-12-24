@@ -52,7 +52,7 @@ export function Marquee({
             className="max-h-9 w-auto object-contain opacity-75 grayscale transition-all duration-200 hover:opacity-100 hover:grayscale-0"
           />
         ) : (
-          <span className="max-w-[180px] truncate text-sm font-bold tracking-tight text-slate-600 transition-colors hover:text-[#0d6efd]">
+          <span className="max-w-[180px] truncate text-sm font-bold tracking-tight text-slate-600 transition-colors hover:text-[#0A3D91]">
             {item.name}
           </span>
         )}

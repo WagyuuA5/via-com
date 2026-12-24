@@ -1,83 +1,82 @@
 /* ==========================================================================
-   Via Computer Design Tokens — Spesifikasi Desain Tahap 1
-   Acuan tunggal: Spesifikasi Desain dan Fitur Ulasan (24 Desember 2026)
+   Via Computer Design Tokens — Palet Logo Via Computer (Tahap 1)
+   Acuan tunggal: docs/DESIGN_SPEC.md (24 Desember 2026)
    ========================================================================== */
 
 :root {
   /* Warna inti sesuai tabel spesifikasi */
-  --primary: #0d6efd;
-  --primary-deep: #0057b2;
-  --primary-hover: #0057b2;
+  --primary: #0a3d91;
+  --primary-deep: #061b45;
+  --primary-hover: #061b45;
   --primary-foreground: #ffffff;
 
-  --header-from: #0a2e5d;
-  --header-to: #0a6bf0;
-  --header-gradient: linear-gradient(90deg, #0a2e5d 0%, #0a6bf0 100%);
+  --header-from: #061b45;
+  --header-to: #0a3d91;
+  --header-gradient: linear-gradient(90deg, #061b45 0%, #0a3d91 100%);
 
-  --cta-from: #0d6efd;
-  --cta-to: #6610f2;
-  --cta-gradient: linear-gradient(90deg, #0d6efd 0%, #6610f2 100%);
+  --cta-from: #ff8a00;
+  --cta-to: #ffc400;
+  --cta-gradient: linear-gradient(90deg, #ff8a00 0%, #ffc400 100%);
 
-  --violet-from: #8754f3;
-  --violet-to: #702ed6;
-  --violet-gradient: linear-gradient(90deg, #8754f3 0%, #702ed6 100%);
+  --more-from: #0a3d91;
+  --more-to: #1268d3;
+  --more-gradient: linear-gradient(90deg, #0a3d91 0%, #1268d3 100%);
 
-  --dot-idle: #9cc4ff;
-  --star: #ffc205;
-  --accent-yellow: #f0c62e;
+  --dot-idle: #c5d3ea;
+  --star: #ffb000;
+  --accent-yellow: #ff8a00;
+  --accent-soft: #fff4e5;
+  --accent-text: #9a4d00;
 
-  --fab-from: #1dbf6c;
-  --fab-to: #17a676;
-  --fab-gradient: linear-gradient(135deg, #1dbf6c 0%, #17a676 100%);
+  --fab-from: #061b45;
+  --fab-to: #0a3d91;
+  --fab-gradient: linear-gradient(135deg, #061b45 0%, #0a3d91 100%);
 
-  --heading: #111827;
-  --body: #4b5563;
-  --text-muted: #6b7280;
+  --whatsapp: #157f3c;
 
-  --border: #dee2e6;
-  --border-subtle: rgba(17, 24, 39, 0.08);
-  --input: #dee2e6;
-  --ring: #0d6efd;
+  --heading: #0b1220;
+  --body: #475569;
+  --text-muted: #64748b;
+  --muted-on-tint: #56657a;
+
+  --border: #e2e8f0;
+  --border-subtle: rgba(11, 18, 32, 0.08);
+  --input: #e2e8f0;
+  --ring: #0a3d91;
 
   --surface: #ffffff;
-  --surface-subtle: #eff6ff;
-  --surface-muted: #f8f9fa;
+  --surface-tint: #f5f8fd;
+  --surface-subtle: #f5f8fd;
+  --surface-muted: #f5f8fd;
 
   --background: #ffffff;
-  --foreground: #111827;
+  --foreground: #0b1220;
 
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0b1220;
 
   --popover: #ffffff;
-  --popover-foreground: #111827;
+  --popover-foreground: #0b1220;
 
-  --secondary: #eff6ff;
-  --secondary-foreground: #0057b2;
+  --secondary: #f5f8fd;
+  --secondary-foreground: #061b45;
 
-  --muted: #f8f9fa;
-  --muted-foreground: #6b7280;
+  --muted: #f5f8fd;
+  --muted-foreground: #56657a;
 
-  --accent: #eff6ff;
-  --accent-foreground: #0d6efd;
+  --accent: #fff4e5;
+  --accent-foreground: #9a4d00;
 
-  --accent-sky: #0284c7;
-  --accent-purple: #6610f2;
-  --accent-orange: #f97316;
-  --accent-green: #1dbf6c;
-  --footer-navy: #111827;
+  --footer-navy: #061b45;
+  --hero-gradient: linear-gradient(90deg, #061b45 0%, #0a3d91 100%);
 
-  --accent-gradient: linear-gradient(90deg, #0d6efd 0%, #0a6bf0 100%);
-  --news-gradient: linear-gradient(135deg, #c2410c 0%, #dc2626 100%);
-  --hero-gradient: linear-gradient(90deg, #0a2e5d 0%, #0a6bf0 100%);
-
-  --success: #1dbf6c;
+  --success: #157f3c;
   --success-subtle: #dcfce7;
   --success-foreground: #14532d;
 
-  --warning: #d97706;
-  --warning-subtle: #fef3c7;
-  --warning-foreground: #78350f;
+  --warning: #9a4d00;
+  --warning-subtle: #fff4e5;
+  --warning-foreground: #9a4d00;
 
   --destructive: #dc3545;
   --destructive-subtle: #fee2e2;
@@ -85,11 +84,11 @@
 
   /* Bayangan sesuai spesifikasi */
   --shadow-card: 0 2px 12px rgba(17, 24, 39, 0.08);
-  --shadow-button: 0 6px 16px rgba(13, 110, 253, 0.28);
+  --shadow-button: 0 6px 16px rgba(10, 61, 145, 0.22);
 
   --elevation-1: 0 2px 12px rgba(17, 24, 39, 0.08);
   --elevation-2: 0 2px 12px rgba(17, 24, 39, 0.08);
-  --elevation-3: 0 6px 16px rgba(13, 110, 253, 0.28);
+  --elevation-3: 0 6px 16px rgba(10, 61, 145, 0.22);
 
   /* Skala radius sesuai spesifikasi */
   --radius-xs: 6px;
@@ -111,37 +110,38 @@
 }
 
 .dark {
-  --background: #0b1120;
+  --background: #061b45;
   --foreground: #f8fafc;
 
-  --surface: #0f172a;
-  --surface-subtle: #172554;
-  --surface-muted: #1e293b;
+  --surface: #0b1220;
+  --surface-tint: #0f234c;
+  --surface-subtle: #0f234c;
+  --surface-muted: #132a57;
 
-  --card: #0f172a;
+  --card: #0b1220;
   --card-foreground: #f8fafc;
 
-  --popover: #0f172a;
+  --popover: #0b1220;
   --popover-foreground: #f8fafc;
 
   --primary: #3b82f6;
-  --primary-hover: #2563eb;
+  --primary-hover: #1268d3;
   --primary-foreground: #ffffff;
 
-  --secondary: #1e293b;
+  --secondary: #132a57;
   --secondary-foreground: #e2e8f0;
 
-  --muted: #1e293b;
+  --muted: #132a57;
   --muted-foreground: #94a3b8;
 
-  --accent: #172554;
-  --accent-foreground: #bfdbfe;
+  --accent: #132a57;
+  --accent-foreground: #ffc400;
 
   --success: #22c55e;
   --success-subtle: #14532d;
   --success-foreground: #dcfce7;
 
-  --warning: #f59e0b;
+  --warning: #ffb000;
   --warning-subtle: #78350f;
   --warning-foreground: #fef3c7;
 

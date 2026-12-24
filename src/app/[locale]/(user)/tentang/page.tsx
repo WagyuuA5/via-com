@@ -209,14 +209,14 @@ export default async function TentangPage() {
         {content.testimonials.length > 0 ? (
           <section id="testimoni" className="scroll-mt-24 space-y-6">
             <div className="space-y-2">
-              <p className="text-xs font-bold tracking-wider text-[#6610f2] uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#0A3D91] uppercase">
                 {isEn ? "Testimonials" : "Testimoni"}
               </p>
               <h2 className="vcom-h2 font-extrabold">
                 {isEn ? "Client Feedback" : "Testimoni Klien"}
               </h2>
               <span
-                className="block h-1 w-[50px] rounded-full bg-[#6610f2]"
+                className="block h-1 w-[50px] rounded-full bg-[#0A3D91]"
                 aria-hidden="true"
               />
             </div>

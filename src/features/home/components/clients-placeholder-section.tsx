@@ -33,7 +33,7 @@ export async function ClientsPlaceholderSection() {
               <div className="space-y-3 lg:col-span-4">
                 <p className="vcom-eyebrow">{t("eyebrow")}</p>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold tracking-tight text-[#0d6efd] sm:text-5xl">
+                  <span className="text-4xl font-extrabold tracking-tight text-[#0A3D91] sm:text-5xl">
                     {clientLogos.length}+
                   </span>
                   <span className="text-sm font-semibold text-[#111827]">
@@ -45,7 +45,7 @@ export async function ClientsPlaceholderSection() {
                 </p>
                 <Link
                   href="/tentang#klien"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0d6efd] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0A3D91] hover:underline"
                 >
                   <span>{isEn ? "View Client Portfolio" : "Lihat Portofolio Klien"}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -73,9 +73,9 @@ export async function ClientsPlaceholderSection() {
         ) : null}
 
         {testimonials.length > 0 ? (
-          <div className="space-y-8 rounded-3xl bg-purple-50/50 p-6 sm:p-10">
+          <div className="space-y-8 rounded-2xl bg-[#F5F8FD] p-6 sm:p-10">
             <div className="space-y-3">
-              <p className="text-xs font-bold tracking-wider text-[#6610f2] uppercase">
+              <p className="text-xs font-bold tracking-wider text-[#0A3D91] uppercase">
                 {isEn ? "Client Testimonials" : "Testimoni Klien"}
               </p>
               <h2 className="vcom-h2 font-extrabold">
@@ -84,7 +84,7 @@ export async function ClientsPlaceholderSection() {
                   : "Kata Klien Tentang Via Computer"}
               </h2>
               <span
-                className="block h-1 w-[50px] rounded-full bg-[#6610f2]"
+                className="block h-1 w-[50px] rounded-full bg-[#0A3D91]"
                 aria-hidden="true"
               />
             </div>

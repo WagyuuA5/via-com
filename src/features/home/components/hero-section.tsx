@@ -154,7 +154,7 @@ export async function HeroSection() {
                       width="96"
                       height="11"
                       rx="5"
-                      fill="#0D6EFD"
+                      fill="#0A3D91"
                     />
                     <rect
                       x="54"

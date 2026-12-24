@@ -10,9 +10,9 @@ import { formatOrderDate } from "@/features/orders/utils";
 import { Link } from "@/lib/i18n/navigation";
 
 /**
- * Bagian Berita & Artikel Terbaru (Fase 15 D.4):
- * - Aksen oranye ke merah (.vcom-news-gradient)
- * - Disembunyikan otomatis bila belum ada artikel terpublikasi (Aturan G)
+ * Bagian Berita & Artikel Terbaru:
+ * - Tag memakai accent-soft (#FFF4E5) + accent-text (#9A4D00)
+ * - Disembunyikan otomatis bila belum ada artikel terpublikasi
  */
 export async function LatestNewsSection() {
   const rawLocale = await getLocale();
@@ -30,7 +30,7 @@ export async function LatestNewsSection() {
       <div className="vcom-container space-y-10">
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-3">
-            <span className="vcom-news-gradient inline-flex rounded-full px-3 py-1 text-xs font-semibold tracking-wider text-white uppercase">
+            <span className="inline-flex rounded-full bg-[#FFF4E5] px-3 py-1 text-xs font-semibold tracking-wider text-[#9A4D00] uppercase">
               {isEn ? "Latest News & Guides" : "Berita & Panduan Terbaru"}
             </span>
             <h2 className="vcom-h2 font-extrabold">
@@ -39,12 +39,7 @@ export async function LatestNewsSection() {
             <span className="vcom-section-bar" aria-hidden="true" />
           </div>
 
-          <Button
-            variant="outline"
-            size="md"
-            asChild
-            className="border-orange-600/40 text-orange-700 hover:bg-orange-600 hover:text-white"
-          >
+          <Button variant="more" size="md" asChild>
             <Link href="/blog">
               <span>{isEn ? "View All News" : "Lihat Semua Berita"}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -56,14 +51,14 @@ export async function LatestNewsSection() {
           {latest.map((post, idx) => (
             <Reveal key={post.id} index={idx} className="h-full">
               <Card className="vcom-card-interactive vcom-elev-1 flex h-full flex-col border-border/80 bg-white">
-                <div className="vcom-news-gradient h-1.5 w-full" aria-hidden="true" />
+                <div className="h-1 w-full bg-[#0A3D91]" aria-hidden="true" />
                 <CardHeader className="space-y-2 pb-3">
                   <div className="flex flex-wrap gap-1.5">
                     {post.tags.slice(0, 2).map((tag) => (
                       <Badge
                         key={tag}
                         variant="secondary"
-                        className="bg-orange-50 text-[11px] font-semibold text-orange-700"
+                        className="bg-[#FFF4E5] text-[11px] font-semibold text-[#9A4D00]"
                       >
                         #{tag}
                       </Badge>
@@ -72,7 +67,7 @@ export async function LatestNewsSection() {
                   <CardTitle className="line-clamp-2 text-base font-bold leading-snug sm:text-lg">
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="transition-colors hover:text-[#0d6efd]"
+                      className="transition-colors hover:text-[#0A3D91]"
                     >
                       {post.title}
                     </Link>

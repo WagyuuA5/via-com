@@ -91,7 +91,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
         {visibleItems.map((item, cardIdx) => (
           <Card
             key={`${item.id}-${cardIdx}`}
-            className={`vcom-elev-2 h-full border-purple-100 bg-white ${
+            className={`vcom-elev-2 h-full border-[#E2E8F0] bg-white ${
               cardIdx === 1
                 ? "hidden md:flex md:flex-col"
                 : cardIdx === 2
@@ -102,7 +102,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
             <CardContent className="flex flex-1 flex-col justify-between space-y-5 p-6">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-0.5 text-[#ffc107]" aria-label="5 / 5">
+                  <div className="flex items-center gap-0.5 text-[#FFB000]" aria-label="5 / 5">
                     {Array.from({ length: 5 }).map((_, s) => (
                       <Star
                         key={s}
@@ -112,7 +112,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
                     ))}
                   </div>
                   <Quote
-                    className="h-7 w-7 text-[#0d6efd]/25"
+                    className="h-7 w-7 text-[#0A3D91]"
                     aria-hidden="true"
                   />
                 </div>
@@ -124,7 +124,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
               <div className="flex items-center gap-3 border-t border-border/80 pt-4">
                 <span
                   aria-hidden="true"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-xs font-bold text-[#6610f2]"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F8FD] text-xs font-bold text-[#0A3D91]"
                 >
                   {getInitials(item.authorName)}
                 </span>
@@ -150,7 +150,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
                 type="button"
                 onClick={prev}
                 aria-label={isEn ? "Previous testimonial" : "Testimoni sebelumnya"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#6610f2] hover:text-[#6610f2] cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#0A3D91] hover:text-[#0A3D91] cursor-pointer"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -158,7 +158,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
                 type="button"
                 onClick={next}
                 aria-label={isEn ? "Next testimonial" : "Testimoni berikutnya"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#6610f2] hover:text-[#6610f2] cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:border-[#0A3D91] hover:text-[#0A3D91] cursor-pointer"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -174,7 +174,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
                       ? "Pause testimonials carousel"
                       : "Jeda carousel testimoni"
                 }
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-[#6610f2] cursor-pointer"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-[#0A3D91] cursor-pointer"
               >
                 {paused ? (
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -194,8 +194,8 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
                     onClick={() => setIndex(dotIdx)}
                     className={`h-2.5 rounded-full transition-all cursor-pointer ${
                       dotIdx === index
-                        ? "w-7 bg-[#6610f2]"
-                        : "w-2.5 bg-purple-200 hover:bg-purple-300"
+                        ? "w-3.5 bg-[#0A3D91]"
+                        : "w-2.5 bg-[#C5D3EA] hover:bg-[#0A3D91]/60"
                     }`}
                   />
                 ))}
@@ -204,7 +204,7 @@ export function TestimonialsCarousel({ items, isEn }: TestimonialsCarouselProps)
           ) : null}
         </div>
 
-        <Button variant="purple" size="md" asChild>
+        <Button variant="more" size="md" asChild>
           <Link href="/tentang#testimoni">
             {isEn ? "View All Testimonials" : "Lihat Semua Testimoni"}
           </Link>

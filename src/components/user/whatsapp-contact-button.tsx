@@ -43,7 +43,7 @@ export type WhatsAppContactButtonProps = {
 };
 
 const FAB_CLASS =
-  "vcom-press fixed right-4 bottom-20 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#16a34a] text-white shadow-[0_10px_25px_-5px_rgba(22,163,74,0.55)] transition-transform duration-200 hover:scale-105 hover:bg-[#15803d] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none lg:right-6 lg:bottom-6";
+  "vcom-press vcom-fab-gradient fixed right-6 bottom-20 z-30 inline-flex h-[60px] w-[60px] items-center justify-center rounded-full text-white shadow-[0_6px_16px_rgba(10,61,145,0.28)] transition-transform duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none lg:bottom-6";
 
 const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline";
@@ -121,9 +121,9 @@ export function WhatsAppContactButton({
       <>
         <span
           aria-hidden="true"
-          className="vcom-pulse-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#16a34a]"
+          className="vcom-pulse-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#FF8A00]/40"
         />
-        <Headset className="relative h-6 w-6 shrink-0" aria-hidden="true" />
+        <Headset className="relative h-7 w-7 shrink-0" aria-hidden="true" />
       </>
     ) : (
       <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />

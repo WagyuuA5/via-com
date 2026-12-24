@@ -77,7 +77,7 @@ export function WhatsAppContactPicker({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#16a34a]/15 text-[#16a34a]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A3D91]/10 text-[#0A3D91]">
               <Headset className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -123,10 +123,10 @@ export function WhatsAppContactPicker({
                     onSelectContact(contact.id);
                     onClose();
                   }}
-                  className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle/40 px-3.5 py-2.5 transition-colors hover:border-[#16a34a]/50 hover:bg-[#16a34a]/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle/40 px-3.5 py-2.5 transition-colors hover:border-[#157F3C]/50 hover:bg-[#157F3C]/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#157F3C] text-white">
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -163,7 +163,7 @@ export function WhatsAppContactPicker({
               className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0d6efd] text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0A3D91] text-white">
                   <FileText className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

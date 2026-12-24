@@ -58,7 +58,7 @@ export async function UserFooter() {
   ];
 
   return (
-    <footer className="bg-gradient-to-br from-[#0f172a] to-[#111827] pb-20 text-slate-300 lg:pb-0">
+    <footer className="bg-[#061B45] pb-20 text-slate-300 lg:pb-0">
       <div className="vcom-container py-14 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Brand, slogan & ikon sosial */}
@@ -83,21 +83,21 @@ export async function UserFooter() {
               <a
                 href={`mailto:${settings.email}`}
                 aria-label="Email Via Computer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0d6efd] hover:bg-[#0d6efd] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0A3D91] hover:bg-[#0A3D91] hover:text-white"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={formatTelHref(settings.phoneDisplay)}
                 aria-label={isEn ? "Call Via Computer" : "Telepon Via Computer"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0d6efd] hover:bg-[#0d6efd] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0A3D91] hover:bg-[#0A3D91] hover:text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </a>
               <Link
                 href="/kontak"
                 aria-label={isEn ? "Store Location" : "Lokasi Toko"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0d6efd] hover:bg-[#0d6efd] hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0A3D91] hover:bg-[#0A3D91] hover:text-white"
               >
                 <Globe className="h-4 w-4" aria-hidden="true" />
               </Link>

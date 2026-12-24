@@ -14,7 +14,7 @@ const poppins = Poppins({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0d6efd",
+  themeColor: "#0A3D91",
 };
 
 export const metadata: Metadata = {

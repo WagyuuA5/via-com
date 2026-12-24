@@ -52,7 +52,7 @@ export async function CtaSection() {
                   size="lg"
                   context={{ type: "general" }}
                   label="WhatsApp"
-                  className="bg-[#16a34a] text-white shadow-[0_6px_18px_-6px_rgba(22,163,74,0.5)] hover:bg-[#15803d]"
+                  className="bg-[#157F3C] text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-[#116830]"
                 />
               </div>
             </div>

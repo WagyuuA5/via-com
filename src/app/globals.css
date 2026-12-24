@@ -128,16 +128,16 @@
   background-image: var(--cta-gradient);
 }
 
-.vcom-violet-gradient {
-  background-image: var(--violet-gradient);
+.vcom-more-gradient {
+  background-image: var(--more-gradient);
+}
+
+.vcom-fab-gradient {
+  background-image: var(--fab-gradient);
 }
 
 .vcom-header-gradient {
   background-image: var(--header-gradient);
-}
-
-.vcom-news-gradient {
-  background-image: var(--news-gradient);
 }
 
 .vcom-hero-grid {
