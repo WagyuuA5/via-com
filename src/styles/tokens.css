@@ -1,17 +1,50 @@
 /* ==========================================================================
-   V-com Design Tokens
-   Palet utama: #2563EB (Primary), #1D4ED8 (Hover), #EFF6FF (Section BG),
-   #FFFFFF (Surface), #0F172A (Text), #475569 (Secondary Text), #E2E8F0 (Border)
-   Status: success, warning, destructive (satu set)
+   Via Computer Design Tokens — Spesifikasi Desain Tahap 1
+   Acuan tunggal: Spesifikasi Desain dan Fitur Ulasan (24 Desember 2026)
    ========================================================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #111827;
+  /* Warna inti sesuai tabel spesifikasi */
+  --primary: #0d6efd;
+  --primary-deep: #0057b2;
+  --primary-hover: #0057b2;
+  --primary-foreground: #ffffff;
+
+  --header-from: #0a2e5d;
+  --header-to: #0a6bf0;
+  --header-gradient: linear-gradient(90deg, #0a2e5d 0%, #0a6bf0 100%);
+
+  --cta-from: #0d6efd;
+  --cta-to: #6610f2;
+  --cta-gradient: linear-gradient(90deg, #0d6efd 0%, #6610f2 100%);
+
+  --violet-from: #8754f3;
+  --violet-to: #702ed6;
+  --violet-gradient: linear-gradient(90deg, #8754f3 0%, #702ed6 100%);
+
+  --dot-idle: #9cc4ff;
+  --star: #ffc205;
+  --accent-yellow: #f0c62e;
+
+  --fab-from: #1dbf6c;
+  --fab-to: #17a676;
+  --fab-gradient: linear-gradient(135deg, #1dbf6c 0%, #17a676 100%);
+
+  --heading: #111827;
+  --body: #4b5563;
+  --text-muted: #6b7280;
+
+  --border: #dee2e6;
+  --border-subtle: rgba(17, 24, 39, 0.08);
+  --input: #dee2e6;
+  --ring: #0d6efd;
 
   --surface: #ffffff;
   --surface-subtle: #eff6ff;
-  --surface-muted: #f8fafc;
+  --surface-muted: #f8f9fa;
+
+  --background: #ffffff;
+  --foreground: #111827;
 
   --card: #ffffff;
   --card-foreground: #111827;
@@ -19,31 +52,26 @@
   --popover: #ffffff;
   --popover-foreground: #111827;
 
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-foreground: #ffffff;
-  --accent-sky: #0284c7;
-  --accent-purple: #6610f2;
-  --accent-orange: #f97316;
-  --accent-yellow: #ffc107;
-  --accent-green: #16a34a;
-  --footer-navy: #111827;
-
-  --accent-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 100%);
-  --cta-gradient: linear-gradient(135deg, #0d6efd 0%, #2563eb 48%, #6610f2 100%);
-  --news-gradient: linear-gradient(135deg, #c2410c 0%, #dc2626 100%);
-  --hero-gradient: linear-gradient(135deg, #0b2545 0%, #0d47a1 45%, #1d4ed8 80%, #2563eb 100%);
-
   --secondary: #eff6ff;
-  --secondary-foreground: #1e3a8a;
+  --secondary-foreground: #0057b2;
 
-  --muted: #f1f5f9;
-  --muted-foreground: #4b5563;
+  --muted: #f8f9fa;
+  --muted-foreground: #6b7280;
 
   --accent: #eff6ff;
   --accent-foreground: #0d6efd;
 
-  --success: #16a34a;
+  --accent-sky: #0284c7;
+  --accent-purple: #6610f2;
+  --accent-orange: #f97316;
+  --accent-green: #1dbf6c;
+  --footer-navy: #111827;
+
+  --accent-gradient: linear-gradient(90deg, #0d6efd 0%, #0a6bf0 100%);
+  --news-gradient: linear-gradient(135deg, #c2410c 0%, #dc2626 100%);
+  --hero-gradient: linear-gradient(90deg, #0a2e5d 0%, #0a6bf0 100%);
+
+  --success: #1dbf6c;
   --success-subtle: #dcfce7;
   --success-foreground: #14532d;
 
@@ -51,26 +79,35 @@
   --warning-subtle: #fef3c7;
   --warning-foreground: #78350f;
 
-  --destructive: #dc2626;
+  --destructive: #dc3545;
   --destructive-subtle: #fee2e2;
   --destructive-foreground: #ffffff;
 
-  --border: #e5e7eb;
-  --border-subtle: rgba(17, 24, 39, 0.08);
-  --input: #cbd5e1;
-  --ring: #0d6efd;
+  /* Bayangan sesuai spesifikasi */
+  --shadow-card: 0 2px 12px rgba(17, 24, 39, 0.08);
+  --shadow-button: 0 6px 16px rgba(13, 110, 253, 0.28);
 
-  /* 3 tingkat elevasi lembut berwarna (Fase 15) */
-  --elevation-1: 0 2px 10px -2px rgba(13, 110, 253, 0.08), 0 1px 3px rgba(17, 24, 39, 0.04);
-  --elevation-2: 0 10px 26px -8px rgba(13, 110, 253, 0.14), 0 2px 6px rgba(17, 24, 39, 0.05);
-  --elevation-3: 0 18px 38px -10px rgba(13, 110, 253, 0.2), 0 4px 12px rgba(17, 24, 39, 0.06);
+  --elevation-1: 0 2px 12px rgba(17, 24, 39, 0.08);
+  --elevation-2: 0 2px 12px rgba(17, 24, 39, 0.08);
+  --elevation-3: 0 6px 16px rgba(13, 110, 253, 0.28);
 
-  /* Skala radius */
-  --radius-xs: 0.5rem;
-  --radius: 0.75rem;
-  --radius-card: 1rem;
-  --radius-pill: 9999px;
-  --container-max: 1200px;
+  /* Skala radius sesuai spesifikasi */
+  --radius-xs: 6px;
+  --radius-input: 8px;
+  --radius: 8px;
+  --radius-card: 10px;
+  --radius-map: 12px;
+  --radius-pill: 999px;
+
+  /* Container & jarak section sesuai spesifikasi */
+  --container-max: 1320px;
+  --section-gap: 40px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --section-gap: 64px;
+  }
 }
 
 .dark {
