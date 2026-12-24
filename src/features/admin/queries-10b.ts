@@ -1,4 +1,6 @@
 import { adminPath } from "@/lib/surface";
+import fs from "node:fs";
+import path from "node:path";
 import { createClient } from "@/lib/supabase/server";
 
 export interface EmailOutboxRow {
@@ -174,7 +176,25 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
   ).length;
   const unconfirmedZonesCount = activeZones.length - confirmedZonesCount;
 
+  const brandDir = path.join(process.cwd(), "public", "brand");
+  const hasOfficialLogo = fs.existsSync(
+    path.join(brandDir, "logo-wordmark.png")
+  );
+  const hasOfficialMap = fs.existsSync(
+    path.join(brandDir, "peta-via-computer.webp")
+  );
+
   const appChecks: PrelaunchCheckItem[] = [
+    {
+      key: "brand_assets_official",
+      label: "Logo resmi & screenshot peta toko di public/brand/",
+      status: hasOfficialLogo && hasOfficialMap ? "ok" : "warn",
+      detail:
+        hasOfficialLogo && hasOfficialMap
+          ? "Berkas logo-wordmark.png dan peta-via-computer.webp tersedia di public/brand/."
+          : `Belum lengkap — logo-wordmark.png: ${hasOfficialLogo ? "ada" : "belum ada"}, peta-via-computer.webp: ${hasOfficialMap ? "ada" : "belum ada"}. Ekstrak berkas resmi ke public/brand/.`,
+      fix_path: "/admin/pengaturan",
+    },
     {
       key: "company_legal_identity",
       label: "Identitas Usaha: NIB & Penanggung Jawab (/admin/pengaturan)",
