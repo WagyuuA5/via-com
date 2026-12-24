@@ -158,7 +158,7 @@ export function WhatsAppContactPicker({
 
           <li>
             <Link
-              href="/penawaran"
+              href="/kontak"
               onClick={onClose}
               className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -168,12 +168,12 @@ export function WhatsAppContactPicker({
                 </span>
                 <div className="min-w-0">
                   <span className="block text-sm font-semibold text-foreground">
-                    {isEn ? "Consultation Form" : "Form Konsultasi"}
+                    {isEn ? "Contact Form" : "Formulir Kontak"}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {isEn
-                      ? "Submit corporate rental or purchase inquiry"
-                      : "Ajukan kebutuhan sewa atau pembelian unit"}
+                      ? "Send a message directly to Via Computer"
+                      : "Kirim pesan langsung ke tim Via Computer"}
                   </span>
                 </div>
               </div>

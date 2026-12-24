@@ -142,6 +142,35 @@ BEGIN
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_cust1_id::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   PERFORM public.delete_own_review(v_review_id);
   RAISE NOTICE 'PASS 6: delete_own_review enforces ownership';
+
+  -- 7. Batas 1 ulasan umum (tanpa transaksi) yang aktif per akun
+  v_review_id := public.submit_review(
+    'sewa',
+    5,
+    'Ulasan umum pertama pelanggan satu untuk uji batas aktif.',
+    'Pelanggan Satu',
+    NULL,
+    NULL,
+    true
+  );
+  v_failed := false;
+  BEGIN
+    PERFORM public.submit_review(
+      'pembelian',
+      4,
+      'Ulasan umum kedua yang seharusnya ditolak selama ulasan pertama aktif.',
+      'Pelanggan Satu',
+      NULL,
+      NULL,
+      true
+    );
+  EXCEPTION WHEN OTHERS THEN
+    v_failed := true;
+  END;
+  IF NOT v_failed THEN
+    RAISE EXCEPTION 'FAIL 7: second active general review must be rejected';
+  END IF;
+  RAISE NOTICE 'PASS 7: one active general review per account enforced';
 END;
 $$;
 

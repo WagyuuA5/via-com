@@ -382,7 +382,25 @@
 }
 
 .vcom-pulse-ring {
-  animation: vcom-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: vcom-pulse-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes vcom-bg-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+.vcom-bg-float {
+  animation: vcom-bg-float 8s ease-in-out infinite;
+}
+
+.vcom-bg-float-delayed {
+  animation: vcom-bg-float 8s ease-in-out 2.5s infinite;
 }
 
 @keyframes vcom-dropdown-enter {
@@ -430,6 +448,8 @@ html[data-motion="lite"] .vcom-aurora-orb-alt,
 html[data-motion="lite"] .vcom-shape-float-a,
 html[data-motion="lite"] .vcom-shape-float-b,
 html[data-motion="lite"] .vcom-shape-float-c,
+html[data-motion="lite"] .vcom-bg-float,
+html[data-motion="lite"] .vcom-bg-float-delayed,
 html[data-motion="lite"] .vcom-pulse-ring,
 html[data-motion="lite"] .vcom-marquee-track,
 html[data-motion="lite"] .vcom-shimmer::after {
@@ -466,6 +486,8 @@ html[data-motion="lite"] [data-reveal="hidden"] {
   .vcom-shape-float-a,
   .vcom-shape-float-b,
   .vcom-shape-float-c,
+  .vcom-bg-float,
+  .vcom-bg-float-delayed,
   .vcom-pulse-ring,
   .vcom-dropdown-enter,
   .vcom-marquee-track,

@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Marquee, Reveal } from "@/components/motion";
+import { BgDecorations } from "@/components/motion/bg-decorations";
 import { listApprovedReviews } from "@/features/reviews/queries";
 import type { AppLocale } from "@/lib/constants";
 import { Link } from "@/lib/i18n/navigation";
@@ -27,8 +28,9 @@ export async function ClientsPlaceholderSection() {
   }
 
   return (
-    <section className="vcom-section-divider bg-white py-10 md:py-16">
-      <div className="vcom-container space-y-16">
+    <section className="vcom-section-divider relative overflow-hidden bg-white py-10 md:py-16">
+      <BgDecorations />
+      <div className="vcom-container relative z-10 space-y-16">
         {clientLogos.length > 0 ? (
           <Reveal>
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -65,7 +67,9 @@ export async function ClientsPlaceholderSection() {
                   }
                   items={clientLogos.map((l) => ({
                     id: l.id,
-                    name: l.name,
+                    name: l.isDemo
+                      ? `${l.name} (${isEn ? "Sample" : "Contoh"})`
+                      : l.name,
                     logoUrl: l.logoUrl,
                     url: l.url,
                   }))}

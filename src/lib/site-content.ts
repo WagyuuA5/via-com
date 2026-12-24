@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import type { AppLocale } from "@/lib/constants";
+import { filterDemoRows } from "@/lib/demo-visibility";
 import { env, hasSupabaseEnv } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -35,6 +36,7 @@ export type PublicClientLogo = {
   logoUrl: string;
   url: string | null;
   sortOrder: number;
+  isDemo: boolean;
 };
 
 export type PublicTestimonial = {
@@ -102,6 +104,7 @@ type RawLogoRow = {
   logo_path: string;
   url: string | null;
   sort_order: number | null;
+  is_demo: boolean | null;
 };
 type RawTestiRow = {
   id: string;
@@ -134,7 +137,7 @@ async function fetchPublicSiteContentUncached(
         .order("sort_order", { ascending: true }),
       supabase
         .from("client_logos" as never)
-        .select("id, name, logo_path, url, sort_order")
+        .select("id, name, logo_path, url, sort_order, is_demo")
         .eq("is_active", true)
         .is("archived_at", null)
         .order("sort_order", { ascending: true }),
@@ -188,14 +191,20 @@ async function fetchPublicSiteContentUncached(
     }
 
     const logoRows = (logosRes.data ?? []) as unknown as RawLogoRow[];
-    const clientLogos: PublicClientLogo[] = logoRows.map((l) => ({
-      id: String(l.id),
-      name: String(l.name),
-      logoPath: String(l.logo_path),
-      logoUrl: buildSiteAssetUrl(String(l.logo_path)),
-      url: l.url ? String(l.url) : null,
-      sortOrder: Number(l.sort_order ?? 0),
-    }));
+    const clientLogos: PublicClientLogo[] = filterDemoRows(
+      logoRows.map((l) => {
+        const cleanPath = String(l.logo_path ?? "").trim();
+        return {
+          id: String(l.id),
+          name: String(l.name),
+          logoPath: cleanPath,
+          logoUrl: cleanPath ? buildSiteAssetUrl(cleanPath) : "",
+          url: l.url ? String(l.url) : null,
+          sortOrder: Number(l.sort_order ?? 0),
+          isDemo: Boolean(l.is_demo),
+        };
+      })
+    );
 
     const rawTesti = (testiRes.data ?? []) as unknown as RawTestiRow[];
     const exactTesti = rawTesti.filter((t) => t.locale === locale);

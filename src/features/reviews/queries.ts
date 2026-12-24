@@ -1,3 +1,4 @@
+import { filterDemoRows } from "@/lib/demo-visibility";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type {
@@ -92,10 +93,7 @@ export async function listApprovedReviews(options?: {
       return [];
     }
 
-    const isProd = process.env.VERCEL_ENV === "production";
-    return (data as RawPublicReviewRow[])
-      .map(mapPublicRow)
-      .filter((r) => (isProd ? !r.isDemo : true));
+    return filterDemoRows((data as RawPublicReviewRow[]).map(mapPublicRow));
   } catch {
     return [];
   }

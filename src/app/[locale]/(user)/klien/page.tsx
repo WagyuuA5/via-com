@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { Building2, PenLine } from "lucide-react";
+import { BgDecorations } from "@/components/motion/bg-decorations";
 import { ReviewCard } from "@/features/reviews/components/review-card";
 import { listApprovedReviews } from "@/features/reviews/queries";
 import type { AppLocale } from "@/lib/constants";
@@ -144,6 +145,11 @@ export default async function ClientsPage() {
                     <span className="text-xs font-semibold text-[#0B1220]">
                       {client.name}
                     </span>
+                    {client.isDemo ? (
+                      <span className="inline-flex items-center rounded-full bg-[#FFF4E5] px-2 py-0.5 text-[10px] font-semibold text-[#9A4D00]">
+                        {isEn ? "Sample" : "Contoh"}
+                      </span>
+                    ) : null}
                   </div>
                 );
 
@@ -168,9 +174,10 @@ export default async function ClientsPage() {
         {/* Bagian 2: Ulasan Pelanggan Disetujui + Tombol Tulis Ulasan */}
         <section
           aria-labelledby="clients-reviews-heading"
-          className="space-y-8 rounded-2xl bg-[#F5F8FD] p-6 sm:p-10"
+          className="relative overflow-hidden space-y-8 rounded-2xl bg-[#F5F8FD] p-6 sm:p-10"
         >
-          <div className="text-center">
+          <BgDecorations />
+          <div className="relative z-10 text-center">
             <h2
               id="clients-reviews-heading"
               className="text-[24px] font-bold text-[#0B1220] md:text-[32px]"
