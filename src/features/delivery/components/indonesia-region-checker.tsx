@@ -38,20 +38,37 @@ export function IndonesiaRegionChecker() {
   const [distCode, setDistCode] = useState("");
   const [chunk, setChunk] = useState<ProvinceChunk | null>(null);
   const [loadingChunk, setLoadingChunk] = useState(false);
+  const [chunkError, setChunkError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   useEffect(() => {
     if (!provCode) {
       setChunk(null);
       setRegCode("");
       setDistCode("");
+      setChunkError(null);
       return;
     }
     let cancelled = false;
     setLoadingChunk(true);
+    setChunkError(null);
     setRegCode("");
     setDistCode("");
     fetch(`/data/wilayah/${provCode}.json`)
-      .then((res) => (res.ok ? (res.json() as Promise<ProvinceChunk>) : null))
+      .then(async (res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const text = await res.text();
+        if (!text.trim()) {
+          throw new Error("EMPTY_RESPONSE");
+        }
+        const parsed = JSON.parse(text) as ProvinceChunk;
+        if (!parsed || !Array.isArray(parsed.r) || !Array.isArray(parsed.d)) {
+          throw new Error("INVALID_SHAPE");
+        }
+        return parsed;
+      })
       .then((data) => {
         if (!cancelled) {
           setChunk(data);
@@ -62,12 +79,17 @@ export function IndonesiaRegionChecker() {
         if (!cancelled) {
           setChunk(null);
           setLoadingChunk(false);
+          setChunkError(
+            isEn
+              ? "Failed to load city & district list. Please retry or use manual address."
+              : "Gagal memuat daftar kab/kota & kecamatan. Silakan coba lagi atau gunakan alamat manual."
+          );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [provCode]);
+  }, [provCode, reloadNonce, isEn]);
 
   const districtsForRegency = useMemo(() => {
     if (!chunk || !regCode) return [];
@@ -263,6 +285,36 @@ export function IndonesiaRegionChecker() {
             </select>
           </div>
         </div>
+
+        {chunkError ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-destructive/30 bg-destructive-subtle/40 p-3.5 text-xs text-destructive space-y-2"
+          >
+            <p className="font-medium">{chunkError}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setReloadNonce((n) => n + 1)}
+              >
+                {isEn ? "Try Again" : "Coba Lagi"}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setChunkError(null);
+                  setManualMode(true);
+                }}
+              >
+                {isEn ? "Enter Manual Address" : "Isi Alamat Manual"}
+              </Button>
+            </div>
+          </div>
+        ) : null}
 
         {activeLabel || manualMode ? (
           <div className="vcom-fade-up rounded-xl border border-primary/25 bg-surface-subtle/60 p-4 space-y-2.5">

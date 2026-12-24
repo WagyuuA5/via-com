@@ -22,6 +22,7 @@ const handleI18nRouting = createIntlMiddleware(routing);
 const NON_LOCALIZED_PREFIXES = [
   "/api",
   "/admin",
+  "/data",
   "/sitemap.xml",
   "/robots.txt",
   "/manifest.webmanifest",
@@ -221,6 +222,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|data/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|json)$).*)",
   ],
 };
