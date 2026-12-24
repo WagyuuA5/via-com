@@ -50,8 +50,9 @@ Deno.serve(async (req: Request) => {
   const providerKind = (Deno.env.get("EMAIL_PROVIDER") ?? "resend")
     .trim()
     .toLowerCase();
-  const siteUrl = (Deno.env.get("SITE_URL") ?? "https://v-com.id").trim();
-  const adminUrl = (Deno.env.get("ADMIN_URL") ?? "").trim() || undefined;
+  const siteUrl = (Deno.env.get("SITE_URL") ?? "").trim().replace(/\/+$/, "");
+  const adminUrl =
+    (Deno.env.get("ADMIN_URL") ?? "").trim().replace(/\/+$/, "") || undefined;
   const replyTo = (
     Deno.env.get("EMAIL_REPLY_TO") ?? "viacomputertangerang@gmail.com"
   ).trim();

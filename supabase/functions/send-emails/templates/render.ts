@@ -75,7 +75,7 @@ function buildActionUrl(
   locale: EmailLocale,
   adminUrl?: string
 ): string {
-  const base = siteUrl.replace(/\/+$/, "");
+  const base = siteUrl.trim().replace(/\/+$/, "");
   const cleanPath = linkPath.startsWith("/") ? linkPath : `/${linkPath}`;
   if (cleanPath === "/admin" || cleanPath.startsWith("/admin/")) {
     const cleanAdminBase = (adminUrl ?? "").trim().replace(/\/+$/, "");
@@ -83,8 +83,9 @@ function buildActionUrl(
       const sub = cleanPath === "/admin" ? "/" : cleanPath.slice(6);
       return `${cleanAdminBase}${sub}`;
     }
-    return `${base}${cleanPath}`;
+    return base ? `${base}${cleanPath}` : "";
   }
+  if (!base) return "";
   if (locale === "en" && !cleanPath.startsWith("/en/")) {
     return `${base}/en${cleanPath}`;
   }
@@ -124,10 +125,14 @@ function wrapHtml(params: {
       <td style="padding:24px;">
         <h1 style="margin:0 0 16px;color:#0F172A;font-size:20px;line-height:1.3;">${escapeHtml(params.heading)}</h1>
         ${paragraphs}
-        <p style="margin:24px 0 8px;">
+        ${
+          params.ctaUrl
+            ? `<p style="margin:24px 0 8px;">
           <a href="${escapeHtml(params.ctaUrl)}" style="display:inline-block;background:#0A3D91;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">${escapeHtml(params.ctaLabel)}</a>
         </p>
-        <p style="margin:12px 0 0;color:#64748B;font-size:12px;word-break:break-all;">${escapeHtml(params.ctaUrl)}</p>
+        <p style="margin:12px 0 0;color:#64748B;font-size:12px;word-break:break-all;">${escapeHtml(params.ctaUrl)}</p>`
+            : ""
+        }
       </td>
     </tr>
     <tr>
@@ -511,7 +516,9 @@ export function renderEmailTemplate(
     ctaUrl: actionUrl,
   });
 
-  const text = `${heading}\n\n${plainLines.join("\n")}\n\n${ctaLabel}: ${actionUrl}\n`;
+  const text = actionUrl
+    ? `${heading}\n\n${plainLines.join("\n")}\n\n${ctaLabel}: ${actionUrl}\n`
+    : `${heading}\n\n${plainLines.join("\n")}\n`;
 
   return { subject, html, text };
 }

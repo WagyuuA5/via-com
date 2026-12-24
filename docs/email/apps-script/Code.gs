@@ -48,23 +48,6 @@ function doPost(e) {
       return jsonResponse_({ ok: false, error: "unauthorized" });
     }
 
-    // Catatan Apps Script: header kustom kadang tidak selalu diteruskan ke e.headers;
-    // kita periksa header X-Relay-Secret (case-insensitive) atau parameter fallback.
-    var providedSecret = "";
-    if (e && e.headers) {
-      providedSecret =
-        e.headers["X-Relay-Secret"] ||
-        e.headers["x-relay-secret"] ||
-        "";
-    }
-    if (!providedSecret && e && e.parameter && e.parameter.secret) {
-      providedSecret = e.parameter.secret;
-    }
-
-    if (!timingSafeEqual_(String(providedSecret).trim(), expectedSecret)) {
-      return jsonResponse_({ ok: false, error: "unauthorized" });
-    }
-
     if (!e || !e.postData || !e.postData.contents) {
       return jsonResponse_({ ok: false, error: "invalid" });
     }
@@ -74,6 +57,20 @@ function doPost(e) {
       payload = JSON.parse(e.postData.contents);
     } catch (_err) {
       return jsonResponse_({ ok: false, error: "invalid" });
+    }
+
+    // Ambil rahasia dari JSON body POST (bukan query string URL agar tidak tercatat di log)
+    var providedSecret =
+      payload && typeof payload.secret === "string" ? payload.secret : "";
+    if (!providedSecret && e && e.headers) {
+      providedSecret =
+        e.headers["X-Relay-Secret"] ||
+        e.headers["x-relay-secret"] ||
+        "";
+    }
+
+    if (!timingSafeEqual_(String(providedSecret).trim(), expectedSecret)) {
+      return jsonResponse_({ ok: false, error: "unauthorized" });
     }
 
     var to = typeof payload.to === "string" ? payload.to.trim() : "";

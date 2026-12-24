@@ -136,18 +136,18 @@ export class GmailScriptProvider implements EmailProvider {
       );
     }
 
-    const targetUrl = `${url}${url.includes("?") ? "&" : "?"}secret=${encodeURIComponent(secret)}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
-      const res = await this.fetchImpl(targetUrl, {
+      const res = await this.fetchImpl(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Relay-Secret": secret,
         },
         body: JSON.stringify({
+          secret,
           to: message.to,
           subject: message.subject,
           html: message.html,

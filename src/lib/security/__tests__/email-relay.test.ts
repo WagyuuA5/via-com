@@ -19,10 +19,13 @@ const SAMPLE_MSG = {
 };
 
 describe("GmailScriptProvider & relay validation (Phase 12 Part 4)", () => {
-  it("sends successfully and returns remaining quota", async () => {
-    const mockFetch: typeof fetch = async (_url, init) => {
+  it("sends secret in POST JSON body (not query string) and returns remaining quota", async () => {
+    const mockFetch: typeof fetch = async (url, init) => {
+      expect(String(url)).not.toContain("secret=");
       const headers = init?.headers as Record<string, string>;
       expect(headers["X-Relay-Secret"]).toBe("super-secret-relay-key-123456");
+      const body = JSON.parse(String(init?.body ?? "{}")) as { secret?: string };
+      expect(body.secret).toBe("super-secret-relay-key-123456");
       return new Response(JSON.stringify({ ok: true, remaining: 89 }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
