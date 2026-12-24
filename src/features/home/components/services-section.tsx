@@ -1,116 +1,179 @@
 import { Link } from "@/lib/i18n/navigation";
-import { getTranslations } from "next-intl/server";
-import {
-  ArrowUpRight,
-  Building2,
-  Laptop,
-  ShieldCheck,
-  Truck,
-  Wrench,
-} from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowRight, Building2, Laptop, Wrench } from "lucide-react";
 import { Reveal } from "@/components/motion";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { BentoSpotlightCard } from "./bento-spotlight-card";
 
+/**
+ * Layanan Unggulan (Fase 15 D.3):
+ * 3 kartu sama tinggi (SEWA, PENJUALAN, SERVIS & GARANSI):
+ * - Visual atas memudar ke putih
+ * - Ikon segi enam (biru / oranye / toska)
+ * - Judul kapital, deskripsi rata tengah, tombol "Lihat Detail" sejajar di bawah
+ * - Hover: kartu naik 8px, visual zoom 1.05
+ */
 export async function ServicesSection() {
-  const t = await getTranslations("home.services");
+  const [locale, t] = await Promise.all([
+    getLocale(),
+    getTranslations("home.services"),
+  ]);
+  const isEn = locale === "en";
 
-  const services = [
+  const cards = [
     {
       href: "/sewa",
       icon: Building2,
-      title: t("items.rentTitle"),
+      hexBg: "#0d6efd",
+      topBg: "from-blue-100 via-sky-50 to-white",
+      title: isEn ? "CORPORATE RENTAL" : "SEWA PERANGKAT",
       desc: t("items.rentDesc"),
-      featured: true,
+      svgAccent: "#0d6efd",
     },
     {
       href: "/beli",
       icon: Laptop,
-      title: t("items.buyTitle"),
+      hexBg: "#f97316",
+      topBg: "from-orange-100 via-amber-50 to-white",
+      title: isEn ? "DEVICE SALES" : "PENJUALAN",
       desc: t("items.buyDesc"),
-      featured: true,
-    },
-    {
-      href: "/pengantaran",
-      icon: Truck,
-      title: t("items.deliveryTitle"),
-      desc: t("items.deliveryDesc"),
-      featured: false,
+      svgAccent: "#f97316",
     },
     {
       href: "/servis",
       icon: Wrench,
-      title: t("items.serviceTitle"),
-      desc: t("items.serviceDesc"),
-      featured: false,
-    },
-    {
-      href: "/garansi",
-      icon: ShieldCheck,
-      title: t("items.warrantyTitle"),
-      desc: t("items.warrantyDesc"),
-      featured: false,
+      hexBg: "#0d9488",
+      topBg: "from-teal-100 via-emerald-50 to-white",
+      title: isEn ? "SERVICE & WARRANTY" : "SERVIS & GARANSI",
+      desc: `${t("items.serviceDesc")} ${t("items.warrantyDesc")}`,
+      svgAccent: "#0d9488",
     },
   ];
 
   return (
-    <section className="vcom-section-divider bg-surface-subtle/50 py-14 md:py-20">
-      <div className="vcom-container space-y-10">
-        <div className="max-w-2xl space-y-2.5">
-          <p className="vcom-eyebrow">{t("eyebrow")}</p>
-          <h2 className="vcom-h2 font-bold text-foreground">{t("title")}</h2>
-          <p className="vcom-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+    <section className="py-16 md:py-20">
+      <div className="vcom-container space-y-12">
+        <div className="mx-auto max-w-2xl space-y-3 text-center">
+          <p className="vcom-eyebrow justify-center">{t("eyebrow")}</p>
+          <h2 className="vcom-h2 font-extrabold">{t("title")}</h2>
+          <span className="vcom-section-bar mx-auto" aria-hidden="true" />
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             {t("subtitle")}
           </p>
         </div>
 
-        {/* Bento grid asimetris: 2 layanan utama (3 kolom) + 3 layanan pendukung (2 kolom) */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {services.map((service, idx) => {
-            const Icon = service.icon;
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {cards.map((item, idx) => {
+            const Icon = item.icon;
             return (
-              <Reveal
-                key={service.href}
-                index={idx}
-                className={cn(
-                  service.featured ? "lg:col-span-3" : "lg:col-span-2"
-                )}
-              >
-                <BentoSpotlightCard className="h-full">
-                  <Link
-                    href={service.href}
-                    className="group block h-full rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              <Reveal key={item.href} index={idx} className="h-full">
+                <Card className="vcom-service-card vcom-elev-2 flex h-full flex-col border-border/80 bg-white">
+                  {/* Visual atas memudar halus ke putih */}
+                  <div
+                    className={`relative h-40 w-full overflow-hidden bg-gradient-to-b ${item.topBg}`}
                   >
-                    <Card
-                      className={cn(
-                        "vcom-card-interactive vcom-elev-1 h-full transition-colors duration-150 group-hover:border-primary/40 group-hover:shadow-md",
-                        service.featured &&
-                          "border-primary/20 bg-gradient-to-br from-surface to-surface-subtle/40"
-                      )}
+                    <svg
+                      viewBox="0 0 320 140"
+                      className="vcom-service-card-img h-full w-full opacity-90"
+                      fill="none"
+                      aria-hidden="true"
                     >
-                      <CardContent className="flex h-full flex-col justify-between gap-4 p-6">
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-subtle text-primary ring-1 ring-primary/10">
-                              <Icon className="h-5 w-5" aria-hidden="true" />
-                            </span>
-                            <ArrowUpRight
-                              className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <h3 className="vcom-h3 font-semibold text-foreground">
-                            {service.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed text-muted-foreground">
-                            {service.desc}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </BentoSpotlightCard>
+                      <circle
+                        cx="260"
+                        cy="36"
+                        r="48"
+                        fill={item.svgAccent}
+                        fillOpacity="0.1"
+                      />
+                      <circle
+                        cx="58"
+                        cy="98"
+                        r="34"
+                        fill={item.svgAccent}
+                        fillOpacity="0.08"
+                      />
+                      <rect
+                        x="96"
+                        y="28"
+                        width="128"
+                        height="74"
+                        rx="12"
+                        fill="#ffffff"
+                        stroke={item.svgAccent}
+                        strokeOpacity="0.28"
+                        strokeWidth="2"
+                      />
+                      <rect
+                        x="112"
+                        y="44"
+                        width="64"
+                        height="8"
+                        rx="4"
+                        fill={item.svgAccent}
+                        fillOpacity="0.35"
+                      />
+                      <rect
+                        x="112"
+                        y="60"
+                        width="92"
+                        height="6"
+                        rx="3"
+                        fill="#94a3b8"
+                        fillOpacity="0.35"
+                      />
+                      <rect
+                        x="112"
+                        y="74"
+                        width="72"
+                        height="6"
+                        rx="3"
+                        fill="#94a3b8"
+                        fillOpacity="0.25"
+                      />
+                    </svg>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white via-white/80 to-transparent"
+                    />
+                  </div>
+
+                  {/* Ikon segi enam bertumpuk di perbatasan */}
+                  <div className="relative -mt-8 flex justify-center">
+                    <div
+                      className="flex h-16 w-16 items-center justify-center text-white shadow-lg"
+                      style={{
+                        backgroundColor: item.hexBg,
+                        clipPath:
+                          "polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)",
+                      }}
+                      aria-hidden="true"
+                    >
+                      <Icon className="h-7 w-7" />
+                    </div>
+                  </div>
+
+                  <CardContent className="flex flex-1 flex-col items-center p-6 pt-4 text-center">
+                    <h3 className="text-base font-extrabold tracking-wide text-[#111827] uppercase sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[#6b7280]">
+                      {item.desc}
+                    </p>
+                    <div className="mt-6 w-full pt-2">
+                      <Button
+                        variant="outline"
+                        size="md"
+                        asChild
+                        className="w-full border-primary/30 text-primary hover:bg-primary hover:text-white"
+                      >
+                        <Link href={item.href}>
+                          <span>{isEn ? "View Details" : "Lihat Detail"}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
               </Reveal>
             );
           })}

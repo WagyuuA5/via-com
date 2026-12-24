@@ -7,12 +7,12 @@
 
 | Kelompok | Jumlah Berkas Rute |
 |---|---|
-| Publik (ID & EN + dev util) | 19 |
+| Publik (ID & EN + dev util) | 20 |
 | Akun (Login Diperlukan, ID & EN) | 16 |
 | Auth (Pelanggan & Host Admin) | 7 |
 | Admin (Host Admin & Mode Jalur) | 33 |
 | API | 3 |
-| **Total** | **78** |
+| **Total** | **79** |
 
 ---
 
@@ -24,6 +24,7 @@
 | `/beli | /en/beli` | http://localhost:3000/beli (ID) / http://localhost:3000/en/beli (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Katalog Beli | `src/app/[locale]/(user)/beli/page.tsx` |
 | `/blog/[slug] | /en/blog/[slug]` | http://localhost:3000/blog/contoh-slug (ID) / http://localhost:3000/en/blog/contoh-slug (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Blog & Artikel | `src/app/[locale]/(user)/blog/[slug]/page.tsx` |
 | `/blog | /en/blog` | http://localhost:3000/blog (ID) / http://localhost:3000/en/blog (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Blog & Artikel | `src/app/[locale]/(user)/blog/page.tsx` |
+| `/cari | /en/cari` | http://localhost:3000/cari (ID) / http://localhost:3000/en/cari (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Publik | `src/app/[locale]/(user)/cari/page.tsx` |
 | `/garansi | /en/garansi` | http://localhost:3000/garansi (ID) / http://localhost:3000/en/garansi (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Cek Garansi Publik | `src/app/[locale]/(user)/garansi/page.tsx` |
 | `/kebijakan-privasi | /en/kebijakan-privasi` | http://localhost:3000/kebijakan-privasi (ID) / http://localhost:3000/en/kebijakan-privasi (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/kebijakan-privasi/page.tsx` |
 | `/kebijakan-retur-garansi | /en/kebijakan-retur-garansi` | http://localhost:3000/kebijakan-retur-garansi (ID) / http://localhost:3000/en/kebijakan-retur-garansi (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/kebijakan-retur-garansi/page.tsx` |

@@ -62,7 +62,7 @@ export const faqFormSchema = z.object({
 export const clientLogoFormSchema = z.object({
   id: z.string().uuid().nullable().optional(),
   name: z.string().trim().min(2, "Nama klien minimal 2 karakter").max(100),
-  logoPath: z.string().trim().min(3, "Path logo wajib diisi").max(300),
+  logoPath: z.string().trim().max(300).optional().default(""),
   url: z
     .string()
     .trim()

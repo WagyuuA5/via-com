@@ -64,7 +64,8 @@ const EMPTY_CONTENT: PublicSiteContent = {
 };
 
 export function buildSiteAssetUrl(assetPath: string): string {
-  const clean = assetPath.replace(/^\/+/, "");
+  const clean = (assetPath ?? "").trim().replace(/^\/+/, "");
+  if (!clean) return "";
   if (/^https?:\/\//i.test(clean)) return clean;
   if (!env.supabaseUrl) return `/${clean}`;
   return `${env.supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/site-assets/${clean}`;

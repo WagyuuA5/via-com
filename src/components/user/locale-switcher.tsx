@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Globe } from "lucide-react";
 import { LOCALE_COOKIE_NAME, type AppLocale } from "@/lib/constants";
 import { usePathname, useRouter } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -9,6 +8,33 @@ import { cn } from "@/lib/utils";
 type LocaleSwitcherProps = {
   className?: string;
 };
+
+function FlagIcon({ code }: { code: AppLocale }) {
+  if (code === "id") {
+    return (
+      <svg
+        viewBox="0 0 20 14"
+        className="h-3 w-4 shrink-0 rounded-[2px] ring-1 ring-black/10"
+        aria-hidden="true"
+      >
+        <rect width="20" height="7" fill="#dc2626" />
+        <rect y="7" width="20" height="7" fill="#ffffff" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      viewBox="0 0 20 14"
+      className="h-3 w-4 shrink-0 rounded-[2px] ring-1 ring-black/10"
+      aria-hidden="true"
+    >
+      <rect width="20" height="14" fill="#1d4ed8" />
+      <path d="M0 0L20 14M20 0L0 14" stroke="#ffffff" strokeWidth="2.4" />
+      <path d="M10 0V14M0 7H20" stroke="#ffffff" strokeWidth="4" />
+      <path d="M10 0V14M0 7H20" stroke="#dc2626" strokeWidth="2" />
+    </svg>
+  );
+}
 
 export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
   const router = useRouter();
@@ -31,14 +57,10 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
       role="group"
       aria-label={t("switchLanguage")}
       className={cn(
-        "inline-flex min-h-[44px] items-center gap-0.5 rounded-xl border border-border bg-background p-1",
+        "inline-flex min-h-[40px] items-center gap-0.5 rounded-full border border-border bg-background p-0.5",
         className
       )}
     >
-      <Globe
-        className="mx-1.5 h-3.5 w-3.5 text-muted-foreground"
-        aria-hidden="true"
-      />
       {(["id", "en"] as const).map((item) => {
         const active = locale === item;
         return (
@@ -48,13 +70,14 @@ export function LocaleSwitcher({ className }: LocaleSwitcherProps) {
             onClick={() => switchLocale(item)}
             aria-pressed={active}
             className={cn(
-              "min-h-[34px] rounded-lg px-2 text-xs font-semibold uppercase transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer",
+              "inline-flex min-h-[34px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold uppercase transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none cursor-pointer",
               active
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {item}
+            <FlagIcon code={item} />
+            <span>{item}</span>
           </button>
         );
       })}

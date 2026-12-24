@@ -11,6 +11,7 @@ import {
 } from "@/features/home/components/featured-products-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { HowItWorksSection } from "@/features/home/components/how-it-works-section";
+import { LatestNewsSection } from "@/features/home/components/latest-news-section";
 import { ServicesSection } from "@/features/home/components/services-section";
 import { TrustMetricsSection } from "@/features/home/components/trust-metrics-section";
 import { env } from "@/lib/env";
@@ -99,6 +100,7 @@ export default async function HomePage() {
         <FeaturedProductsSection />
       </Suspense>
       <HowItWorksSection />
+      <LatestNewsSection />
       <CoverageSection />
       <ClientsPlaceholderSection />
       <FaqSection />

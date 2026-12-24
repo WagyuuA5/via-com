@@ -532,8 +532,8 @@ export function SiteContentManager({
             }}
           >
             <FormSection
-              title="Tambah Logo Klien"
-              description="Bagian Logo Klien di beranda HANYA tampil bila ada minimal 1 logo aktif. Unggah PNG/JPG/WebP (maks 2 MB, SVG dilarang)."
+              title="Tambah Klien / Logo Klien"
+              description="Bagian Dipercaya Oleh di beranda HANYA tampil bila ada minimal 1 klien aktif. Logo bersifat opsional (PNG/JPG/WebP, maks 2 MB); bila kosong, nama klien tampil sebagai lencana teks."
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
@@ -585,13 +585,12 @@ export function SiteContentManager({
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label htmlFor="logo-path">Path Storage (otomatis setelah unggah)</Label>
+                  <Label htmlFor="logo-path">Path Logo Storage (opsional, otomatis setelah unggah)</Label>
                   <Input
                     id="logo-path"
-                    required
                     value={logoPath}
                     onChange={(e) => setLogoPath(e.target.value)}
-                    placeholder="logos/contoh.png"
+                    placeholder="Opsional — kosongkan untuk menampilkan nama saja"
                   />
                 </div>
                 <div className="space-y-1">

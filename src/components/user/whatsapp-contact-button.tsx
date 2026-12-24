@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { MessageCircle } from "lucide-react";
+import { Headset, MessageCircle } from "lucide-react";
 import { Link } from "@/lib/i18n/navigation";
 import type { AppLocale } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ export type WhatsAppContactButtonProps = {
 };
 
 const FAB_CLASS =
-  "vcom-press fixed right-4 bottom-20 z-30 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.02] hover:bg-[#166534] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none lg:right-6 lg:bottom-6";
+  "vcom-press fixed right-4 bottom-20 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#16a34a] text-white shadow-[0_10px_25px_-5px_rgba(22,163,74,0.55)] transition-transform duration-200 hover:scale-105 hover:bg-[#15803d] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none lg:right-6 lg:bottom-6";
 
 const LINK_CLASS =
   "inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline";
@@ -116,19 +116,24 @@ export function WhatsAppContactButton({
       }
     : undefined;
 
-  const icon = (
-    <MessageCircle
-      className={variant === "fab" ? "h-5 w-5 shrink-0" : "h-4 w-4 shrink-0"}
-      aria-hidden="true"
-    />
-  );
+  const icon =
+    variant === "fab" ? (
+      <>
+        <span
+          aria-hidden="true"
+          className="vcom-pulse-ring pointer-events-none absolute inset-0 rounded-full border-2 border-[#16a34a]"
+        />
+        <Headset className="relative h-6 w-6 shrink-0" aria-hidden="true" />
+      </>
+    ) : (
+      <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+    );
 
   const inner =
     variant === "fab" ? (
       <>
         {icon}
-        <span className="sr-only sm:hidden">{t("ariaLabel")}</span>
-        <span className="hidden sm:inline">{displayLabel}</span>
+        <span className="sr-only">{t("ariaLabel")}</span>
       </>
     ) : (
       <>

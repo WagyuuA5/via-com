@@ -46,7 +46,7 @@ export function ScrollHeader({ children, className }: ScrollHeaderProps) {
         className={cn(
           "sticky top-0 z-40 w-full border-b transition-[background-color,border-color,box-shadow] duration-200",
           scrolled
-            ? "border-border bg-background/85 shadow-sm backdrop-blur-md supports-[not(backdrop-filter:blur(0))]:bg-background"
+            ? "vcom-glass border-border shadow-sm"
             : "border-border/70 bg-background",
           className
         )}

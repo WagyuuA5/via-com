@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type MarqueeLogoItem = {
   id: string;
   name: string;
-  logoUrl: string;
+  logoUrl?: string | null;
   url?: string | null;
 };
 
@@ -40,15 +40,22 @@ export function Marquee({
     keySuffix: string,
     isDuplicate: boolean
   ) => {
+    const hasLogo = Boolean(item.logoUrl && item.logoUrl.trim().length > 0);
     const content = (
-      <div className="flex h-16 min-w-[152px] items-center justify-center rounded-xl border border-border/80 bg-card px-5 py-2.5 shadow-2xs transition-colors hover:border-primary/30">
-        <Image
-          src={item.logoUrl}
-          alt={isDuplicate ? "" : item.name}
-          width={120}
-          height={40}
-          className="max-h-9 w-auto object-contain opacity-85 transition-opacity hover:opacity-100"
-        />
+      <div className="flex h-16 min-w-[156px] items-center justify-center rounded-2xl border border-border/80 bg-card px-5 py-2.5 shadow-2xs transition-all duration-200 hover:border-primary/35">
+        {hasLogo ? (
+          <Image
+            src={item.logoUrl!}
+            alt={isDuplicate ? "" : item.name}
+            width={120}
+            height={40}
+            className="max-h-9 w-auto object-contain opacity-75 grayscale transition-all duration-200 hover:opacity-100 hover:grayscale-0"
+          />
+        ) : (
+          <span className="max-w-[180px] truncate text-sm font-bold tracking-tight text-slate-600 transition-colors hover:text-[#0d6efd]">
+            {item.name}
+          </span>
+        )}
       </div>
     );
 

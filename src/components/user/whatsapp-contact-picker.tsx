@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useTranslations } from "next-intl";
-import { Clock, ExternalLink, MessageCircle, X } from "lucide-react";
-import {
-  buildWaLink,
-  formatWhatsAppDisplay,
-  type WhatsAppContact,
-} from "@/lib/whatsapp";
+import { useLocale, useTranslations } from "next-intl";
+import { Clock, ExternalLink, FileText, Headset, MessageCircle, X } from "lucide-react";
+import { Link } from "@/lib/i18n/navigation";
+import { buildWaLink, type WhatsAppContact } from "@/lib/whatsapp";
 
 const LAST_CONTACT_KEY = "vcom_last_wa_contact_id";
 
@@ -21,6 +18,10 @@ type WhatsAppContactPickerProps = {
   onSelectContact: (id: string) => void;
 };
 
+/**
+ * Dialog Bantuan Mengambang (Fase 15 D.9):
+ * Menampilkan pilihan Admin 1, Admin 2, dan Form Konsultasi — tanpa menuliskan nomor telepon.
+ */
 export function WhatsAppContactPicker({
   open,
   onClose,
@@ -31,6 +32,8 @@ export function WhatsAppContactPicker({
   onSelectContact,
 }: WhatsAppContactPickerProps) {
   const t = useTranslations("whatsapp");
+  const locale = useLocale();
+  const isEn = locale === "en";
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -70,26 +73,31 @@ export function WhatsAppContactPicker({
     >
       <div
         ref={panelRef}
-        className="vcom-fade-up w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-xl"
+        className="vcom-fade-up w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2
-              id="wa-picker-title"
-              className="text-base font-bold text-foreground"
-            >
-              {t("pickerTitle")}
-            </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {t("pickerSubtitle")}
-            </p>
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#16a34a]/15 text-[#16a34a]">
+              <Headset className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2
+                id="wa-picker-title"
+                className="text-base font-bold text-foreground"
+              >
+                {isEn ? "Help & Consultation" : "Bantuan & Konsultasi"}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t("pickerSubtitle")}
+              </p>
+            </div>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label={t("closePicker")}
-            className="inline-flex min-h-[44px] min-w-[44px] -mt-2 -mr-2 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="inline-flex min-h-[44px] min-w-[44px] -mt-2 -mr-2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -115,16 +123,16 @@ export function WhatsAppContactPicker({
                     onSelectContact(contact.id);
                     onClose();
                   }}
-                  className="vcom-press flex min-h-[56px] items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle/50 px-3.5 py-2.5 transition-colors hover:border-[#15803D]/50 hover:bg-[#15803D]/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-border bg-surface-subtle/40 px-3.5 py-2.5 transition-colors hover:border-[#16a34a]/50 hover:bg-[#16a34a]/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white">
-                      <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#16a34a] text-white">
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-sm font-semibold text-foreground">
-                          {t("contactAdmin", { label: contact.label })}
+                          {contact.label}
                         </span>
                         {isLast ? (
                           <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
@@ -137,9 +145,6 @@ export function WhatsAppContactPicker({
                           {contact.role}
                         </p>
                       ) : null}
-                      <p className="text-xs font-medium tabular-nums text-foreground/80">
-                        {formatWhatsAppDisplay(contact.number)}
-                      </p>
                     </div>
                   </div>
                   <ExternalLink
@@ -150,13 +155,39 @@ export function WhatsAppContactPicker({
               </li>
             );
           })}
+
+          <li>
+            <Link
+              href="/penawaran"
+              onClick={onClose}
+              className="vcom-press flex min-h-[52px] items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 px-3.5 py-2.5 transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0d6efd] text-white">
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-sm font-semibold text-foreground">
+                    {isEn ? "Consultation Form" : "Form Konsultasi"}
+                  </span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {isEn
+                      ? "Submit corporate rental or purchase inquiry"
+                      : "Ajukan kebutuhan sewa atau pembelian unit"}
+                  </span>
+                </div>
+              </div>
+              <ExternalLink
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
         </ul>
 
         <div className="mt-4 flex items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <span>
-            {t("replyHoursNote")}: {operatingHours}
-          </span>
+          <span>{operatingHours}</span>
         </div>
       </div>
     </div>
