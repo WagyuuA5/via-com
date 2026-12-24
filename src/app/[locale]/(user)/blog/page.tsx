@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getLocale } from "next-intl/server";
 import { BookOpen, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -19,10 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const isEn = locale === "en";
   return {
-    title: isEn ? "Blog & Procurement Guides" : "Blog & Panduan IT Korporat",
+    title: isEn ? "News & Device Guides" : "Berita & Panduan Perangkat",
     description: isEn
-      ? "Practical guides on corporate laptop rental, hardware specifications, and IT procurement."
-      : "Artikel dan panduan praktis seputar sewa laptop korporat, pemilihan spesifikasi perangkat kerja, dan pengadaan IT.",
+      ? "Practical guides on laptop rental, hardware specs, repair tips, and IT updates."
+      : "Artikel dan panduan praktis seputar sewa laptop, pemilihan spesifikasi, tips servis, dan info perangkat.",
     alternates: buildPageAlternates("/blog", locale),
   };
 }
@@ -57,8 +58,8 @@ export default async function BlogListPage({
         </h1>
         <p className="text-base text-muted-foreground">
           {isEn
-            ? "Practical insights for procurement teams, IT managers, and business laptop buyers."
-            : "Panduan praktis untuk tim procurement, IT manager, dan pembeli laptop bisnis."}
+            ? "Practical tips on laptop rental, device selection, repair, and everyday IT care."
+            : "Panduan praktis seputar sewa laptop, tips perawatan perangkat, servis, dan produk terbaru."}
         </p>
       </section>
 
@@ -115,27 +116,60 @@ export default async function BlogListPage({
           {posts.map((post) => (
             <Card
               key={post.id}
-              className="flex flex-col justify-between border-border/80 transition hover:border-primary/40 hover:shadow-xs"
+              className="flex flex-col justify-between overflow-hidden border-[#E2E8F0] transition hover:border-[#0A3D91]/40 hover:shadow-xs"
             >
-              <CardHeader className="space-y-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {post.tags.slice(0, 3).map((tg) => (
-                    <Badge key={tg} variant="secondary" className="text-[11px]">
-                      #{tg}
-                    </Badge>
-                  ))}
-                </div>
-                <CardTitle className="text-lg leading-snug">
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="hover:text-primary"
-                  >
-                    {post.title}
-                  </Link>
-                </CardTitle>
-              </CardHeader>
+              <div>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="relative block aspect-video w-full overflow-hidden bg-[#F5F8FD]"
+                >
+                  {post.coverImagePath ? (
+                    <Image
+                      src={post.coverImagePath}
+                      alt={post.title}
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="flex h-full w-full items-center justify-center"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(135deg, #061B45 0%, #0A3D91 100%)",
+                      }}
+                    >
+                      <span className="text-xs font-bold tracking-wider text-white/80 uppercase">
+                        Via Computer
+                      </span>
+                    </div>
+                  )}
+                </Link>
+                <CardHeader className="space-y-2 pb-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {post.tags.slice(0, 3).map((tg) => (
+                      <Badge
+                        key={tg}
+                        variant="secondary"
+                        className="bg-[#FFF4E5] text-[11px] font-semibold text-[#9A4D00]"
+                      >
+                        {tg}
+                      </Badge>
+                    ))}
+                  </div>
+                  <CardTitle className="line-clamp-2 text-lg leading-snug text-[#0B1220]">
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="hover:text-[#0A3D91]"
+                    >
+                      {post.title}
+                    </Link>
+                  </CardTitle>
+                </CardHeader>
+              </div>
               <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground line-clamp-3">
+                <p className="line-clamp-2 text-sm text-[#64748B]">
                   {post.excerpt}
                 </p>
                 <div className="flex items-center justify-between text-xs text-muted-foreground">

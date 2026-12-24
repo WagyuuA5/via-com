@@ -1,51 +1,51 @@
 {
-  "seoTitle": "Via Computer — Trusted Corporate Laptop & PC Rental in Indonesia",
-  "seoDescription": "High-volume B2B laptop, desktop PC, and workstation rental for companies, plus IT hardware sales, Greater Jakarta delivery, service, and verified warranty.",
-  "heroBadge": "Corporate IT Hardware Solutions · B2B & B2C",
-  "heroTitle": "Scale Your Company Laptops & PCs Without Procurement Hassle",
-  "heroSubtitle": "Equip your teams with ready-to-deploy devices, SLA support, replacement units, and transparent quotes within one business day.",
-  "heroPrimaryCta": "Request Rental Quote",
-  "heroSecondaryCta": "Shop Laptops",
-  "heroVisualTitle": "Enterprise Readiness",
+  "seoTitle": "Via Computer — Laptop & PC Rental and Sales Across Indonesia",
+  "seoDescription": "Laptop and PC rental and sales for offices and everyday teams across Indonesia, backed by repair service and clear warranty.",
+  "heroBadge": "Via Computer Device Solutions",
+  "heroTitle": "Rent or Buy Laptops for Your Team Without the Hassle",
+  "heroSubtitle": "Ready-to-use devices with clear warranty, technical support, and transparent pricing.",
+  "heroPrimaryCta": "Request Quote",
+  "heroSecondaryCta": "View Products",
+  "heroVisualTitle": "Work-Ready Devices",
   "heroVisualItems": {
-    "qc": "Multi-point QC inspected before dispatch",
-    "sla": "Replacement unit support for active contracts",
-    "b2b": "Supports PO, contracts, and official invoices"
+    "qc": "Checked thoroughly before dispatch",
+    "sla": "Replacement unit support when needed",
+    "b2b": "Official invoices and paperwork supported"
   },
   "metrics": {
-    "slaResponseLabel": "Estimated Greater Jakarta dispatch",
-    "unitCapacityLabel": "Ready-to-deploy fleet capacity",
-    "minRentalLabel": "Flexible corporate rental terms",
-    "invoiceSupportLabel": "Structured B2B administration"
+    "slaResponseLabel": "Response & delivery estimate",
+    "unitCapacityLabel": "Ready-to-use unit availability",
+    "minRentalLabel": "Flexible rental duration",
+    "invoiceSupportLabel": "Official invoice & paperwork"
   },
   "guarantees": {
-    "title": "Corporate Service Guarantees",
-    "sla": "Responsive SLA support",
+    "title": "Via Computer Service Guarantees",
+    "sla": "Fast, clear response",
     "replacement": "Backup replacement units",
     "warranty": "Clear hardware warranty",
-    "invoice": "Official invoice & PO"
+    "invoice": "Official invoices"
   },
   "services": {
     "eyebrow": "Our Services",
-    "title": "One Partner for Procurement, Maintenance, and Delivery",
-    "subtitle": "Built for IT, HR, and procurement teams across national and multinational companies.",
+    "title": "One Partner for Rental, Sales, and Device Care",
+    "subtitle": "Serving offices, institutions, and everyday users across Indonesia.",
     "items": {
-      "rentTitle": "Corporate Rental (B2B)",
-      "rentDesc": "High-volume rental of business laptops, workstations, and mini PCs with flexible contract terms.",
+      "rentTitle": "Laptop & PC Rental",
+      "rentDesc": "Rent laptops and desktop PCs for offices, training, or projects with flexible terms.",
       "buyTitle": "Laptop & PC Sales",
-      "buyDesc": "Direct purchase of new and enterprise-grade laptops with competitive pricing and clear warranty.",
-      "deliveryTitle": "Greater Jakarta Delivery",
-      "deliveryDesc": "Scheduled delivery straight to your office across Jakarta, Bogor, Depok, Tangerang, and Bekasi.",
+      "buyDesc": "Purchase ready-to-use units with competitive pricing and official warranty.",
+      "deliveryTitle": "Nationwide Indonesia Delivery",
+      "deliveryDesc": "Delivery across Indonesia with transparent shipping confirmation before payment.",
       "serviceTitle": "Repair & Maintenance",
-      "serviceDesc": "Trackable service ticket workflow for hardware diagnostics, parts replacement, and system care.",
+      "serviceDesc": "Trackable repair service tickets from inspection to completion.",
       "warrantyTitle": "Verified Warranty",
-      "warrantyDesc": "Quick warranty status check by device serial number with transparent coverage dates."
+      "warrantyDesc": "Check your device warranty status quickly by serial number."
     }
   },
   "featured": {
     "eyebrow": "Featured Hardware",
-    "title": "Reliable Devices for Business Operations",
-    "subtitle": "Enterprise-tested models available for corporate rental and direct purchase.",
+    "title": "Reliable Devices for Everyday Work",
+    "subtitle": "Tested models available for both rental and direct purchase.",
     "viewAllRent": "Browse Rental Catalog",
     "viewAllBuy": "Browse Sales Catalog",
     "rentFrom": "Rent from",
@@ -59,26 +59,26 @@
   "howItWorks": {
     "eyebrow": "How Rental Works",
     "title": "Three Simple Steps to Rent with Via Computer",
-    "step1Title": "1. Select Units & Quantity",
-    "step1Desc": "Choose laptop/PC specifications, unit count, and rental duration tailored to your team or project.",
-    "step2Title": "2. Receive Official Quote",
-    "step2Desc": "Our team sends a formal RFQ quotation with delivery schedule and payment options.",
-    "step3Title": "3. Delivered with SLA Support",
-    "step3Desc": "Devices arrive ready to work, backed by warranty coverage and replacement unit support."
+    "step1Title": "1. Pick Units & Quantity",
+    "step1Desc": "Choose the laptop or PC specs, quantity, and rental duration you need.",
+    "step2Title": "2. Receive an Official Quote",
+    "step2Desc": "Our team sends a clear quote along with the delivery schedule.",
+    "step3Title": "3. Delivered Ready to Work",
+    "step3Desc": "Devices arrive ready to use, backed by warranty and replacement support."
   },
   "coverage": {
     "eyebrow": "Service Area",
-    "title": "Greater Jakarta Delivery Coverage",
-    "subtitle": "Managed scheduled delivery across Jabodetabek business districts.",
-    "checkCoverage": "Check Coverage & Fee",
+    "title": "Delivery Across Indonesia",
+    "subtitle": "Pick your destination district and receive a clear shipping confirmation from our team.",
+    "checkCoverage": "Check Delivery Area",
     "etaUnit": "business days"
   },
   "clients": {
-    "eyebrow": "Enterprise Trust",
-    "title": "Built to Support Your Company Operations",
-    "subtitle": "This section is reserved for verified Via Computer corporate partners and client logos.",
-    "placeholderNote": "TODO: Official client logos will be added upon partner publication approval.",
-    "slotLabel": "Corporate Partner Slot"
+    "eyebrow": "Trusted By",
+    "title": "Companies and organizations we have served.",
+    "subtitle": "Partners and clients listed with written permission.",
+    "placeholderNote": "Official client logos appear upon written approval.",
+    "slotLabel": "Via Computer Partner"
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -86,34 +86,34 @@
     "items": [
       {
         "q": "What is the minimum rental duration and unit quantity?",
-        "a": "Minimum quantity and duration depend on the device class (typically starting at 2–5 units for 30 days). For short-term events, please submit an inquiry via our quote form."
+        "a": "Minimum quantity and duration depend on the device class. For short events or custom needs, submit an inquiry via our quote form."
       },
       {
-        "q": "What documents are required for corporate rental?",
-        "a": "Typically we only require PIC identification, company tax ID (NPWP), and an approved Purchase Order (PO) or basic company legality documents."
+        "q": "What documents are needed for rental?",
+        "a": "Only a contact person ID and basic company documents when renting for an office."
       },
       {
-        "q": "Which areas does Via Computer deliver to?",
-        "a": "We deliver directly across Greater Jakarta: Central, South, West, East, and North Jakarta, Bogor, Depok, Tangerang, South Tangerang, and Bekasi."
+        "q": "Where does Via Computer deliver?",
+        "a": "We deliver across Indonesia with shipping cost and courier confirmed before payment."
       },
       {
-        "q": "How does warranty and replacement work during rental?",
-        "a": "All rental units include operational warranty and SLA-backed replacement support for hardware issues not caused by misuse."
+        "q": "How does warranty work during rental?",
+        "a": "All rental units include operational warranty and replacement support for technical issues."
       },
       {
-        "q": "Does Via Computer service devices outside rental contracts?",
-        "a": "Yes, we provide laptop and PC repair services through our trackable service ticket portal."
+        "q": "Do you service devices bought elsewhere?",
+        "a": "Yes, we repair laptops and PCs through our trackable service ticket portal."
       },
       {
-        "q": "What payment and invoicing methods are supported?",
-        "a": "For B2B clients we support official company invoices, Purchase Orders (PO), and bank transfers. B2C purchases are supported via our checkout flow."
+        "q": "What payment and invoice options are supported?",
+        "a": "We support official bank transfers and invoices for both companies and individual buyers."
       }
     ]
   },
   "cta": {
-    "title": "Need a Corporate Laptop Quote for Your Team?",
-    "subtitle": "Share your required specs and unit count. Our team will prepare a tailored quotation.",
-    "primaryBtn": "Request Quote Now",
-    "secondaryBtn": "Consult on WhatsApp"
+    "title": "Need a Laptop Rental Quote?",
+    "subtitle": "Share your required specs and unit count, and our team will prepare a clear quote.",
+    "primaryBtn": "Request Quote",
+    "secondaryBtn": "WhatsApp"
   }
 }

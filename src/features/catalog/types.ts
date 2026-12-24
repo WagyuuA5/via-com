@@ -14,6 +14,7 @@ export type CatalogCategory = {
   id: string;
   slug: string;
   name: string;
+  count?: number;
 };
 
 export type CatalogRentalInfo = {
@@ -56,6 +57,7 @@ export type CatalogFilterParams = {
 export type CatalogFilterOptions = {
   categories: CatalogCategory[];
   brands: string[];
+  brandCounts?: Record<string, number>;
 };
 
 export type CatalogListResult = {

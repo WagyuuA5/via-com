@@ -2,13 +2,14 @@ import { Link } from "@/lib/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion";
-import { Button } from "@/components/ui/button";
 import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 
 /**
- * CTA Penutup Biru (Fase 15 D.7):
- * - Tombol kuning "Form Konsultasi" (/penawaran)
- * - Tombol hijau "WhatsApp" (membuka pilihan Admin 1 / Admin 2)
+ * Banner Ajakan Sewa Laptop (Bagian 8.2):
+ * - Latar cerah #F5F8FD ke #FFFFFF, border #E2E8F0, radius 16 px
+ * - Judul #0B1220, 1 kalimat singkat
+ * - Tombol oranye "Minta Penawaran" (tinggi 48 px) dan tombol hijau "WhatsApp" (#157F3C, tinggi 48 px)
+ * - HP: tombol selebar penuh
  */
 export async function CtaSection() {
   const [locale, t] = await Promise.all([
@@ -18,41 +19,40 @@ export async function CtaSection() {
   const isEn = locale === "en";
 
   return (
-    <section className="py-12 md:py-20">
+    <section className="py-10 md:py-16">
       <div className="vcom-container">
         <Reveal>
           <div
-            className="vcom-elev-3 relative overflow-hidden rounded-2xl px-6 py-12 text-white ring-1 ring-white/15 sm:px-12 sm:py-16"
-            style={{ backgroundImage: "var(--hero-gradient)" }}
+            className="rounded-2xl border border-[#E2E8F0] px-6 py-10 shadow-[0_2px_12px_rgba(17,24,39,0.08)] sm:px-10 sm:py-12"
+            style={{
+              backgroundImage: "linear-gradient(135deg, #F5F8FD 0%, #FFFFFF 100%)",
+            }}
           >
-            <div
-              aria-hidden="true"
-              className="vcom-hero-grid pointer-events-none absolute inset-0 opacity-60"
-            />
-            <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
-              <div className="max-w-2xl space-y-3">
-                <h2 className="vcom-h2 font-extrabold text-white">
+            <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-2xl space-y-2.5">
+                <h2 className="text-[24px] font-bold leading-snug text-[#0B1220] md:text-[32px]">
                   {t("title")}
                 </h2>
-                <p className="vcom-prose text-sm leading-relaxed text-blue-100 sm:text-base">
+                <p className="text-sm leading-relaxed text-[#475569] sm:text-base">
                   {t("subtitle")}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button variant="yellow" size="lg" asChild>
-                  <Link href="/penawaran">
-                    <span>{isEn ? "Consultation Form" : "Form Konsultasi"}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </Button>
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                <Link
+                  href="/penawaran"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full vcom-cta-gradient px-6 text-[15px] font-semibold text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] transition-transform hover:-translate-y-0.5 sm:w-auto"
+                >
+                  <span>{isEn ? "Request Quote" : "Minta Penawaran"}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
 
                 <WhatsAppContactButton
                   variant="primary"
                   size="lg"
                   context={{ type: "general" }}
                   label="WhatsApp"
-                  className="bg-[#157F3C] text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-[#116830]"
+                  className="h-12 w-full whitespace-nowrap rounded-full bg-[#157F3C] px-6 text-[15px] font-semibold text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-[#116830] sm:w-auto"
                 />
               </div>
             </div>

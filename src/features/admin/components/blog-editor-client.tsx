@@ -296,16 +296,48 @@ export function BlogEditorClient({ initial }: { initial?: PostInput | null }) {
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="tags">Tag (pisahkan koma)</Label>
+                <Label htmlFor="tags">Kategori & Tag (pisahkan koma)</Label>
+                <div className="flex flex-wrap gap-1.5 pb-1">
+                  {["Servis", "Sewa", "Produk", "Tips"].map((preset) => {
+                    const current = tagsText
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    const active = current.some(
+                      (c) => c.toLowerCase() === preset.toLowerCase()
+                    );
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => {
+                          const next = active
+                            ? current.filter(
+                                (c) => c.toLowerCase() !== preset.toLowerCase()
+                              )
+                            : [...current, preset];
+                          setTagsText(next.join(", "));
+                        }}
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium cursor-pointer ${
+                          active
+                            ? "border-[#0A3D91] bg-[#0A3D91] text-white"
+                            : "border-border bg-background text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
                 <Input
                   id="tags"
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
-                  placeholder="sewa laptop, korporat, panduan"
+                  placeholder="Servis, Sewa, Produk, Tips"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Gambar Sampul</Label>
+                <Label>Gambar Sampul (rasio 16:9 disarankan)</Label>
                 <Input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif"

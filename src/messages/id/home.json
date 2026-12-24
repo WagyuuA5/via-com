@@ -1,51 +1,51 @@
 {
-  "seoTitle": "Via Computer — Sewa Laptop & PC Korporat Terpercaya di Indonesia",
-  "seoDescription": "Penyewaan laptop, PC desktop, dan workstation volume besar untuk perusahaan (B2B), plus penjualan perangkat IT, pengantaran Jabodetabek, servis, dan garansi resmi.",
-  "heroBadge": "Solusi Perangkat IT Korporat · B2B & B2C",
-  "heroTitle": "Sewa Laptop & PC Skala Perusahaan Tanpa Repot Pengadaan",
-  "heroSubtitle": "Penuhi kebutuhan perangkat tim Anda dengan unit siap pakai, dukungan SLA, unit pengganti, dan penawaran harga transparan dalam satu hari kerja.",
-  "heroPrimaryCta": "Minta Penawaran Sewa",
-  "heroSecondaryCta": "Belanja Laptop",
-  "heroVisualTitle": "Kesiapan Unit Korporat",
+  "seoTitle": "Via Computer — Sewa & Jual Laptop serta PC untuk Kantor dan Bisnis",
+  "seoDescription": "Penyewaan dan penjualan laptop serta PC untuk kantor dan bisnis di seluruh Indonesia, lengkap dengan servis dan garansi resmi.",
+  "heroBadge": "Solusi Perangkat Kerja Via Computer",
+  "heroTitle": "Sewa & Beli Laptop untuk Tim Anda Tanpa Ribet",
+  "heroSubtitle": "Unit siap pakai dengan garansi jelas, dukungan teknisi, dan penawaran transparan.",
+  "heroPrimaryCta": "Minta Penawaran",
+  "heroSecondaryCta": "Lihat Produk",
+  "heroVisualTitle": "Kesiapan Unit Kerja",
   "heroVisualItems": {
-    "qc": "Lolos inspeksi & QC sebelum kirim",
+    "qc": "Dicek menyeluruh sebelum dikirim",
     "sla": "Unit pengganti saat terjadi kendala",
-    "b2b": "Mendukung PO, kontrak, & faktur pajak"
+    "b2b": "Mendukung invoice dan dokumen resmi"
   },
   "metrics": {
-    "slaResponseLabel": "Estimasi respon & kirim Jabodetabek",
-    "unitCapacityLabel": "Kapasitas unit siap deployment",
-    "minRentalLabel": "Kontrak sewa korporat fleksibel",
-    "invoiceSupportLabel": "Administrasi B2B resmi & terstruktur"
+    "slaResponseLabel": "Estimasi respon & pengiriman",
+    "unitCapacityLabel": "Ketersediaan unit siap pakai",
+    "minRentalLabel": "Durasi sewa fleksibel",
+    "invoiceSupportLabel": "Administrasi & invoice resmi"
   },
   "guarantees": {
-    "title": "Jaminan Layanan Korporat",
-    "sla": "Dukungan SLA responsif",
+    "title": "Jaminan Layanan Via Computer",
+    "sla": "Respon cepat & jelas",
     "replacement": "Unit pengganti tersedia",
     "warranty": "Garansi perangkat jelas",
-    "invoice": "Pembayaran invoice & PO"
+    "invoice": "Invoice & dokumen resmi"
   },
   "services": {
     "eyebrow": "Layanan Kami",
-    "title": "Satu Mitra untuk Pengadaan, Perawatan, hingga Pengantaran",
-    "subtitle": "Dirancang untuk tim IT, HR, dan procurement perusahaan nasional maupun multinasional.",
+    "title": "Satu Mitra untuk Sewa, Beli, dan Perawatan Perangkat",
+    "subtitle": "Melayani kebutuhan laptop dan PC untuk kantor, instansi, hingga pengguna harian.",
     "items": {
-      "rentTitle": "Sewa Korporat (B2B)",
-      "rentDesc": "Penyewaan laptop bisnis, workstation, dan mini PC dalam jumlah besar dengan skema kontrak fleksibel.",
+      "rentTitle": "Sewa Laptop & PC",
+      "rentDesc": "Sewa laptop dan komputer untuk kantor, pelatihan, atau proyek dengan durasi fleksibel.",
       "buyTitle": "Penjualan Laptop & PC",
-      "buyDesc": "Pembelian unit baru maupun korporat siap pakai dengan harga kompetitif dan garansi jelas.",
-      "deliveryTitle": "Pengantaran Jabodetabek",
-      "deliveryDesc": "Pengiriman terjadwal langsung ke kantor Anda di Jakarta, Bogor, Depok, Tangerang, dan Bekasi.",
+      "buyDesc": "Pembelian unit siap pakai dengan harga bersaing dan garansi resmi.",
+      "deliveryTitle": "Pengantaran Seluruh Indonesia",
+      "deliveryDesc": "Pengiriman ke seluruh Indonesia dengan konfirmasi ongkir transparan sebelum bayar.",
       "serviceTitle": "Servis & Pemeliharaan",
-      "serviceDesc": "Penanganan tiket servis terpantau untuk perbaikan perangkat keras maupun optimasi sistem.",
+      "serviceDesc": "Perbaikan perangkat keras dan perawatan rutin dengan status tiket yang bisa dipantau.",
       "warrantyTitle": "Garansi Terverifikasi",
-      "warrantyDesc": "Pengecekan status garansi cepat melalui nomor seri perangkat tanpa prosedur rumit."
+      "warrantyDesc": "Cek status garansi perangkat dengan cepat lewat nomor seri."
     }
   },
   "featured": {
     "eyebrow": "Produk Unggulan",
-    "title": "Perangkat Pilihan untuk Kebutuhan Bisnis",
-    "subtitle": "Unit teruji dari merek enterprise terkemuka, tersedia untuk sewa korporat maupun pembelian.",
+    "title": "Perangkat Pilihan untuk Kebutuhan Kerja",
+    "subtitle": "Unit teruji dari merek ternama, tersedia untuk sewa maupun pembelian.",
     "viewAllRent": "Lihat Katalog Sewa",
     "viewAllBuy": "Lihat Katalog Beli",
     "rentFrom": "Sewa mulai dari",
@@ -60,60 +60,60 @@
     "eyebrow": "Cara Kerja Sewa",
     "title": "Tiga Langkah Mudah Mulai Sewa di Via Computer",
     "step1Title": "1. Pilih Unit & Jumlah",
-    "step1Desc": "Tentukan spesifikasi laptop/PC, jumlah unit, dan durasi sewa sesuai kebutuhan proyek atau tim Anda.",
+    "step1Desc": "Tentukan spesifikasi laptop atau PC, jumlah unit, dan lama sewa sesuai kebutuhan Anda.",
     "step2Title": "2. Terima Penawaran Resmi",
-    "step2Desc": "Tim kami mengirimkan penawaran harga (RFQ) lengkap dengan jadwal kirim dan opsi pembayaran.",
-    "step3Title": "3. Unit Diantar & Didukung SLA",
-    "step3Desc": "Perangkat dikirim ke lokasi Anda dalam kondisi siap kerja, lengkap dengan garansi dan unit pengganti."
+    "step2Desc": "Tim kami mengirimkan penawaran harga lengkap beserta jadwal kirim.",
+    "step3Title": "3. Unit Diantar Siap Pakai",
+    "step3Desc": "Perangkat tiba dalam kondisi siap kerja, lengkap dengan garansi dan unit pengganti."
   },
   "coverage": {
     "eyebrow": "Area Layanan",
-    "title": "Cakupan Pengantaran Jabodetabek",
-    "subtitle": "Layanan antar terjadwal dengan armada terkelola di seluruh wilayah Jabodetabek.",
-    "checkCoverage": "Cek Jangkauan & Ongkir",
+    "title": "Pengantaran ke Seluruh Indonesia",
+    "subtitle": "Pilih kecamatan tujuan dan dapatkan konfirmasi ongkir transparan dari tim kami.",
+    "checkCoverage": "Cek Wilayah & Pengantaran",
     "etaUnit": "hari kerja"
   },
   "clients": {
-    "eyebrow": "Kepercayaan Perusahaan",
-    "title": "Siap Mendukung Operasional Perusahaan Anda",
-    "subtitle": "Ruang ini disiapkan untuk daftar mitra dan klien korporat Via Computer yang telah terverifikasi.",
-    "placeholderNote": "TODO: Slot logo klien resmi akan ditambahkan setelah persetujuan publikasi dari mitra.",
-    "slotLabel": "Slot Mitra Korporat"
+    "eyebrow": "Dipercaya Oleh",
+    "title": "Perusahaan dan instansi yang pernah kami layani.",
+    "subtitle": "Daftar mitra dan klien Via Computer dengan izin publikasi.",
+    "placeholderNote": "Logo klien resmi ditampilkan setelah mendapat persetujuan tertulis.",
+    "slotLabel": "Mitra Via Computer"
   },
   "faq": {
     "eyebrow": "Pertanyaan Umum",
     "title": "Hal yang Sering Ditanyakan",
     "items": [
       {
-        "q": "Berapa minimal durasi dan jumlah unit untuk sewa korporat?",
-        "a": "Minimal jumlah unit dan durasi sewa menyesuaikan tipe perangkat (umumnya mulai 2–5 unit dengan kontrak 30 hari). Untuk kebutuhan event atau jangka pendek, silakan ajukan melalui formulir penawaran."
+        "q": "Berapa minimal durasi dan jumlah unit untuk sewa?",
+        "a": "Minimal jumlah unit dan lama sewa menyesuaikan jenis perangkat. Untuk acara singkat atau kebutuhan khusus, ajukan lewat formulir penawaran."
       },
       {
-        "q": "Dokumen apa saja yang dibutuhkan perusahaan untuk pengajuan sewa?",
-        "a": "Umumnya cukup melampirkan identitas PIC, NPWP perusahaan, dan Purchase Order (PO) atau dokumen legalitas dasar perusahaan saat penawaran disetujui."
+        "q": "Dokumen apa saja yang dibutuhkan untuk pengajuan sewa?",
+        "a": "Cukup identitas penanggung jawab serta dokumen perusahaan bila menyewa atas nama kantor."
       },
       {
         "q": "Wilayah mana saja yang dijangkau pengantaran Via Computer?",
-        "a": "Kami melayani pengantaran langsung di seluruh area Jabodetabek: Jakarta Pusat, Jakarta Selatan, Jakarta Barat, Jakarta Timur, Jakarta Utara, Bogor, Depok, Tangerang, Tangerang Selatan, dan Bekasi."
+        "a": "Kami melayani pengantaran ke seluruh Indonesia dengan konfirmasi ongkir dan kurir terlebih dahulu sebelum pembayaran."
       },
       {
-        "q": "Bagaimana mekanisme garansi jika terjadi kerusakan selama masa sewa?",
-        "a": "Seluruh unit sewa dilindungi garansi operasional dan dukungan unit pengganti sesuai SLA apabila terjadi kendala teknis yang bukan disebabkan kelalaian pemakaian."
+        "q": "Bagaimana garansi jika terjadi kerusakan selama masa sewa?",
+        "a": "Seluruh unit sewa dilindungi garansi operasional dan dukungan unit pengganti untuk kendala teknis non-kelalaian."
       },
       {
         "q": "Apakah Via Computer melayani servis perangkat di luar unit sewa?",
-        "a": "Ya, kami menyediakan layanan servis laptop dan PC melalui sistem tiket servis agar progres diagnosa dan perbaikan dapat dipantau."
+        "a": "Ya, kami melayani servis laptop dan PC dengan pelacakan tiket hingga selesai."
       },
       {
-        "q": "Bagaimana sistem pembayaran dan penerbitan invoice?",
-        "a": "Untuk klien korporat (B2B), kami mendukung pembayaran melalui invoice perusahaan, Purchase Order (PO), dan transfer bank resmi. Pembelian B2C dapat dilakukan melalui alur checkout."
+        "q": "Bagaimana cara pembayaran dan penerbitan invoice?",
+        "a": "Kami mendukung pembayaran melalui transfer bank resmi dan penerbitan invoice untuk perusahaan maupun perorangan."
       }
     ]
   },
   "cta": {
-    "title": "Butuh Penawaran Sewa Laptop untuk Tim Anda?",
-    "subtitle": "Kirimkan kebutuhan spesifikasi dan jumlah unit Anda. Tim Via Computer siap membantu menghitung penawaran terbaik.",
-    "primaryBtn": "Minta Penawaran Sekarang",
-    "secondaryBtn": "Konsultasi via WhatsApp"
+    "title": "Butuh Penawaran Sewa Laptop?",
+    "subtitle": "Kirimkan spesifikasi dan jumlah unit yang dibutuhkan, tim Via Computer siap membantu.",
+    "primaryBtn": "Minta Penawaran",
+    "secondaryBtn": "WhatsApp"
   }
 }

@@ -127,10 +127,26 @@ export async function getCatalogFilterOptions(
       .order("sort_order", { ascending: true }),
     supabase
       .from("products")
-      .select("brand")
+      .select("brand, category_id")
       .eq("is_active", true)
       .eq(modeColumn, true),
   ]);
+
+  const prodRows = (brandRes.data ?? []) as Array<{
+    brand: string;
+    category_id: string | null;
+  }>;
+  const catCountMap = new Map<string, number>();
+  const brandCounts: Record<string, number> = {};
+  for (const row of prodRows) {
+    if (row.category_id) {
+      catCountMap.set(row.category_id, (catCountMap.get(row.category_id) ?? 0) + 1);
+    }
+    const b = row.brand?.trim();
+    if (b) {
+      brandCounts[b] = (brandCounts[b] ?? 0) + 1;
+    }
+  }
 
   const rawCats = ((catRes.data ?? []) as unknown) as Array<{
     id: string;
@@ -142,13 +158,13 @@ export async function getCatalogFilterOptions(
     id: c.id,
     slug: c.slug,
     name: locale === "en" && c.name_en?.trim() ? c.name_en.trim() : c.name,
+    count: catCountMap.get(c.id) ?? 0,
   }));
-  const brandRows = (brandRes.data ?? []) as Array<{ brand: string }>;
-  const brands = Array.from(new Set(brandRows.map((b) => b.brand))).sort(
-    (a, b) => a.localeCompare(b, locale)
+  const brands = Object.keys(brandCounts).sort((a, b) =>
+    a.localeCompare(b, locale)
   );
 
-  return { categories, brands };
+  return { categories, brands, brandCounts };
 }
 
 export async function getCatalogProducts(
@@ -184,9 +200,18 @@ export async function getCatalogProducts(
     }
   }
 
-  if (filters.brand) {
-    query = query.ilike("brand", filters.brand);
-  }
+  const selectedBrands = filters.brand
+    ? filters.brand
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    : [];
+  const selectedCategories = filters.kategori
+    ? filters.kategori
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    : [];
 
   const { data, error } = await query;
   if (error || !data) {
@@ -203,8 +228,17 @@ export async function getCatalogProducts(
     mapProduct(row, mode, locale)
   );
 
-  if (filters.kategori) {
-    items = items.filter((item) => item.category?.slug === filters.kategori);
+  if (selectedBrands.length > 0) {
+    items = items.filter((item) =>
+      selectedBrands.includes(item.brand.trim().toLowerCase())
+    );
+  }
+
+  if (selectedCategories.length > 0) {
+    items = items.filter(
+      (item) =>
+        item.category?.slug && selectedCategories.includes(item.category.slug)
+    );
   }
 
   if (filters.stok === "tersedia") {

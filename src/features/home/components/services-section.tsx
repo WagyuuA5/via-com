@@ -26,7 +26,7 @@ export async function ServicesSection() {
       icon: Building2,
       hexBg: "#0A3D91",
       topBg: "from-[#F5F8FD] via-white to-white",
-      title: isEn ? "CORPORATE RENTAL" : "SEWA PERANGKAT",
+      title: isEn ? "DEVICE RENTAL" : "SEWA PERANGKAT",
       desc: t("items.rentDesc"),
       svgAccent: "#0A3D91",
     },
@@ -156,7 +156,7 @@ export async function ServicesSection() {
                     <h3 className="text-base font-extrabold tracking-wide text-[#111827] uppercase sm:text-lg">
                       {item.title}
                     </h3>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[#6b7280]">
+                    <p className="mt-3 line-clamp-2 flex-1 text-sm leading-relaxed text-[#64748B] sm:line-clamp-none">
                       {item.desc}
                     </p>
                     <div className="mt-6 w-full pt-2">
