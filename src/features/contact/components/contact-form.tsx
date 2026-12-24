@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useLocale } from "next-intl";
 import { CheckCircle2, Send } from "lucide-react";
+import { Link } from "@/lib/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ export function ContactForm() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(
     null
   );
@@ -49,6 +51,7 @@ export function ContactForm() {
         setCompany("");
         setSubject("");
         setMessage("");
+        setPrivacyAccepted(false);
         startedAtRef.current = Date.now();
       }
     });
@@ -166,12 +169,53 @@ export function ContactForm() {
             </p>
           ) : null}
 
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface-muted/50 p-3">
+            <input
+              id="cnt-privacy"
+              type="checkbox"
+              required
+              checked={privacyAccepted}
+              onChange={(e) => setPrivacyAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-input accent-primary"
+            />
+            <label
+              htmlFor="cnt-privacy"
+              className="text-xs leading-relaxed text-muted-foreground"
+            >
+              {isEn ? (
+                <>
+                  I agree that Via Computer may process my contact details to
+                  respond to this inquiry in accordance with the{" "}
+                  <Link
+                    href="/kebijakan-privasi"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  . *
+                </>
+              ) : (
+                <>
+                  Saya menyetujui Via Computer memproses data kontak ini untuk
+                  menanggapi pesan saya sesuai{" "}
+                  <Link
+                    href="/kebijakan-privasi"
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Kebijakan Privasi
+                  </Link>
+                  . *
+                </>
+              )}
+            </label>
+          </div>
+
           <Button
             type="submit"
-            variant="primary"
+            variant="gradient"
             size="lg"
             isLoading={isPending}
-            disabled={isPending}
+            disabled={isPending || !privacyAccepted}
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{isEn ? "Send Message" : "Kirim Pesan"}</span>
