@@ -22,7 +22,7 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://xxygmrowmxiutzynbojl.supabase.co https://*.tile.openstreetmap.org https://unpkg.com",
   "font-src 'self' data:",
   "connect-src 'self' https://xxygmrowmxiutzynbojl.supabase.co wss://xxygmrowmxiutzynbojl.supabase.co https://challenges.cloudflare.com",
-  "frame-src 'self' https://challenges.cloudflare.com https://maps.google.com https://www.google.com",
+  "frame-src 'self' https://challenges.cloudflare.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
