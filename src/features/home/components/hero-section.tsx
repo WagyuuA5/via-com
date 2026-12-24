@@ -51,10 +51,10 @@ export async function HeroSection() {
           className="vcom-hero-grid pointer-events-none absolute inset-0 opacity-70"
         />
 
-        {/* Bentuk dekoratif transparan melayang 6–10 detik (kotak, lingkaran, segitiga; mati pada reduced/lite) */}
+        {/* Bentuk dekoratif transparan melayang 6–10 detik (kotak, lingkaran, segitiga; mati pada reduced/lite & disembunyikan di HP kecil agar 0% jank) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block"
         >
           <div className="vcom-shape-float-a absolute top-12 left-[8%] h-14 w-14 rounded-2xl border border-white/20 bg-white/8" />
           <div className="vcom-shape-float-b absolute right-[10%] bottom-14 h-20 w-20 rounded-full border border-sky-200/25 bg-sky-300/10" />

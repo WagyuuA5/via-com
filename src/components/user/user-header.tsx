@@ -121,7 +121,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             width={1008}
             height={135}
             priority
-            className="h-5 w-auto max-w-[138px] object-contain sm:h-6 sm:max-w-[175px]"
+            className="h-5 w-auto max-w-[115px] object-contain sm:h-6 sm:max-w-[165px]"
           />
         </Link>
 
@@ -302,7 +302,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label={isEn ? "Search products and articles" : "Cari produk dan artikel"}
               placeholder={isEn ? "Search..." : "Cari..."}
-              className="h-9 w-36 rounded-full border border-border bg-surface-muted/80 pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-ring/30"
+              className="h-9 w-28 rounded-full border border-border bg-surface-muted/80 pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-ring/30 2xl:w-36"
             />
           </form>
 
@@ -325,7 +325,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             variant="gradient"
             size="sm"
             asChild
-            className="hidden lg:inline-flex"
+            className="hidden shrink-0 whitespace-nowrap lg:inline-flex"
           >
             <Link href="/kontak">
               <Mail className="h-3.5 w-3.5" aria-hidden="true" />
