@@ -136,11 +136,12 @@ export class GmailScriptProvider implements EmailProvider {
       );
     }
 
+    const targetUrl = `${url}${url.includes("?") ? "&" : "?"}secret=${encodeURIComponent(secret)}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
-      const res = await this.fetchImpl(url, {
+      const res = await this.fetchImpl(targetUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

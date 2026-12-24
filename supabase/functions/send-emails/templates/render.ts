@@ -116,7 +116,7 @@ function wrapHtml(params: {
 <body style="margin:0;padding:24px 12px;background-color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:580px;margin:0 auto;background:#FFFFFF;border-radius:12px;border:1px solid #E2E8F0;overflow:hidden;">
     <tr>
-      <td style="background:#2563EB;padding:20px 24px;">
+      <td style="background:#0A3D91;padding:20px 24px;">
         <span style="color:#FFFFFF;font-size:18px;font-weight:700;letter-spacing:0.2px;">Via Computer</span>
       </td>
     </tr>
@@ -125,7 +125,7 @@ function wrapHtml(params: {
         <h1 style="margin:0 0 16px;color:#0F172A;font-size:20px;line-height:1.3;">${escapeHtml(params.heading)}</h1>
         ${paragraphs}
         <p style="margin:24px 0 8px;">
-          <a href="${escapeHtml(params.ctaUrl)}" style="display:inline-block;background:#2563EB;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">${escapeHtml(params.ctaLabel)}</a>
+          <a href="${escapeHtml(params.ctaUrl)}" style="display:inline-block;background:#0A3D91;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:8px;">${escapeHtml(params.ctaLabel)}</a>
         </p>
         <p style="margin:12px 0 0;color:#64748B;font-size:12px;word-break:break-all;">${escapeHtml(params.ctaUrl)}</p>
       </td>
