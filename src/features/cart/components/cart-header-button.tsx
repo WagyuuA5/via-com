@@ -37,10 +37,10 @@ export function CartHeaderButton() {
         aria-label={t("openMiniCart", { count: totalUnits })}
         aria-expanded={isMiniCartOpen}
         aria-haspopup="dialog"
-        className="relative"
+        className="relative h-10 w-10 min-h-[40px] min-w-[40px] rounded-full border-[#E2E8F0] p-0"
         onClick={() => setMiniCartOpen(true)}
       >
-        <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+        <ShoppingCart className="h-[18px] w-[18px] text-[#0A3D91]" aria-hidden="true" />
         {totalUnits > 0 ? (
           <span
             data-cart-badge=""

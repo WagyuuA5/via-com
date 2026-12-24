@@ -9,7 +9,7 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
-  FileText,
+  Compass,
   Laptop,
   Mail,
   Menu,
@@ -39,6 +39,19 @@ type UserHeaderProps = {
 
 type DropdownKey = "company" | "services" | null;
 
+/**
+ * Navbar Utama Via Computer (Tahap 2 — Bagian 2 & 8.2):
+ * Tinggi 76 px, lengket, blur 12 px setelah scroll > 8 px.
+ * Urutan kiri ke kanan (>= 1200 px):
+ * 1) Logo 28 px
+ * 2) Menu 15 px/500 (ikon 16 px #0A3D91, celah 8 px, jarak antar item 28 px):
+ *    Perusahaan (Profil, Visi Misi, Klien -> /klien), Layanan (Sewa, Jual, Servis, Garansi, Pengantaran), Produk, Berita
+ * 3) Bahasa (SVG 22×15 px + ID/EN 600 + panah)
+ * 4) Kolom "Cari..." (200×40 px pil #f8f9fa, ikon primary di kanan)
+ * 5) Keranjang & Masuk (40 px)
+ * 6) Tombol "Hubungi Kami" (160×40 px pil gradien cta 90°, teks #061B45 15 px/600, satu baris, hover naik 2 px)
+ * Di bawah 1200 px: hamburger dengan panel geser berakordeon (pencarian & bahasa masuk panel).
+ */
 export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
   const t = useTranslations();
   const locale = useLocale();
@@ -53,31 +66,30 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
   const companyLinks = [
     {
       href: "/tentang",
-      label: isEn ? "Profile & Vision" : "Profil & Visi Misi",
+      label: isEn ? "Profile" : "Profil",
       icon: Building2,
     },
     {
-      href: "/tentang#klien",
-      label: isEn ? "Clients" : "Klien",
-      icon: Users,
+      href: "/tentang#visi-misi",
+      label: isEn ? "Vision & Mission" : "Visi Misi",
+      icon: Compass,
     },
     {
-      href: "/tentang#testimoni",
-      label: isEn ? "Testimonials" : "Testimoni",
-      icon: FileText,
+      href: "/klien",
+      label: isEn ? "Clients" : "Klien",
+      icon: Users,
     },
   ];
 
   const serviceLinks = [
-    { href: "/sewa", label: t("nav.rent"), icon: Laptop },
-    { href: "/beli", label: t("nav.buy"), icon: ShoppingBag },
-    { href: "/pengantaran", label: t("nav.delivery"), icon: Truck },
-    { href: "/servis", label: t("nav.service"), icon: Wrench },
-    { href: "/garansi", label: t("nav.warranty"), icon: ShieldCheck },
-    { href: "/penawaran", label: t("common.requestQuote"), icon: FileText },
+    { href: "/sewa", label: isEn ? "Rental" : "Sewa", icon: Laptop },
+    { href: "/beli", label: isEn ? "Sales" : "Jual", icon: ShoppingBag },
+    { href: "/servis", label: isEn ? "Service" : "Servis", icon: Wrench },
+    { href: "/garansi", label: isEn ? "Warranty" : "Garansi", icon: ShieldCheck },
+    { href: "/pengantaran", label: isEn ? "Delivery" : "Pengantaran", icon: Truck },
   ];
 
-  const isCompanyActive = pathname === "/tentang";
+  const isCompanyActive = pathname === "/tentang" || pathname === "/klien";
   const isServiceActive = serviceLinks.some(
     (s) => pathname === s.href || pathname.startsWith(`${s.href}/`)
   );
@@ -109,7 +121,8 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
 
   return (
     <ScrollHeader>
-      <div className="vcom-container flex h-16 items-center justify-between gap-2 xl:gap-3">
+      <div className="vcom-container flex h-full items-center justify-between gap-2 min-[1320px]:gap-4">
+        {/* 1. Logo wordmark (tinggi 28 px) */}
         <Link
           href="/"
           aria-label="Via Computer"
@@ -121,17 +134,17 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             width={1008}
             height={135}
             priority
-            className="h-5 w-auto max-w-[115px] object-contain sm:h-6 sm:max-w-[165px]"
+            className="h-[24px] w-auto object-contain sm:h-[28px]"
           />
         </Link>
 
-        {/* Desktop Navigation (Perusahaan, Layanan, Produk, Berita, Kontak) */}
+        {/* 2. Menu Desktop (>= 1200 px) — tanpa item Hubungi */}
         <nav
           ref={navRef}
           aria-label="Navigasi utama"
-          className="hidden items-center gap-0.5 lg:flex"
+          className="hidden items-center gap-5 min-[1200px]:flex min-[1320px]:gap-[28px]"
         >
-          {/* Dropdown Perusahaan */}
+          {/* Perusahaan */}
           <div className="relative">
             <button
               type="button"
@@ -143,17 +156,17 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                 )
               }
               className={cn(
-                "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
+                "inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 isCompanyActive || openDropdown === "company"
-                  ? "bg-surface-subtle text-primary"
-                  : "text-foreground/85 hover:bg-muted hover:text-primary"
+                  ? "text-[#0A3D91]"
+                  : "text-[#0B1220] hover:text-[#0A3D91]"
               )}
             >
-              <Building2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <Building2 className="h-4 w-4 shrink-0 text-[#0A3D91]" aria-hidden="true" />
               <span>{isEn ? "Company" : "Perusahaan"}</span>
               <ChevronDown
                 className={cn(
-                  "h-3.5 w-3.5 transition-transform duration-200",
+                  "h-3.5 w-3.5 text-[#475569] transition-transform duration-200",
                   openDropdown === "company" && "rotate-180"
                 )}
                 aria-hidden="true"
@@ -163,7 +176,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             {openDropdown === "company" ? (
               <div
                 role="menu"
-                className="vcom-dropdown-enter vcom-elev-3 absolute top-full left-0 z-50 mt-2 w-56 rounded-2xl border border-border bg-card p-1.5"
+                className="vcom-dropdown-enter absolute top-full left-0 z-50 mt-2 w-52 rounded-[10px] border border-[#E2E8F0] bg-white p-1.5 shadow-[0_2px_12px_rgba(17,24,39,0.08)]"
               >
                 {companyLinks.map((item) => {
                   const Icon = item.icon;
@@ -171,11 +184,12 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={item.href === "/klien" ? false : undefined}
                       role="menuitem"
                       onClick={() => setOpenDropdown(null)}
-                      className="flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-foreground transition-colors hover:bg-surface-subtle hover:text-primary"
+                      className="flex min-h-[40px] items-center gap-2.5 rounded-[8px] px-3 text-sm font-medium text-[#0B1220] transition-colors hover:bg-[#F5F8FD] hover:text-[#0A3D91]"
                     >
-                      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                      <Icon className="h-4 w-4 text-[#0A3D91]" aria-hidden="true" />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -184,7 +198,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             ) : null}
           </div>
 
-          {/* Dropdown Layanan */}
+          {/* Layanan */}
           <div className="relative">
             <button
               type="button"
@@ -196,17 +210,17 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                 )
               }
               className={cn(
-                "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
+                "inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap text-[15px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 isServiceActive || openDropdown === "services"
-                  ? "bg-surface-subtle text-primary"
-                  : "text-foreground/85 hover:bg-muted hover:text-primary"
+                  ? "text-[#0A3D91]"
+                  : "text-[#0B1220] hover:text-[#0A3D91]"
               )}
             >
-              <Briefcase className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <Briefcase className="h-4 w-4 shrink-0 text-[#0A3D91]" aria-hidden="true" />
               <span>{t("nav.services")}</span>
               <ChevronDown
                 className={cn(
-                  "h-3.5 w-3.5 transition-transform duration-200",
+                  "h-3.5 w-3.5 text-[#475569] transition-transform duration-200",
                   openDropdown === "services" && "rotate-180"
                 )}
                 aria-hidden="true"
@@ -216,7 +230,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             {openDropdown === "services" ? (
               <div
                 role="menu"
-                className="vcom-dropdown-enter vcom-elev-3 absolute top-full left-0 z-50 mt-2 w-60 rounded-2xl border border-border bg-card p-1.5"
+                className="vcom-dropdown-enter absolute top-full left-0 z-50 mt-2 w-56 rounded-[10px] border border-[#E2E8F0] bg-white p-1.5 shadow-[0_2px_12px_rgba(17,24,39,0.08)]"
               >
                 {serviceLinks.map((item) => {
                   const Icon = item.icon;
@@ -227,16 +241,17 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch={item.href === "/klien" ? false : undefined}
                       role="menuitem"
                       onClick={() => setOpenDropdown(null)}
                       className={cn(
-                        "flex min-h-[40px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium transition-colors",
+                        "flex min-h-[40px] items-center gap-2.5 rounded-[8px] px-3 text-sm font-medium transition-colors",
                         active
-                          ? "bg-surface-subtle font-semibold text-primary"
-                          : "text-foreground hover:bg-surface-subtle hover:text-primary"
+                          ? "bg-[#F5F8FD] font-semibold text-[#0A3D91]"
+                          : "text-[#0B1220] hover:bg-[#F5F8FD] hover:text-[#0A3D91]"
                       )}
                     >
-                      <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                      <Icon className="h-4 w-4 text-[#0A3D91]" aria-hidden="true" />
                       <span>{item.label}</span>
                     </Link>
                   );
@@ -245,105 +260,96 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
             ) : null}
           </div>
 
+          {/* Produk */}
           <Link
             href="/sewa"
             className={cn(
-              "inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
+              "inline-flex h-10 items-center gap-2 whitespace-nowrap text-[15px] font-medium transition-colors",
               pathname === "/sewa" || pathname === "/beli"
-                ? "bg-surface-subtle text-primary"
-                : "text-foreground/85 hover:bg-muted hover:text-primary"
+                ? "text-[#0A3D91]"
+                : "text-[#0B1220] hover:text-[#0A3D91]"
             )}
           >
-            <Laptop className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Laptop className="h-4 w-4 shrink-0 text-[#0A3D91]" aria-hidden="true" />
             <span>{isEn ? "Products" : "Produk"}</span>
           </Link>
 
+          {/* Berita */}
           <Link
             href="/blog"
             className={cn(
-              "inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
+              "inline-flex h-10 items-center gap-2 whitespace-nowrap text-[15px] font-medium transition-colors",
               pathname === "/blog" || pathname.startsWith("/blog/")
-                ? "bg-surface-subtle text-primary"
-                : "text-foreground/85 hover:bg-muted hover:text-primary"
+                ? "text-[#0A3D91]"
+                : "text-[#0B1220] hover:text-[#0A3D91]"
             )}
           >
-            <Newspaper className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <Newspaper className="h-4 w-4 shrink-0 text-[#0A3D91]" aria-hidden="true" />
             <span>{isEn ? "News" : "Berita"}</span>
-          </Link>
-
-          <Link
-            href="/kontak"
-            className={cn(
-              "inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
-              pathname === "/kontak"
-                ? "bg-surface-subtle text-primary"
-                : "text-foreground/85 hover:bg-muted hover:text-primary"
-            )}
-          >
-            <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>{t("nav.contact")}</span>
           </Link>
         </nav>
 
-        {/* Right Actions: Search pill, Flags, Cart, Login, Gradient CTA */}
-        <div className="flex items-center gap-1.5 xl:gap-2">
+        {/* 3–6. Bahasa, Cari..., Keranjang, Masuk, Hubungi Kami (>= 1200 px) */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <LocaleSwitcher className="hidden min-[1200px]:block" />
+
+          {/* 4. Kolom "Cari..." (200×40 px pil #f8f9fa, ikon primary di kanan) */}
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="relative hidden xl:block"
+            className="relative hidden min-[1200px]:block"
           >
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
             <input
               type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               aria-label={isEn ? "Search products and articles" : "Cari produk dan artikel"}
               placeholder={isEn ? "Search..." : "Cari..."}
-              className="h-9 w-24 rounded-full border border-border bg-surface-muted/80 pr-2.5 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-ring/30 2xl:w-36"
+              className="h-[40px] w-[172px] rounded-full border border-[#E2E8F0] bg-[#f8f9fa] pr-10 pl-4 text-sm text-[#0B1220] placeholder:text-[#64748B] focus:border-[#0A3D91] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0A3D91]/20 min-[1320px]:w-[200px]"
             />
+            <button
+              type="submit"
+              aria-label={isEn ? "Submit search" : "Cari"}
+              className="absolute top-1/2 right-1 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-[#0A3D91] hover:bg-[#F5F8FD]"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
           </form>
 
-          <LocaleSwitcher className="hidden sm:inline-flex" />
+          {/* 5. Keranjang & Masuk (40 px) */}
           <CartHeaderButton />
 
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             asChild
-            className="hidden lg:inline-flex"
+            className="hidden h-10 w-10 min-h-[40px] min-w-[40px] rounded-full border-[#E2E8F0] p-0 min-[1200px]:inline-flex"
             aria-label={isAuthenticated ? t("nav.account") : t("nav.login")}
           >
             <Link href={isAuthenticated ? "/akun" : "/login"}>
-              <User className="h-4 w-4" aria-hidden="true" />
+              <User className="h-[18px] w-[18px] text-[#0A3D91]" aria-hidden="true" />
             </Link>
           </Button>
 
-          <Button
-            variant="gradient"
-            size="sm"
-            asChild
-            className="hidden shrink-0 whitespace-nowrap lg:inline-flex"
+          {/* 6. Tombol "Hubungi Kami" (160×40 px pil gradien cta 90°, teks #061B45 15 px/600, satu baris, hover naik 2 px) */}
+          <Link
+            href="/kontak"
+            className="vcom-cta-gradient hidden h-[40px] min-w-[156px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none min-[1200px]:inline-flex"
           >
-            <Link href="/kontak">
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isEn ? "Contact Us" : "Hubungi Kami"}</span>
-            </Link>
-          </Button>
+            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{isEn ? "Contact Us" : "Hubungi Kami"}</span>
+          </Link>
 
-          <LocaleSwitcher className="sm:hidden" />
-
+          {/* Hamburger (< 1200 px) */}
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
-            className="lg:hidden"
+            className="h-10 w-10 min-h-[40px] min-w-[40px] rounded-full border-[#E2E8F0] p-0 min-[1200px]:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label={t("nav.openMenu")}
             aria-expanded={mobileOpen}
           >
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-5 w-5 text-[#0A3D91]" aria-hidden="true" />
           </Button>
         </div>
       </div>

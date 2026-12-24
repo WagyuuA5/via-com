@@ -101,8 +101,10 @@ test.describe("Phase 13C — Bilingual Language Leakage Audit", () => {
   test("Locale switcher preserves pathname, query parameters, and hash", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/sewa?urut=nama#main-content", { waitUntil: "load" });
-    await page.getByRole("button", { name: /^en$/i }).first().click();
+    await page.locator("[data-locale-trigger]").click();
+    await page.getByRole("menuitemradio", { name: /^en$/i }).click();
     await page.waitForURL(/\/en\/sewa\?urut=nama/);
     expect(page.url()).toContain("/en/sewa?urut=nama");
   });
