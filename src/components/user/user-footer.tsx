@@ -164,7 +164,7 @@ export async function UserFooter() {
                   </a>
                 </li>
                 <li className="pt-1 text-xs text-slate-400">
-                  {t("footer.hoursLabel")}: {formattedHours}
+                  {isEn ? "Hours" : "Jam"}: {formattedHours}
                 </li>
               </ul>
             </div>
@@ -222,7 +222,7 @@ export async function UserFooter() {
                       </a>
                     </li>
                     <li className="text-xs text-slate-400">
-                      {t("footer.hoursLabel")}: {formattedHours}
+                      {isEn ? "Hours" : "Jam"}: {formattedHours}
                     </li>
                   </ul>
                 </AccordionContent>
@@ -234,7 +234,9 @@ export async function UserFooter() {
         <div className="my-8 h-px w-full bg-white/10" />
 
         <div className="flex flex-col items-start justify-between gap-4 text-xs text-slate-400 sm:flex-row sm:items-center">
-          <p>{t("footer.copyright", { year: new Date().getFullYear() })}</p>
+          <p>
+            © {new Date().getFullYear()} {settings.brandName}. {t("footer.rights")}
+          </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/kebijakan-privasi"
