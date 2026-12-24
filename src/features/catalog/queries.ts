@@ -127,7 +127,7 @@ export async function getCatalogFilterOptions(
       .order("sort_order", { ascending: true }),
     supabase
       .from("products")
-      .select("brand, category_id")
+      .select("brand, category_id, specs")
       .eq("is_active", true)
       .eq(modeColumn, true),
   ]);
@@ -135,9 +135,18 @@ export async function getCatalogFilterOptions(
   const prodRows = (brandRes.data ?? []) as Array<{
     brand: string;
     category_id: string | null;
+    specs: unknown;
   }>;
   const catCountMap = new Map<string, number>();
   const brandCounts: Record<string, number> = {};
+  const typeCountMap = new Map<string, number>();
+  const attrMaps = {
+    cpu: new Map<string, number>(),
+    ram: new Map<string, number>(),
+    storage: new Map<string, number>(),
+    display: new Map<string, number>(),
+  };
+
   for (const row of prodRows) {
     if (row.category_id) {
       catCountMap.set(row.category_id, (catCountMap.get(row.category_id) ?? 0) + 1);
@@ -146,7 +155,23 @@ export async function getCatalogFilterOptions(
     if (b) {
       brandCounts[b] = (brandCounts[b] ?? 0) + 1;
     }
+    const specs = normalizeSpecs(row.specs);
+    const tipeVal = specs.type || specs.tipe;
+    if (tipeVal) {
+      typeCountMap.set(tipeVal, (typeCountMap.get(tipeVal) ?? 0) + 1);
+    }
+    for (const key of ["cpu", "ram", "storage", "display"] as const) {
+      const v = specs[key];
+      if (v) {
+        attrMaps[key].set(v, (attrMaps[key].get(v) ?? 0) + 1);
+      }
+    }
   }
+
+  const toSortedCounts = (m: Map<string, number>) =>
+    Array.from(m.entries())
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => a.value.localeCompare(b.value, locale));
 
   const rawCats = ((catRes.data ?? []) as unknown) as Array<{
     id: string;
@@ -164,7 +189,18 @@ export async function getCatalogFilterOptions(
     a.localeCompare(b, locale)
   );
 
-  return { categories, brands, brandCounts };
+  return {
+    categories,
+    brands,
+    brandCounts,
+    types: toSortedCounts(typeCountMap),
+    attributes: {
+      cpu: toSortedCounts(attrMaps.cpu),
+      ram: toSortedCounts(attrMaps.ram),
+      storage: toSortedCounts(attrMaps.storage),
+      display: toSortedCounts(attrMaps.display),
+    },
+  };
 }
 
 export async function getCatalogProducts(
@@ -239,6 +275,32 @@ export async function getCatalogProducts(
       (item) =>
         item.category?.slug && selectedCategories.includes(item.category.slug)
     );
+  }
+
+  const parseMultiLower = (raw?: string) =>
+    raw
+      ? raw
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      : [];
+
+  const selectedTypes = parseMultiLower(filters.tipe);
+  if (selectedTypes.length > 0) {
+    items = items.filter((item) => {
+      const val = (item.specs.type || item.specs.tipe || "").toLowerCase();
+      return Boolean(val) && selectedTypes.includes(val);
+    });
+  }
+
+  for (const attrKey of ["cpu", "ram", "storage", "display"] as const) {
+    const selectedVals = parseMultiLower(filters[attrKey]);
+    if (selectedVals.length > 0) {
+      items = items.filter((item) => {
+        const val = (item.specs[attrKey] ?? "").toLowerCase();
+        return Boolean(val) && selectedVals.includes(val);
+      });
+    }
   }
 
   if (filters.stok === "tersedia") {

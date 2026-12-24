@@ -37,6 +37,11 @@ export async function CatalogBrowser({
   const activeFilterCount = [
     filters.kategori,
     filters.brand,
+    filters.tipe,
+    filters.cpu,
+    filters.ram,
+    filters.storage,
+    filters.display,
     filters.hargaMin !== undefined ? "1" : "",
     filters.hargaMaks !== undefined ? "1" : "",
     filters.stok === "tersedia" ? "1" : "",

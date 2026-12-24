@@ -70,6 +70,11 @@ export function buildCatalogUrl(
   if (params.q && params.q.trim()) sp.set("q", params.q.trim());
   if (params.kategori) sp.set("kategori", params.kategori);
   if (params.brand) sp.set("brand", params.brand);
+  if (params.tipe) sp.set("tipe", params.tipe);
+  if (params.cpu) sp.set("cpu", params.cpu);
+  if (params.ram) sp.set("ram", params.ram);
+  if (params.storage) sp.set("storage", params.storage);
+  if (params.display) sp.set("display", params.display);
   if (params.hargaMin !== undefined) {
     sp.set("hargaMin", String(params.hargaMin));
   }

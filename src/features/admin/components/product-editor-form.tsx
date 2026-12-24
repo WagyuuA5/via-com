@@ -67,9 +67,11 @@ export function ProductEditorForm({
   const [specs, setSpecs] = useState<Array<{ key: string; value: string }>>(() => {
     if (!initialProduct) {
       return [
+        { key: "type", value: "" },
         { key: "cpu", value: "" },
         { key: "ram", value: "" },
         { key: "storage", value: "" },
+        { key: "display", value: "" },
       ];
     }
     const entries = Object.entries(initialProduct.specs);

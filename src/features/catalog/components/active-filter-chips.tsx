@@ -46,6 +46,46 @@ export function ActiveFilterChips({
     });
   }
 
+  if (filters.tipe) {
+    chips.push({
+      key: "tipe",
+      label: `Tipe: ${filters.tipe}`,
+      href: buildCatalogUrl(basePath, { ...filters, tipe: "", halaman: 1 }),
+    });
+  }
+
+  if (filters.cpu) {
+    chips.push({
+      key: "cpu",
+      label: `${t("specLabels.cpu")}: ${filters.cpu}`,
+      href: buildCatalogUrl(basePath, { ...filters, cpu: "", halaman: 1 }),
+    });
+  }
+
+  if (filters.ram) {
+    chips.push({
+      key: "ram",
+      label: `${t("specLabels.ram")}: ${filters.ram}`,
+      href: buildCatalogUrl(basePath, { ...filters, ram: "", halaman: 1 }),
+    });
+  }
+
+  if (filters.storage) {
+    chips.push({
+      key: "storage",
+      label: `${t("specLabels.storage")}: ${filters.storage}`,
+      href: buildCatalogUrl(basePath, { ...filters, storage: "", halaman: 1 }),
+    });
+  }
+
+  if (filters.display) {
+    chips.push({
+      key: "display",
+      label: `${t("specLabels.display")}: ${filters.display}`,
+      href: buildCatalogUrl(basePath, { ...filters, display: "", halaman: 1 }),
+    });
+  }
+
   if (filters.hargaMin !== undefined) {
     chips.push({
       key: "hargaMin",

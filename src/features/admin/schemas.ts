@@ -47,6 +47,7 @@ export const categoryFormSchema = z.object({
 export type CategoryFormInput = z.infer<typeof categoryFormSchema>;
 
 export const SUGGESTED_SPEC_KEYS = [
+  "type",
   "cpu",
   "ram",
   "storage",
