@@ -135,6 +135,9 @@ export default async function KontakPage() {
               <span>{isEn ? "Open in Maps" : "Buka di Maps"}</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
+            <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-md bg-white/92 px-2.5 py-1 text-[11px] font-medium text-[#0B1220] shadow-xs">
+              Citra © Google Maps
+            </span>
           </div>
         ) : (
           <div
