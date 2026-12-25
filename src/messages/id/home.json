@@ -74,10 +74,10 @@
     "etaUnit": "hari kerja"
   },
   "clients": {
-    "eyebrow": "Dipercaya Oleh",
-    "title": "Perusahaan dan instansi yang pernah kami layani.",
-    "subtitle": "Daftar mitra dan klien Via Computama dengan izin publikasi.",
-    "placeholderNote": "Logo klien resmi ditampilkan setelah mendapat persetujuan tertulis.",
+    "eyebrow": "DIPERCAYA OLEH",
+    "title": "Mitra Kami",
+    "subtitle": "Daftar mitra resmi Via Computama.",
+    "placeholderNote": "Logo mitra resmi ditampilkan dari daftar mitra aktif.",
     "slotLabel": "Mitra Via Computama"
   },
   "faq": {

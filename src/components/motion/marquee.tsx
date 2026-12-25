@@ -14,17 +14,18 @@ type MarqueeProps = {
 };
 
 /**
- * Marquee logo klien "Dipercaya oleh" (Fase 20):
- * - HANYA menampilkan logo bergambar (tanpa teks nama, angka, atau kartu teks).
+ * Marquee logo mitra "Dipercaya Oleh — Mitra Kami" (Fase 21):
+ * - HANYA menampilkan logo bergambar (tanpa teks nama, angka, atau tautan portofolio).
  * - Berputar terus dari kanan ke kiri tanpa putus dan 0 lompatan (2 track identik dengan padding kanan setara gap).
  * - Menggandakan daftar secukupnya (>= 10 item per setengah track) agar layar lebar selalu penuh; salinan diberi aria-hidden.
- * - Tinggi seragam: 36 px di HP (h-9), 48 px di desktop (md:h-12), rasio & warna asli, alt berisi nama perusahaan.
- * - Jeda saat hover/fokus, diam bila prefers-reduced-motion, murni CSS transform.
+ * - Abu-abu saat diam (grayscale), kembali ke warna asli penuh saat hover/fokus.
+ * - Tinggi visual seimbang untuk rasio logo lebar maupun bertumpuk.
+ * - Tepi kiri-kanan memudar, jeda saat hover/fokus, diam bila prefers-reduced-motion, murni CSS transform.
  */
 export function Marquee({
   items,
   className,
-  ariaLabel = "Logo mitra dan klien",
+  ariaLabel = "Logo mitra kami",
 }: MarqueeProps) {
   const validItems = items.filter((item) =>
     Boolean(item.logoUrl && item.logoUrl.trim().length > 0)
@@ -55,7 +56,7 @@ export function Marquee({
         alt={isDuplicate ? "" : item.name}
         loading="lazy"
         decoding="async"
-        className="h-9 w-auto max-w-[180px] shrink-0 object-contain select-none md:h-12 md:max-w-[240px]"
+        className="h-auto max-h-[34px] w-auto max-w-[128px] shrink-0 object-contain opacity-80 brightness-75 contrast-125 grayscale transition-[filter,opacity] duration-200 select-none group-hover:opacity-100 group-hover:brightness-100 group-hover:contrast-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:brightness-100 group-focus-visible:contrast-100 group-focus-visible:grayscale-0 md:max-h-[44px] md:max-w-[164px]"
       />
     );
 
@@ -66,7 +67,7 @@ export function Marquee({
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex shrink-0 items-center justify-center rounded-lg px-2 py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="group flex h-12 shrink-0 items-center justify-center rounded-lg px-2 py-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:h-14"
           aria-label={item.name}
         >
           {imgEl}
@@ -78,7 +79,7 @@ export function Marquee({
       <div
         key={`${item.id}-${keySuffix}`}
         aria-hidden={isDuplicate ? "true" : undefined}
-        className="flex shrink-0 items-center justify-center px-2 py-1"
+        className="group flex h-12 shrink-0 items-center justify-center px-2 py-1 md:h-14"
       >
         {imgEl}
       </div>
@@ -90,18 +91,18 @@ export function Marquee({
       role="region"
       aria-label={ariaLabel}
       className={cn(
-        "vcom-marquee relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]",
+        "vcom-marquee relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]",
         className
       )}
     >
       <div className="vcom-marquee-track">
-        <div className="flex shrink-0 items-center gap-10 pr-10 md:gap-16 md:pr-16">
+        <div className="flex shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14">
           {halfTrack.map(({ item, copyIdx }) =>
             renderLogo(item, `a-${copyIdx}`, copyIdx > 0)
           )}
         </div>
         <div
-          className="flex shrink-0 items-center gap-10 pr-10 md:gap-16 md:pr-16"
+          className="flex shrink-0 items-center gap-10 pr-10 md:gap-14 md:pr-14"
           aria-hidden="true"
         >
           {halfTrack.map(({ item, copyIdx }) =>

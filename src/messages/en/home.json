@@ -74,10 +74,10 @@
     "etaUnit": "business days"
   },
   "clients": {
-    "eyebrow": "Trusted By",
-    "title": "Companies and organizations we have served.",
-    "subtitle": "Partners and clients listed with written permission.",
-    "placeholderNote": "Official client logos appear upon written approval.",
+    "eyebrow": "TRUSTED BY",
+    "title": "Our Partners",
+    "subtitle": "Official partners of Via Computama.",
+    "placeholderNote": "Official partner logos displayed from active partner records.",
     "slotLabel": "Via Computama Partner"
   },
   "faq": {
