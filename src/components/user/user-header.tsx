@@ -40,7 +40,7 @@ type UserHeaderProps = {
 type DropdownKey = "company" | "services" | null;
 
 /**
- * Navbar Utama Via Computer (Tahap 2 — Bagian 2 & 8.2):
+ * Navbar Utama Via Computama (Tahap 2 — Bagian 2 & 8.2):
  * Tinggi 76 px, lengket, blur 12 px setelah scroll > 8 px.
  * Urutan kiri ke kanan (>= 1200 px):
  * 1) Logo 28 px
@@ -122,19 +122,19 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
   return (
     <ScrollHeader>
       <div className="vcom-container flex h-full items-center justify-between gap-2 min-[1320px]:gap-4">
-        {/* 1. Logo wordmark (tinggi 28 px) */}
+        {/* 1. Logo wordmark resmi (latar terang transparan, navy COMPUTAMA) */}
         <Link
           href="/"
-          aria-label="Via Computer"
+          aria-label="Via Computama"
           className="flex shrink-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
           <Image
-            src="/images/via-computer-logo.png"
-            alt="Via Computer"
-            width={1008}
-            height={135}
+            src="/brand/logo-wordmark.png"
+            alt="Via Computama"
+            width={1200}
+            height={179}
             priority
-            className="h-[24px] w-auto object-contain sm:h-[28px]"
+            className="h-[26px] w-auto object-contain sm:h-[30px]"
           />
         </Link>
 

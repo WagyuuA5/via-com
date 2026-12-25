@@ -1,4 +1,4 @@
-# Konfigurasi Netlify untuk Next.js 15 App Router (Via Computer)
+# Konfigurasi Netlify untuk Next.js 15 App Router (Via Computama)
 # Dipakai oleh KEDUA situs (Situs Pelanggan & Situs Admin) dari repo yang sama.
 # Pemisahan host dikendalikan lewat env PUBLIC_HOST & ADMIN_HOST di Dashboard Netlify.
 

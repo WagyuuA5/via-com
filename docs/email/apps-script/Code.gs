@@ -108,7 +108,7 @@ function doPost(e) {
 
       GmailApp.sendEmail(to, subject, text || " ", {
         htmlBody: html || undefined,
-        name: "Via Computer",
+        name: "Via Computama",
         replyTo: replyTo,
       });
 

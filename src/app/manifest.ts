@@ -1,20 +1,29 @@
 import type { MetadataRoute } from "next";
 
-// PLACEHOLDER: ganti ikon manifest dengan aset final merek Via Computer sebelum peluncuran
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Via Computer — Sewa & Jual Laptop Korporat",
-    short_name: "Via Computer",
+    name: "Via Computama — Sewa & Jual Laptop Korporat",
+    short_name: "Via Computama",
     description:
-      "Solusi sewa laptop & PC korporat, penjualan perangkat IT, pengantaran Jabodetabek, dan layanan servis.",
+      "Solusi sewa laptop & PC korporat, penjualan perangkat IT, pengantaran seluruh Indonesia, dan layanan servis.",
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",
-    theme_color: "#2563EB",
+    theme_color: "#0A3D91",
     icons: [
       {
-        src: "/icon",
+        src: "/brand/icon-32.png",
         sizes: "32x32",
+        type: "image/png",
+      },
+      {
+        src: "/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+      {
+        src: "/brand/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
       },
     ],

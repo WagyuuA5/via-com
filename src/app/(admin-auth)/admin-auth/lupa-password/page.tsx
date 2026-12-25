@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminForgotPasswordForm } from "@/features/admin/components/admin-auth-forms";
 
 export const metadata: Metadata = {
-  title: "Lupa Kata Sandi | Via Computer Admin",
+  title: "Lupa Kata Sandi | Via Computama Admin",
   robots: { index: false, follow: false },
 };
 

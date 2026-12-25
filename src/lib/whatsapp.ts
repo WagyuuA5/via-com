@@ -186,8 +186,8 @@ export function buildContextWhatsAppMessage(
   switch (ctx.type) {
     case "general":
       return isEn
-        ? "Hello Via Computer team, I would like to inquire about corporate laptop rental or purchase."
-        : "Halo tim Via Computer, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan.";
+        ? "Hello Via Computama team, I would like to inquire about corporate laptop rental or purchase."
+        : "Halo tim Via Computama, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan.";
     case "product": {
       const action =
         ctx.mode === "rent"
@@ -203,41 +203,41 @@ export function buildContextWhatsAppMessage(
               : "menanyakan";
       const urlSuffix = ctx.productUrl ? ` (${ctx.productUrl})` : "";
       return isEn
-        ? `Hello Via Computer team, I am interested in ${action} ${ctx.productName}${urlSuffix}.`
-        : `Halo tim Via Computer, saya tertarik ${action} unit ${ctx.productName}${urlSuffix}.`;
+        ? `Hello Via Computama team, I am interested in ${action} ${ctx.productName}${urlSuffix}.`
+        : `Halo tim Via Computama, saya tertarik ${action} unit ${ctx.productName}${urlSuffix}.`;
     }
     case "rfq":
       return isEn
-        ? `Hello Via Computer team, I would like to follow up on corporate rental RFQ ${ctx.rfqNumber}.`
-        : `Halo tim Via Computer, saya ingin menindaklanjuti permintaan penawaran (RFQ) nomor ${ctx.rfqNumber}.`;
+        ? `Hello Via Computama team, I would like to follow up on corporate rental RFQ ${ctx.rfqNumber}.`
+        : `Halo tim Via Computama, saya ingin menindaklanjuti permintaan penawaran (RFQ) nomor ${ctx.rfqNumber}.`;
     case "order":
       return isEn
-        ? `Hello Via Computer team, I would like to confirm order/payment for ${ctx.orderNumber}.`
-        : `Halo tim Via Computer, saya ingin konfirmasi pesanan/pembayaran nomor ${ctx.orderNumber}.`;
+        ? `Hello Via Computama team, I would like to confirm order/payment for ${ctx.orderNumber}.`
+        : `Halo tim Via Computama, saya ingin konfirmasi pesanan/pembayaran nomor ${ctx.orderNumber}.`;
     case "service":
       return ctx.ticketNumber
         ? isEn
-          ? `Hello Via Computer team, I would like an update on service ticket ${ctx.ticketNumber}.`
-          : `Halo tim Via Computer, saya ingin menanyakan progres tiket servis nomor ${ctx.ticketNumber}.`
+          ? `Hello Via Computama team, I would like an update on service ticket ${ctx.ticketNumber}.`
+          : `Halo tim Via Computama, saya ingin menanyakan progres tiket servis nomor ${ctx.ticketNumber}.`
         : isEn
-          ? "Hello Via Computer team, I would like to inquire about laptop/PC repair service."
-          : "Halo tim Via Computer, saya ingin berkonsultasi mengenai layanan servis laptop/PC.";
+          ? "Hello Via Computama team, I would like to inquire about laptop/PC repair service."
+          : "Halo tim Via Computama, saya ingin berkonsultasi mengenai layanan servis laptop/PC.";
     case "warranty":
       return ctx.serialNumber
         ? isEn
-          ? `Hello Via Computer team, I need assistance regarding warranty for device serial ${ctx.serialNumber}.`
-          : `Halo tim Via Computer, saya membutuhkan bantuan terkait garansi perangkat nomor seri ${ctx.serialNumber}.`
+          ? `Hello Via Computama team, I need assistance regarding warranty for device serial ${ctx.serialNumber}.`
+          : `Halo tim Via Computama, saya membutuhkan bantuan terkait garansi perangkat nomor seri ${ctx.serialNumber}.`
         : isEn
-          ? "Hello Via Computer team, I would like to inquire about device warranty."
-          : "Halo tim Via Computer, saya ingin menanyakan informasi garansi perangkat.";
+          ? "Hello Via Computama team, I would like to inquire about device warranty."
+          : "Halo tim Via Computama, saya ingin menanyakan informasi garansi perangkat.";
     case "delivery":
       return isEn
-        ? `Hello Via Computer team, I would like to confirm delivery schedule/coverage for ${ctx.location || "Jabodetabek"}.`
-        : `Halo tim Via Computer, saya ingin konfirmasi jangkauan dan jadwal pengantaran ke wilayah ${ctx.location || "Jabodetabek"}.`;
+        ? `Hello Via Computama team, I would like to confirm delivery schedule/coverage for ${ctx.location || "Jabodetabek"}.`
+        : `Halo tim Via Computama, saya ingin konfirmasi jangkauan dan jadwal pengantaran ke wilayah ${ctx.location || "Jabodetabek"}.`;
     case "contact":
       return isEn
-        ? "Hello Via Computer team, I would like to inquire about your services."
-        : "Halo tim Via Computer, saya ingin menanyakan layanan Via Computer.";
+        ? "Hello Via Computama team, I would like to inquire about your services."
+        : "Halo tim Via Computama, saya ingin menanyakan layanan Via Computama.";
   }
 }
 
@@ -273,7 +273,7 @@ export function resolveActiveWhatsAppContacts(
     return [
       {
         id: "env-fallback",
-        label: "Admin Via Computer",
+        label: "Admin Via Computama",
         number: fallbackNorm,
         role: "Layanan Pelanggan",
         active: true,

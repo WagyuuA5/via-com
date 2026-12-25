@@ -14,9 +14,9 @@ import { getPublicSiteSettings } from "@/lib/public-settings";
 import { formatTelHref } from "@/lib/store-profile";
 
 /**
- * Footer Navy Korporat (Fase 15 D.8):
- * - Latar navy gelap (#0f172a -> #111827)
- * - Logo di dalam kapsul putih bersih (catatan: berkas public/brand/ logo putih belum tersedia)
+ * Footer Navy Korporat (Fase 15 D.8 & Fase 19):
+ * - Latar navy gelap (#061B45)
+ * - Logo transparan varian latar gelap (/brand/logo-wordmark-white.png)
  * - Kolom Layanan, Perusahaan, Hubungi Kami; garis bawah; hak cipta, Kebijakan Privasi, Syarat & Ketentuan, Sitemap.
  */
 export async function UserFooter() {
@@ -65,15 +65,15 @@ export async function UserFooter() {
           <div className="space-y-4 lg:col-span-4">
             <Link
               href="/"
-              aria-label="Via Computer"
-              className="inline-flex items-center rounded-xl bg-white px-3.5 py-2 shadow-sm focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
+              aria-label="Via Computama"
+              className="inline-flex items-center rounded-lg py-1 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none"
             >
               <Image
-                src="/images/via-computer-logo.png"
-                alt="Via Computer"
-                width={1008}
-                height={135}
-                className="h-6 w-auto"
+                src="/brand/logo-wordmark-white.png"
+                alt="Via Computama"
+                width={1200}
+                height={179}
+                className="h-8 w-auto object-contain sm:h-9"
               />
             </Link>
             <p className="vcom-prose text-sm leading-relaxed text-slate-300">
@@ -82,14 +82,14 @@ export async function UserFooter() {
             <div className="flex items-center gap-2 pt-1">
               <a
                 href={`mailto:${settings.email}`}
-                aria-label="Email Via Computer"
+                aria-label="Email Via Computama"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0A3D91] hover:bg-[#0A3D91] hover:text-white"
               >
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
                 href={formatTelHref(settings.phoneDisplay)}
-                aria-label={isEn ? "Call Via Computer" : "Telepon Via Computer"}
+                aria-label={isEn ? "Call Via Computama" : "Telepon Via Computama"}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-[#0A3D91] hover:bg-[#0A3D91] hover:text-white"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />

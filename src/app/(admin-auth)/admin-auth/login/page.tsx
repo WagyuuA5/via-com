@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminLoginForm } from "@/features/admin/components/admin-auth-forms";
 
 export const metadata: Metadata = {
-  title: "Masuk | Via Computer Admin",
+  title: "Masuk | Via Computama Admin",
   robots: { index: false, follow: false },
 };
 

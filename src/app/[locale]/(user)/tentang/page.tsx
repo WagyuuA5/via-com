@@ -16,10 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const isEn = locale === "en";
   return {
-    title: isEn ? "About Via Computer" : "Tentang Via Computer",
+    title: isEn ? "About Via Computama" : "Tentang Via Computama",
     description: isEn
       ? "Profile, vision, mission, corporate laptop & PC rental, direct device sales, nationwide Indonesia delivery, and technical support."
-      : "Profil, visi misi, penyewaan laptop & PC korporat, penjualan perangkat IT, pengantaran seluruh Indonesia, dan layanan servis Via Computer.",
+      : "Profil, visi misi, penyewaan laptop & PC korporat, penjualan perangkat IT, pengantaran seluruh Indonesia, dan layanan servis Via Computama.",
     alternates: buildPageAlternates("/tentang", locale),
   };
 }
@@ -51,12 +51,12 @@ export default async function TentangPage() {
           <h1 className="vcom-h1 font-extrabold text-white">
             {isEn
               ? "Company Profile, Vision & Mission"
-              : "Profil, Visi & Misi Via Computer"}
+              : "Profil, Visi & Misi Via Computama"}
           </h1>
           <p className="text-base leading-relaxed text-blue-100 sm:text-lg">
             {isEn
-              ? "Via Computer provides corporate laptop and workstation rentals, direct device purchases, Indonesia-wide delivery coordination, and technical support for organizations and individuals."
-              : "Via Computer menyediakan penyewaan laptop dan workstation korporat, penjualan perangkat IT, koordinasi pengantaran ke seluruh Indonesia, serta layanan servis bagi perusahaan maupun perorangan."}
+              ? "Via Computama provides corporate laptop and workstation rentals, direct device purchases, Indonesia-wide delivery coordination, and technical support for organizations and individuals."
+              : "Via Computama menyediakan penyewaan laptop dan workstation korporat, penjualan perangkat IT, koordinasi pengantaran ke seluruh Indonesia, serta layanan servis bagi perusahaan maupun perorangan."}
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <Button variant="yellow" size="lg" asChild>
@@ -195,7 +195,7 @@ export default async function TentangPage() {
             </div>
             <Marquee
               ariaLabel={
-                isEn ? "Via Computer client list" : "Daftar klien Via Computer"
+                isEn ? "Via Computama client list" : "Daftar klien Via Computama"
               }
               items={content.clientLogos.map((l) => ({
                 id: l.id,

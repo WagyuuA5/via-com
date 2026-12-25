@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getProductDetailBySlug } from "@/features/catalog/queries";
 
@@ -12,7 +14,11 @@ export default async function SaleProductOgImage({
   const { slug } = await params;
   const product = await getProductDetailBySlug("buy", slug);
   const title = product?.name ?? "Jual Laptop & PC Bisnis";
-  const brand = product?.brand ?? "Via Computer";
+  const brand = product?.brand ?? "Via Computama";
+  const logoBuf = fs.readFileSync(
+    path.join(process.cwd(), "public", "brand", "logo-wordmark-white.png")
+  );
+  const logoDataUri = `data:image/png;base64,${logoBuf.toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -24,18 +30,22 @@ export default async function SaleProductOgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(135deg, #0F172A 0%, #047857 100%)",
+          background: "linear-gradient(135deg, #061B45 0%, #0A3D91 100%)",
           color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 26, fontWeight: 700, color: "#A7F3D0" }}>
-          Via Computer · Beli Perangkat · {brand}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUri} alt="Via Computama" width={340} height={51} />
+          <div style={{ fontSize: 24, fontWeight: 700, color: "#FFC400" }}>
+            Beli Perangkat · {brand}
+          </div>
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.2 }}>
           {title}
         </div>
-        <div style={{ fontSize: 24, color: "#CBD5E1" }}>v-com.id/beli</div>
+        <div style={{ fontSize: 24, color: "#CBD5E1" }}>Via Computama · Penjualan Perangkat</div>
       </div>
     ),
     size

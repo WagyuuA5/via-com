@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AdminResetPasswordForm } from "@/features/admin/components/admin-auth-forms";
 
 export const metadata: Metadata = {
-  title: "Atur Ulang Kata Sandi | Via Computer Admin",
+  title: "Atur Ulang Kata Sandi | Via Computama Admin",
   robots: { index: false, follow: false },
 };
 

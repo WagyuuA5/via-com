@@ -17,6 +17,7 @@ const FORBIDDEN_PATTERNS = [
   /PT\s+V-com(?:\s+Solusi\s+Teknologi)?/g,
   /\bV-com\b(?!\.id\b|-id\b)/g,
   /\bVcom\b/g,
+  /\bVia\s+Computer\b/g,
 ];
 
 function walk(dir, out = []) {
@@ -50,7 +51,7 @@ for (const root of ROOTS) {
   }
 }
 
-console.log("=== Via Computer Rebrand Audit (check:brand) ===");
+console.log("=== Via Computama Rebrand Audit (check:brand) ===");
 if (findings.length > 0) {
   console.error(`[FAIL] Ditemukan ${findings.length} sisa nama merek lama:`);
   for (const f of findings.slice(0, 40)) {
@@ -62,4 +63,4 @@ if (findings.length > 0) {
   process.exit(1);
 }
 
-console.log("[PASS] 0 sisa teks tampil 'V-com', 'Vcom', atau 'PT V-com Solusi Teknologi'.");
+console.log("[PASS] 0 sisa teks tampil 'Via Computer', 'V-com', 'Vcom', atau 'PT V-com Solusi Teknologi'.");

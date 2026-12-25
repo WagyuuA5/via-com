@@ -38,8 +38,8 @@ export async function generateMetadata({
   const desc =
     product.description ??
     (locale === "en"
-      ? `Buy ${product.name} (${summarizeSpecs(product.specs)}) with official warranty at Via Computer.`
-      : `Beli ${product.name} (${summarizeSpecs(product.specs)}) bergaransi resmi di Via Computer.`);
+      ? `Buy ${product.name} (${summarizeSpecs(product.specs)}) with official warranty at Via Computama.`
+      : `Beli ${product.name} (${summarizeSpecs(product.specs)}) bergaransi resmi di Via Computama.`);
 
   return {
     title: `${prefix} ${product.name}`,
@@ -53,7 +53,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${prefix} ${product.name} | Via Computer`,
+      title: `${prefix} ${product.name} | Via Computama`,
       description: desc,
       url: `${env.appUrl}${locale === "en" ? "/en" : ""}/beli/${product.slug}`,
       type: "website",

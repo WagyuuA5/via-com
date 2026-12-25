@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getPublishedPostBySlug } from "@/features/blog/queries";
 
@@ -14,7 +16,11 @@ export default async function BlogOpenGraphImage({
     locale === "en" ? "en" : "id",
     slug
   );
-  const title = post?.title ?? "Via Computer Journal — Panduan Perangkat IT Korporat";
+  const title = post?.title ?? "Via Computama — Berita & Panduan Perangkat IT Korporat";
+  const logoBuf = fs.readFileSync(
+    path.join(process.cwd(), "public", "brand", "logo-wordmark-white.png")
+  );
+  const logoDataUri = `data:image/png;base64,${logoBuf.toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -26,18 +32,22 @@ export default async function BlogOpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%)",
+          background: "linear-gradient(135deg, #061B45 0%, #0A3D91 100%)",
           color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ fontSize: 28, fontWeight: 700, color: "#93C5FD" }}>
-          Via Computer Journal
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logoDataUri} alt="Via Computama" width={340} height={51} />
+          <div style={{ fontSize: 24, fontWeight: 700, color: "#BAE6FD" }}>
+            Berita & Panduan
+          </div>
         </div>
         <div style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.2 }}>
           {title}
         </div>
-        <div style={{ fontSize: 24, color: "#CBD5E1" }}>v-com.id</div>
+        <div style={{ fontSize: 24, color: "#CBD5E1" }}>Via Computama</div>
       </div>
     ),
     size

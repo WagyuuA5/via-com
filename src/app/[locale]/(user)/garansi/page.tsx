@@ -11,13 +11,13 @@ import { SITE_CONFIG } from "@/lib/site-config";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Cek Garansi Perangkat — Verifikasi Nomor Seri | Via Computer",
+  title: "Cek Garansi Perangkat — Verifikasi Nomor Seri | Via Computama",
   description:
-    "Cek status dan masa berlaku garansi perangkat laptop atau PC Anda di Via Computer menggunakan nomor seri resmi.",
+    "Cek status dan masa berlaku garansi perangkat laptop atau PC Anda di Via Computama menggunakan nomor seri resmi.",
   openGraph: {
-    title: "Cek Garansi Perangkat | Via Computer",
+    title: "Cek Garansi Perangkat | Via Computama",
     description:
-      "Verifikasi status garansi perangkat Anda di Via Computer dengan nomor seri.",
+      "Verifikasi status garansi perangkat Anda di Via Computama dengan nomor seri.",
     url: `${env.appUrl}/garansi`,
     type: "website",
   },

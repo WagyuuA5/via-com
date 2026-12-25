@@ -53,7 +53,7 @@ describe("store-profile (Phase 12 Part 2)", () => {
     });
 
     expect(ldNoGeo["@type"]).toBe("LocalBusiness");
-    expect(ldNoGeo.name).toBe("Via Computer");
+    expect(ldNoGeo.name).toBe("Via Computama");
     expect(ldNoGeo.email).toBe("viacomputertangerang@gmail.com");
     expect(ldNoGeo.telephone).toBe("+6285711117108");
     expect(ldNoGeo.address).toEqual({

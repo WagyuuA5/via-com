@@ -13,7 +13,7 @@ import {
 
 const SAMPLE_MSG = {
   to: "customer@example.com",
-  subject: "[Via Computer] Konfirmasi Pesanan #ORD-001",
+  subject: "[Via Computama] Konfirmasi Pesanan #ORD-001",
   html: "<p>Terima kasih.</p>",
   text: "Terima kasih.",
 };

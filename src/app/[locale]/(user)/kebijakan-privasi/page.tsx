@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: isEn ? "Privacy Policy" : "Kebijakan Privasi",
     description: isEn
-      ? "How Via Computer collects, processes, stores, and protects personal data under Indonesian Law No. 27/2022 (UU PDP) and implementing regulations."
-      : "Bagaimana Via Computer mengumpulkan, memproses, menyimpan, dan melindungi data pribadi sesuai UU No. 27 Tahun 2022 (UU PDP) dan peraturan pelaksanaannya.",
+      ? "How Via Computama collects, processes, stores, and protects personal data under Indonesian Law No. 27/2022 (UU PDP) and implementing regulations."
+      : "Bagaimana Via Computama mengumpulkan, memproses, menyimpan, dan melindungi data pribadi sesuai UU No. 27 Tahun 2022 (UU PDP) dan peraturan pelaksanaannya.",
     alternates: buildPageAlternates("/kebijakan-privasi", locale),
   };
 }
@@ -22,7 +22,7 @@ export default async function KebijakanPrivasiPage() {
     getPublicSiteSettings(),
   ]);
   const isEn = locale === "en";
-  const businessName = settings.brandName || "Via Computer";
+  const businessName = settings.brandName || "Via Computama";
 
   if (isEn) {
     return (

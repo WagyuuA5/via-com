@@ -1,9 +1,9 @@
 {
-  "brand": "Via Computer Admin",
+  "brand": "Via Computama Admin",
   "sidebarTitle": "Admin Panel",
   "dashboard": "Dashboard",
   "statusBadge": "Admin Role Protected",
-  "placeholderTitle": "Via Computer Admin Shell Is Ready",
+  "placeholderTitle": "Via Computama Admin Shell Is Ready",
   "placeholderDescription": "Access to /admin is protected by middleware and admin role verification from profiles.",
-  "backToUser": "Back to Via Computer Site"
+  "backToUser": "Back to Via Computama Site"
 }

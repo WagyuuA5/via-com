@@ -1,11 +1,11 @@
-# Checklist Pra-Peluncuran (Pre-Launch Checklist) Via Computer (v-com.id)
+# Checklist Pra-Peluncuran (Pre-Launch Checklist) Via Computama (v-com.id)
 
 Semua item di bawah ini menggunakan nilai sementara (`PLACEHOLDER`) selama masa pengembangan. **Wajib** diganti dengan data resmi perusahaan sebelum situs dipublikasikan.
 
 ## 1. Identitas Perusahaan & Klaim Layanan
 Lokasi file: [site-config.ts](file:///d:/V-com.id/src/lib/site-config.ts) (cari kata kunci `PLACEHOLDER`)
 
-- [x] `companyLegalName`: Nama usaha resmi ditetapkan sebagai `"Via Computer"` (tanpa awalan PT).
+- [x] `companyLegalName`: Nama usaha resmi ditetapkan sebagai `"Via Computama"` (tanpa awalan PT).
 - [ ] **NIB & Nama Penanggung Jawab (PEMBLOKIR PELUNCURAN)**: Isi `nib` dan `responsiblePerson` di `/admin/pengaturan` (`app_settings.company_profile`); tampil di halaman Kebijakan Privasi & Syarat & Ketentuan.
 - [x] `email`: Diisi email resmi toko `viacomputertangerang@gmail.com` (`0035_seed_company_profile.sql` & `site-config.ts`).
 - [x] `phoneDisplay`: Diisi telepon resmi toko `+62 857-1111-7108` (`tel:+6285711117108`, juga Admin 2 WhatsApp).

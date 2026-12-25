@@ -39,7 +39,7 @@ export default async function AccountPage() {
     redirect("/login?next=/akun");
   }
 
-  const displayName = profile?.full_name || user.email || "Pengguna Via Computer";
+  const displayName = profile?.full_name || user.email || "Pengguna Via Computama";
 
   return (
     <div className="vcom-container py-8 sm:py-10 space-y-8">

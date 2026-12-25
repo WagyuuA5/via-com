@@ -24,8 +24,16 @@ export default async function AdminServiceReceiptPrintPage({
       </div>
 
       <div className="flex items-start justify-between border-b pb-4">
-        <div>
-          <h1 className="text-xl font-bold">TANDA TERIMA SERVIS — V-COM</h1>
+        <div className="space-y-1">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-wordmark.png"
+            alt="Via Computama"
+            width={170}
+            height={25}
+            className="h-6 w-auto object-contain"
+          />
+          <h1 className="text-lg font-bold">TANDA TERIMA SERVIS — VIA COMPUTAMA</h1>
           <p className="text-xs text-slate-600">
             Dokumen serah terima perangkat (tanpa data keuangan pribadi)
           </p>
@@ -65,7 +73,7 @@ export default async function AdminServiceReceiptPrintPage({
         </div>
         <div>
           <div className="h-16 border-b border-slate-400" />
-          <p className="mt-2 font-medium">Penerima / Teknisi Via Computer</p>
+          <p className="mt-2 font-medium">Penerima / Teknisi Via Computama</p>
         </div>
       </div>
     </div>

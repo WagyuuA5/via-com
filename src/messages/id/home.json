@@ -1,7 +1,7 @@
 {
-  "seoTitle": "Via Computer — Sewa & Jual Laptop serta PC untuk Kantor dan Bisnis",
+  "seoTitle": "Via Computama — Sewa & Jual Laptop serta PC untuk Kantor dan Bisnis",
   "seoDescription": "Penyewaan dan penjualan laptop serta PC untuk kantor dan bisnis di seluruh Indonesia, lengkap dengan servis dan garansi resmi.",
-  "heroBadge": "Solusi Perangkat Kerja Via Computer",
+  "heroBadge": "Solusi Perangkat Kerja Via Computama",
   "heroTitle": "Sewa & Beli Laptop untuk Tim Anda Tanpa Ribet",
   "heroSubtitle": "Unit siap pakai dengan garansi jelas, dukungan teknisi, dan penawaran transparan.",
   "heroPrimaryCta": "Minta Penawaran",
@@ -19,7 +19,7 @@
     "invoiceSupportLabel": "Administrasi & invoice resmi"
   },
   "guarantees": {
-    "title": "Jaminan Layanan Via Computer",
+    "title": "Jaminan Layanan Via Computama",
     "sla": "Respon cepat & jelas",
     "replacement": "Unit pengganti tersedia",
     "warranty": "Garansi perangkat jelas",
@@ -58,7 +58,7 @@
   },
   "howItWorks": {
     "eyebrow": "Cara Kerja Sewa",
-    "title": "Tiga Langkah Mudah Mulai Sewa di Via Computer",
+    "title": "Tiga Langkah Mudah Mulai Sewa di Via Computama",
     "step1Title": "1. Pilih Unit & Jumlah",
     "step1Desc": "Tentukan spesifikasi laptop atau PC, jumlah unit, dan lama sewa sesuai kebutuhan Anda.",
     "step2Title": "2. Terima Penawaran Resmi",
@@ -76,9 +76,9 @@
   "clients": {
     "eyebrow": "Dipercaya Oleh",
     "title": "Perusahaan dan instansi yang pernah kami layani.",
-    "subtitle": "Daftar mitra dan klien Via Computer dengan izin publikasi.",
+    "subtitle": "Daftar mitra dan klien Via Computama dengan izin publikasi.",
     "placeholderNote": "Logo klien resmi ditampilkan setelah mendapat persetujuan tertulis.",
-    "slotLabel": "Mitra Via Computer"
+    "slotLabel": "Mitra Via Computama"
   },
   "faq": {
     "eyebrow": "Pertanyaan Umum",
@@ -93,7 +93,7 @@
         "a": "Cukup identitas penanggung jawab serta dokumen perusahaan bila menyewa atas nama kantor."
       },
       {
-        "q": "Wilayah mana saja yang dijangkau pengantaran Via Computer?",
+        "q": "Wilayah mana saja yang dijangkau pengantaran Via Computama?",
         "a": "Kami melayani pengantaran ke seluruh Indonesia dengan konfirmasi ongkir dan kurir terlebih dahulu sebelum pembayaran."
       },
       {
@@ -101,7 +101,7 @@
         "a": "Seluruh unit sewa dilindungi garansi operasional dan dukungan unit pengganti untuk kendala teknis non-kelalaian."
       },
       {
-        "q": "Apakah Via Computer melayani servis perangkat di luar unit sewa?",
+        "q": "Apakah Via Computama melayani servis perangkat di luar unit sewa?",
         "a": "Ya, kami melayani servis laptop dan PC dengan pelacakan tiket hingga selesai."
       },
       {
@@ -112,7 +112,7 @@
   },
   "cta": {
     "title": "Butuh Penawaran Sewa Laptop?",
-    "subtitle": "Kirimkan spesifikasi dan jumlah unit yang dibutuhkan, tim Via Computer siap membantu.",
+    "subtitle": "Kirimkan spesifikasi dan jumlah unit yang dibutuhkan, tim Via Computama siap membantu.",
     "primaryBtn": "Minta Penawaran",
     "secondaryBtn": "WhatsApp"
   }

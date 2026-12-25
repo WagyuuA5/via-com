@@ -25,6 +25,20 @@ export const metadata: Metadata = {
   },
   description:
     "Solusi penyewaan laptop & PC korporat skala besar (B2B) serta penjualan perangkat IT terpercaya di Indonesia.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      {
+        url: "/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
   openGraph: {
     type: "website",
     siteName: BRAND.userName,

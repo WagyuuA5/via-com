@@ -1,9 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
 
 export default function Icon() {
+  const iconBuf = fs.readFileSync(
+    path.join(process.cwd(), "public", "brand", "icon-512.png")
+  );
+  const dataUri = `data:image/png;base64,${iconBuf.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -13,16 +20,11 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0284C7 100%)",
-          color: "#FFFFFF",
-          borderRadius: 8,
-          fontSize: 15,
-          fontWeight: 800,
-          letterSpacing: "-0.04em",
-          fontFamily: "sans-serif",
+          background: "transparent",
         }}
       >
-        VC
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={dataUri} alt="Via Computama" width={32} height={32} />
       </div>
     ),
     size

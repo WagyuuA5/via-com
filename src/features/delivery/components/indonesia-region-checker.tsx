@@ -335,8 +335,8 @@ export function IndonesiaRegionChecker() {
                 </p>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {isEn
-                    ? "Shipping fee will be calculated manually by Via Computer admin based on package weight, insurance, and courier options. Payment timer (24h) only starts after you approve the quoted shipping fee."
-                    : "Ongkir akan dihitung manual oleh admin Via Computer berdasarkan berat unit, asuransi, dan opsi kurir. Batas waktu bayar (24 jam) baru dimulai setelah Anda menyetujui ongkir."}
+                    ? "Shipping fee will be calculated manually by Via Computama admin based on package weight, insurance, and courier options. Payment timer (24h) only starts after you approve the quoted shipping fee."
+                    : "Ongkir akan dihitung manual oleh admin Via Computama berdasarkan berat unit, asuransi, dan opsi kurir. Batas waktu bayar (24 jam) baru dimulai setelah Anda menyetujui ongkir."}
                 </p>
               </div>
             </div>

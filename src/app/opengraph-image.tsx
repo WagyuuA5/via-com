@@ -1,9 +1,16 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
+  const logoBuf = fs.readFileSync(
+    path.join(process.cwd(), "public", "brand", "logo-wordmark-white.png")
+  );
+  const logoDataUri = `data:image/png;base64,${logoBuf.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -14,8 +21,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "60px 68px",
-          background:
-            "linear-gradient(135deg, #0F172A 0%, #1E3A8A 52%, #0284C7 100%)",
+          background: "linear-gradient(135deg, #061B45 0%, #0A3D91 100%)",
           color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
@@ -27,27 +33,14 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "14px",
-                background: "#2563EB",
-                border: "2px solid rgba(255,255,255,0.28)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 22,
-                fontWeight: 800,
-                letterSpacing: "-0.04em",
-              }}
-            >
-              VC
-            </div>
-            <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
-              Via Computer
-            </div>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoDataUri}
+              alt="Via Computama"
+              width={400}
+              height={60}
+            />
           </div>
           <div
             style={{
@@ -57,10 +50,10 @@ export default function OpenGraphImage() {
               padding: "8px 18px",
               borderRadius: "9999px",
               border: "1px solid rgba(224,242,254,0.35)",
-              background: "rgba(15,23,42,0.3)",
+              background: "rgba(6,27,69,0.4)",
             }}
           >
-            Jabodetabek · B2B & B2C
+            Seluruh Indonesia · B2B & B2C
           </div>
         </div>
 
@@ -76,8 +69,8 @@ export default function OpenGraphImage() {
           >
             Sewa & Jual Laptop Korporat Siap Kerja
           </div>
-          <div style={{ fontSize: 24, color: "#DBEAFE", maxWidth: "820px" }}>
-            Unit tersertifikasi QC, pengantaran Jabodetabek, servis teknisi, dan garansi resmi.
+          <div style={{ fontSize: 24, color: "#DBEAFE", maxWidth: "860px" }}>
+            Unit teruji QC, pengantaran seluruh Indonesia, servis teknisi, dan garansi resmi.
           </div>
         </div>
 
@@ -92,7 +85,7 @@ export default function OpenGraphImage() {
             color: "#BAE6FD",
           }}
         >
-          <div>v-com.id</div>
+          <div>Via Computama</div>
           <div>Rental · Sales · Delivery · Service · Warranty</div>
         </div>
       </div>

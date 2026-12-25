@@ -84,16 +84,16 @@ export default async function AuthLayout({
         <header className="relative z-10 flex h-16 items-center justify-between border-b border-white/60 bg-white/75 px-4 backdrop-blur-md supports-[not(backdrop-filter:blur(0))]:bg-white sm:px-8">
           <Link
             href="/"
-            aria-label="Via Computer"
+            aria-label="Via Computama"
             className="inline-flex items-center rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Image
-              src="/images/via-computer-logo.png"
-              alt="Via Computer"
-              width={1008}
-              height={135}
+              src="/brand/logo-wordmark.png"
+              alt="Via Computama"
+              width={1200}
+              height={179}
               priority
-              className="h-6 w-auto sm:h-7"
+              className="h-7 w-auto object-contain sm:h-8"
             />
           </Link>
           <Link
@@ -119,8 +119,8 @@ export default async function AuthLayout({
                 </h2>
                 <p className="max-w-lg text-base leading-relaxed text-slate-700">
                   {isEn
-                    ? "Manage your quotes, nationwide shipping approvals, orders, and warranty records securely with Via Computer."
-                    : "Kelola permintaan penawaran, persetujuan ongkir seluruh Indonesia, pesanan, dan garansi perangkat secara aman bersama Via Computer."}
+                    ? "Manage your quotes, nationwide shipping approvals, orders, and warranty records securely with Via Computama."
+                    : "Kelola permintaan penawaran, persetujuan ongkir seluruh Indonesia, pesanan, dan garansi perangkat secara aman bersama Via Computama."}
                 </p>
               </div>
 

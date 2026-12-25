@@ -106,7 +106,7 @@ export function RfqDetailClient({ rfq, defaultValidUntil }: Props) {
   const waNumber = cleanWa.startsWith("0") ? `62${cleanWa.slice(1)}` : cleanWa;
   const waHref = waNumber
     ? `https://wa.me/${waNumber}?text=${encodeURIComponent(
-        `Halo ${rfq.contactName} dari ${rfq.companyName}, kami dari tim Via Computer menindaklanjuti permintaan penawaran ${rfq.rfqNumber}.`
+        `Halo ${rfq.contactName} dari ${rfq.companyName}, kami dari tim Via Computama menindaklanjuti permintaan penawaran ${rfq.rfqNumber}.`
       )}`
     : null;
 

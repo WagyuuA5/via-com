@@ -172,8 +172,8 @@ export function WhatsAppContactPicker({
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {isEn
-                      ? "Send a message directly to Via Computer"
-                      : "Kirim pesan langsung ke tim Via Computer"}
+                      ? "Send a message directly to Via Computama"
+                      : "Kirim pesan langsung ke tim Via Computama"}
                   </span>
                 </div>
               </div>

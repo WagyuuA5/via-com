@@ -75,7 +75,7 @@ export default function CoverageMapClient({ zones }: Props) {
       [SITE_CONFIG.warehouseLocation.lat, SITE_CONFIG.warehouseLocation.lng],
     ];
 
-    // Marker Gudang Via Computer
+    // Marker Gudang Via Computama
     L.marker(
       [SITE_CONFIG.warehouseLocation.lat, SITE_CONFIG.warehouseLocation.lng],
       { icon: createWarehouseIcon(), title: SITE_CONFIG.warehouseLocation.name }

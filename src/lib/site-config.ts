@@ -7,7 +7,7 @@ import {
 import { REAL_STORE_PROFILE } from "@/lib/store-profile";
 
 /**
- * Konfigurasi klaim, angka kepercayaan, dan kontak Via Computer.
+ * Konfigurasi klaim, angka kepercayaan, dan kontak Via Computama.
  * Catatan: nilai kontak & alamat toko sudah nyata; nilai bertanda PLACEHOLDER
  * (badan usaha, NPWP, rekening bank, jam operasional terkonfirmasi, koordinat)
  * tetap wajib dilengkapi pemilik sebelum launch.
@@ -15,7 +15,7 @@ import { REAL_STORE_PROFILE } from "@/lib/store-profile";
 export const SITE_CONFIG = {
   brandName: REAL_STORE_PROFILE.brandName,
   // PLACEHOLDER: ganti dengan nama badan usaha resmi bila sudah berbentuk PT/CV
-  companyLegalName: "Via Computer",
+  companyLegalName: "Via Computama",
   email: REAL_STORE_PROFILE.email,
   phoneDisplay: REAL_STORE_PROFILE.phoneDisplay,
   officeAddress: REAL_STORE_PROFILE.fullAddress,
@@ -34,12 +34,12 @@ export const SITE_CONFIG = {
   bankTransfer: {
     bankName: "Bank BCA",
     accountNumber: "0000-000-000",
-    accountHolder: "Via Computer",
+    accountHolder: "Via Computama",
   },
 
   // PLACEHOLDER: badan usaha & NPWP pada invoice; alamat, email, telepon nyata
   invoiceSeller: {
-    legalName: "Via Computer",
+    legalName: "Via Computama",
     npwp: null as string | null,
     address: REAL_STORE_PROFILE.fullAddress,
     email: REAL_STORE_PROFILE.email,
@@ -52,7 +52,7 @@ export const SITE_CONFIG = {
 
   // PLACEHOLDER: koordinat gudang untuk peta pengantaran (verifikasi titik tepat di /admin/pengaturan)
   warehouseLocation: {
-    name: "Operasional Via Computer",
+    name: "Operasional Via Computama",
     address: REAL_STORE_PROFILE.fullAddress,
     lat: -6.2442,
     lng: 106.7981,
@@ -60,7 +60,7 @@ export const SITE_CONFIG = {
 
   // PLACEHOLDER: klaim & jam operasional pengantaran Jabodetabek
   deliveryPromise:
-    "Pengantaran aman oleh armada internal Via Computer dengan pengecekan unit saat serah terima.",
+    "Pengantaran aman oleh armada internal Via Computama dengan pengecekan unit saat serah terima.",
   deliveryOperatingHours: "Senin - Sabtu, 09.00 - 18.00 WIB (Minggu libur)",
   deliveryOperatingHoursSchedule: DEFAULT_DELIVERY_OPERATING_HOURS,
   // Hari libur pengantaran (0 = Minggu, cocok dengan validasi DB EXTRACT(DOW) = 0)
@@ -84,7 +84,7 @@ export const SITE_CONFIG = {
     repairEta: "3–7 hari kerja (tergantung ketersediaan suku cadang)",
     // PLACEHOLDER: null = tampilkan "Biaya dikonfirmasi setelah diagnosis"
     diagnosisFeeDisplay: null as string | null,
-    costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi Via Computer.",
+    costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi Via Computama.",
     dropoffAddress: REAL_STORE_PROFILE.fullAddress,
     dropoffHours: "Senin - Sabtu, 09.00 - 17.30 WIB",
     dropoffHoursSchedule: DEFAULT_DROPOFF_OPERATING_HOURS,
@@ -96,7 +96,7 @@ export const SITE_CONFIG = {
     coverageItems: [
       "Kerusakan komponen perangkat keras akibat cacat produksi dalam pemakaian normal.",
       "Kegagalan fungsi motherboard, layar, penyimpanan, atau modul daya bukan akibat kelalaian.",
-      "Dukungan diagnosis awal dan penanganan klaim oleh tim teknisi Via Computer.",
+      "Dukungan diagnosis awal dan penanganan klaim oleh tim teknisi Via Computama.",
     ],
     exclusionItems: [
       "Kerusakan fisik akibat jatuh, benturan, tekanan berlebih, atau cairan.",

@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: isEn ? "Contact Us" : "Hubungi Kami",
     description: isEn
-      ? "Contact Via Computer for laptop rentals, device purchases, nationwide delivery coordination, or technical support."
-      : "Hubungi tim Via Computer untuk sewa laptop, pembelian perangkat, pengantaran seluruh Indonesia, atau dukungan teknis.",
+      ? "Contact Via Computama for laptop rentals, device purchases, nationwide delivery coordination, or technical support."
+      : "Hubungi tim Via Computama untuk sewa laptop, pembelian perangkat, pengantaran seluruh Indonesia, atau dukungan teknis.",
     alternates: buildPageAlternates("/kontak", locale),
   };
 }
@@ -86,8 +86,8 @@ export default async function KontakPage() {
           />
           <p className="max-w-2xl text-sm leading-relaxed text-white/80 md:text-[15px]">
             {isEn
-              ? "Reach Via Computer for device rentals, purchases, nationwide delivery, or servicing."
-              : "Hubungi Via Computer untuk kebutuhan sewa, pembelian perangkat, pengantaran, atau servis."}
+              ? "Reach Via Computama for device rentals, purchases, nationwide delivery, or servicing."
+              : "Hubungi Via Computama untuk kebutuhan sewa, pembelian perangkat, pengantaran, atau servis."}
           </p>
         </div>
       </section>
@@ -109,8 +109,8 @@ export default async function KontakPage() {
               rel="noopener noreferrer"
               aria-label={
                 isEn
-                  ? "Open Via Computer location on Google Maps"
-                  : "Buka lokasi Via Computer di Google Maps"
+                  ? "Open Via Computama location on Google Maps"
+                  : "Buka lokasi Via Computama di Google Maps"
               }
               className="block h-full w-full"
             >
@@ -118,8 +118,8 @@ export default async function KontakPage() {
                 src="/brand/peta-via-computer.webp"
                 alt={
                   isEn
-                    ? "Google Maps location of Via Computer store"
-                    : "Peta lokasi toko Via Computer di Google Maps"
+                    ? "Google Maps location of Via Computama store"
+                    : "Peta lokasi toko Via Computama di Google Maps"
                 }
                 fill
                 sizes="(max-width: 1100px) 100vw, 1100px"

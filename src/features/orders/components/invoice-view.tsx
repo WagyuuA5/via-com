@@ -51,9 +51,14 @@ export function InvoiceView({
       <article className="mx-auto max-w-3xl rounded-2xl border border-border bg-white p-6 text-slate-900 shadow-xs sm:p-10 print:border-0 print:p-0 print:shadow-none">
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div>
-            <p className="text-xl font-bold tracking-tight text-blue-600">
-              Via Computer
-            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-wordmark.png"
+              alt="Via Computama"
+              width={180}
+              height={27}
+              className="mb-1.5 h-7 w-auto object-contain"
+            />
             <p className="text-sm font-semibold">{sellerInfo.legalName}</p>
             <p className="text-xs text-slate-600">{sellerInfo.address}</p>
             <p className="text-xs text-slate-600">

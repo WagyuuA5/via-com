@@ -411,7 +411,7 @@ export function ReviewsManager({ initialReviews }: ReviewsManagerProps) {
                     maxLength={600}
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    placeholder="Tulis balasan resmi dari Via Computer (maks. 600 karakter)..."
+                    placeholder="Tulis balasan resmi dari Via Computama (maks. 600 karakter)..."
                   />
                   <div className="flex items-center gap-2">
                     <Button

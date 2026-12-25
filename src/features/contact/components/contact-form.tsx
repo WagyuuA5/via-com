@@ -242,7 +242,7 @@ export function ContactForm() {
           >
             {isEn ? (
               <>
-                I agree that Via Computer may process my contact details to
+                I agree that Via Computama may process my contact details to
                 respond to this inquiry in accordance with the{" "}
                 <Link
                   href="/kebijakan-privasi"
@@ -254,7 +254,7 @@ export function ContactForm() {
               </>
             ) : (
               <>
-                Saya menyetujui Via Computer memproses data kontak ini untuk
+                Saya menyetujui Via Computama memproses data kontak ini untuk
                 menanggapi pesan saya sesuai{" "}
                 <Link
                   href="/kebijakan-privasi"

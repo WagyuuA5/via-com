@@ -63,7 +63,7 @@ export async function ClientsPlaceholderSection() {
                   ariaLabel={
                     isEn
                       ? "Trusted client logos"
-                      : "Logo klien yang mempercayai Via Computer"
+                      : "Logo klien yang mempercayai Via Computama"
                   }
                   items={clientLogos.map((l) => ({
                     id: l.id,

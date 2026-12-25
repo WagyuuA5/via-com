@@ -35,8 +35,8 @@ describe("src/lib/whatsapp.ts (Fase 11B)", () => {
   });
 
   it("builds safe wa.me links with URL encoding, control-char stripping, and 800-char cap", () => {
-    const link = buildWaLink("0856-9454-0860", "Halo\x00 tim & Via Computer?");
-    expect(link).toBe("https://wa.me/6285694540860?text=Halo%20tim%20%26%20Via%20Computer%3F");
+    const link = buildWaLink("0856-9454-0860", "Halo\x00 tim & Via Computama?");
+    expect(link).toBe("https://wa.me/6285694540860?text=Halo%20tim%20%26%20Via%20Computama%3F");
 
     const longText = "a".repeat(1200);
     const cappedLink = buildWaLink("6285694540860", longText);
@@ -49,7 +49,7 @@ describe("src/lib/whatsapp.ts (Fase 11B)", () => {
   });
 
   it("generates bilingual contextual messages without leaking PII", () => {
-    expect(buildContextWhatsAppMessage({ type: "general" }, "id")).toContain("Via Computer");
+    expect(buildContextWhatsAppMessage({ type: "general" }, "id")).toContain("Via Computama");
     expect(buildContextWhatsAppMessage({ type: "general" }, "en")).toContain("corporate laptop");
     expect(
       buildContextWhatsAppMessage(

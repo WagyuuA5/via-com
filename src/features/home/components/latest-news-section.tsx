@@ -76,7 +76,7 @@ export async function LatestNewsSection() {
                       }}
                     >
                       <span className="text-xs font-bold tracking-wider text-white/80 uppercase">
-                        Via Computer
+                        Via Computama
                       </span>
                     </div>
                   )}

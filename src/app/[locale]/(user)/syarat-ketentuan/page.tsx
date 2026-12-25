@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: isEn ? "Terms & Conditions" : "Syarat & Ketentuan",
     description: isEn
-      ? "Terms & Conditions for purchasing, corporate rental, nationwide shipping negotiation, warranty, and consumer protection at Via Computer."
-      : "Syarat & Ketentuan pembelian, sewa korporat, negosiasi ongkir seluruh Indonesia, garansi, dan perlindungan konsumen di Via Computer.",
+      ? "Terms & Conditions for purchasing, corporate rental, nationwide shipping negotiation, warranty, and consumer protection at Via Computama."
+      : "Syarat & Ketentuan pembelian, sewa korporat, negosiasi ongkir seluruh Indonesia, garansi, dan perlindungan konsumen di Via Computama.",
     alternates: buildPageAlternates("/syarat-ketentuan", locale),
   };
 }
@@ -22,7 +22,7 @@ export default async function SyaratKetentuanPage() {
     getPublicSiteSettings(),
   ]);
   const isEn = locale === "en";
-  const businessName = settings.brandName || "Via Computer";
+  const businessName = settings.brandName || "Via Computama";
 
   if (isEn) {
     return (

@@ -209,8 +209,8 @@ export function ReviewFormSection({
           </h2>
           <p className="mt-1 text-sm text-[#64748B]">
             {isEn
-              ? "Share your honest experience with Via Computer. Reviews are published after admin verification."
-              : "Bagikan pengalaman nyata Anda bersama Via Computer. Ulasan akan ditinjau admin sebelum tayang."}
+              ? "Share your honest experience with Via Computama. Reviews are published after admin verification."
+              : "Bagikan pengalaman nyata Anda bersama Via Computama. Ulasan akan ditinjau admin sebelum tayang."}
           </p>
         </div>
 
@@ -437,8 +437,8 @@ export function ReviewFormSection({
                 />
                 <span>
                   {isEn
-                    ? "I agree to publish this review along with my display name on Via Computer website."
-                    : "Saya menyetujui ulasan ini beserta nama tampil dipublikasikan di situs Via Computer."}{" "}
+                    ? "I agree to publish this review along with my display name on Via Computama website."
+                    : "Saya menyetujui ulasan ini beserta nama tampil dipublikasikan di situs Via Computama."}{" "}
                   <span className="text-[#dc3545]">*</span>
                 </span>
               </label>

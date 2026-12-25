@@ -36,7 +36,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dashboard Operasional Via Computer"
+        title="Dashboard Operasional Via Computama"
         description="Ringkasan aktivitas bisnis, stok katalog, dan riwayat aksi admin."
         breadcrumbs={[{ label: "Dashboard" }]}
         actions={

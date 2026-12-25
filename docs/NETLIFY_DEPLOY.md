@@ -1,4 +1,4 @@
-# Panduan Persiapan & Rilis Dua Situs di Netlify (Gratis) — Via Computer
+# Panduan Persiapan & Rilis Dua Situs di Netlify (Gratis) — Via Computama
 
 Dokumen ini merangkum kecocokan teknis Next.js 15 di Netlify, batas paket gratis, daftar environment variable (nama saja, tanpa nilai rahasia), dan langkah deploy **2 situs terpisah** dari 1 repo (`WagyuuA5/via-com`):
 1. **Situs Pelanggan** (mis. `viacomputer.netlify.app`)
@@ -29,7 +29,7 @@ Dokumen ini merangkum kecocokan teknis Next.js 15 di Netlify, batas paket gratis
 - `APP_ENV` *(isi: `production`)*
 - `NEXT_PUBLIC_SITE_URL` *(isi: `https://<slug-pelanggan>.netlify.app`)*
 - `NEXT_PUBLIC_APP_URL` *(sama dengan `NEXT_PUBLIC_SITE_URL`)*
-- `NEXT_PUBLIC_APP_NAME` *(isi: `Via Computer`)*
+- `NEXT_PUBLIC_APP_NAME` *(isi: `Via Computama`)*
 - `PUBLIC_HOST` *(isi: `<slug-pelanggan>.netlify.app`, tanpa `https://`)*
 - `ADMIN_HOST` *(isi: `<slug-admin>.netlify.app`, tanpa `https://` — mengaktifkan blokir 404 untuk `/admin` di situs pelanggan)*
 - `NEXT_PUBLIC_SUPABASE_URL`
@@ -42,7 +42,7 @@ Dokumen ini merangkum kecocokan teknis Next.js 15 di Netlify, batas paket gratis
 - `APP_ENV` *(isi: `production`)*
 - `NEXT_PUBLIC_SITE_URL` *(isi: `https://<slug-pelanggan>.netlify.app` — tautan "Kembali ke Situs Pelanggan")*
 - `NEXT_PUBLIC_APP_URL` *(sama dengan `NEXT_PUBLIC_SITE_URL`)*
-- `NEXT_PUBLIC_APP_NAME` *(isi: `Via Computer`)*
+- `NEXT_PUBLIC_APP_NAME` *(isi: `Via Computama`)*
 - `PUBLIC_HOST` *(isi: `<slug-pelanggan>.netlify.app`, tanpa `https://`)*
 - `ADMIN_HOST` *(isi: `<slug-admin>.netlify.app`, tanpa `https://` — mengaktifkan permukaan admin + `noindex`)*
 - `NEXT_PUBLIC_SUPABASE_URL`
@@ -74,7 +74,7 @@ Dokumen ini merangkum kecocokan teknis Next.js 15 di Netlify, batas paket gratis
      - `SITE_URL` = `https://<slug-pelanggan>.netlify.app`
      - `ADMIN_URL` = `https://<slug-admin>.netlify.app`
 5. **Tambahkan kedua hostname ke Cloudflare Turnstile**:
-   - `<slug-pelanggan>.netlify.app` dan `<slug-admin>.netlify.app` di menu **Turnstile → Via Computer → Settings → Hostname Management**.
+   - `<slug-pelanggan>.netlify.app` dan `<slug-admin>.netlify.app` di menu **Turnstile → Via Computama → Settings → Hostname Management**.
 6. **Verifikasi pasca-deploy**:
    - Buka `https://<slug-pelanggan>.netlify.app/admin` dan `/en/admin` → harus **404 Not Found**.
    - Buka `https://<slug-admin>.netlify.app/robots.txt` → harus `Disallow: /`, dan cek header respons memiliki `X-Robots-Tag: noindex, nofollow`.
@@ -93,7 +93,7 @@ Seluruh fase 6–16 (`feat/phase-6-delivery` s.d. `feat/phase-15-corporate-ui`) 
    ```bash
    git fetch origin
    git checkout -b main origin/feat/phase-5-cart-checkout
-   git tag -a v1.0.0 -m "Via Computer v1.0.0 Production Release"
+   git tag -a v1.0.0 -m "Via Computama v1.0.0 Production Release"
    git push -u origin main --follow-tags
    ```
 3. Di GitHub → **Settings → Branches**, ubah **Default branch** menjadi `main` dan aktifkan Branch Protection (`Require pull request`, `Require status checks`, `Disallow force push`).

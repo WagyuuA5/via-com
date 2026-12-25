@@ -1,6 +1,6 @@
 {
   "pageTitle": "Minta Penawaran Sewa Korporat (RFQ)",
-  "pageSubtitle": "Lengkapi kebutuhan unit, durasi, dan kontak perusahaan Anda untuk mendapatkan penawaran resmi dari tim Via Computer.",
+  "pageSubtitle": "Lengkapi kebutuhan unit, durasi, dan kontak perusahaan Anda untuk mendapatkan penawaran resmi dari tim Via Computama.",
   "steps": {
     "units": "Pilih Unit",
     "schedule": "Kebutuhan",
@@ -29,7 +29,7 @@
     "indicativeTitle": "Estimasi Harga Indikatif",
     "indicativeDaily": "Estimasi per hari",
     "indicativeMonthly": "Estimasi per bulan",
-    "indicativeDisclaimer": "Harga di atas bersifat indikatif. Harga final, diskon volume, dan ongkir tercantum pada penawaran resmi Via Computer.",
+    "indicativeDisclaimer": "Harga di atas bersifat indikatif. Harga final, diskon volume, dan ongkir tercantum pada penawaran resmi Via Computama.",
     "startDateLabel": "Tanggal Mulai Sewa",
     "durationLabel": "Durasi Sewa",
     "durationDays": "Hari",
@@ -63,9 +63,9 @@
     "reviewCompany": "Perusahaan & Kontak",
     "reviewDocuments": "Dokumen Terlampir",
     "noDocuments": "Tidak ada dokumen dilampirkan",
-    "consentPrefix": "Saya menyetujui Via Computer memproses data perusahaan dan kontak ini untuk penyusunan penawaran sewa sesuai",
+    "consentPrefix": "Saya menyetujui Via Computama memproses data perusahaan dan kontak ini untuk penyusunan penawaran sewa sesuai",
     "consentLink": "Kebijakan Privasi",
-    "loginRequiredNotice": "Pengiriman permintaan penawaran memerlukan akun Via Computer. Draf Anda aman tersimpan di perangkat ini dan akan otomatis terisi kembali setelah masuk.",
+    "loginRequiredNotice": "Pengiriman permintaan penawaran memerlukan akun Via Computama. Draf Anda aman tersimpan di perangkat ini dan akan otomatis terisi kembali setelah masuk.",
     "loginToSubmitBtn": "Masuk untuk Mengirim",
     "registerToSubmitBtn": "Daftar Akun Baru",
     "backBtn": "Kembali",
@@ -74,12 +74,12 @@
     "submittingBtn": "Mengirim Penawaran...",
     "draftSavedHint": "Draf tersimpan otomatis di perangkat ini.",
     "successTitle": "Permintaan Penawaran Berhasil Dikirim",
-    "successSubtitle": "Tim korporat Via Computer telah menerima permintaan Anda dan akan segera menyiapkan penawaran resmi.",
+    "successSubtitle": "Tim korporat Via Computama telah menerima permintaan Anda dan akan segera menyiapkan penawaran resmi.",
     "referenceLabel": "Nomor Referensi",
     "etaLabel": "Perkiraan Waktu Respons",
     "viewStatusBtn": "Lihat Status Penawaran",
     "whatsappBtn": "Hubungi via WhatsApp",
-    "waRefPrefill": "Halo tim Via Computer, saya baru mengirim permintaan penawaran sewa dengan nomor referensi {ref}. Mohon tindak lanjutnya."
+    "waRefPrefill": "Halo tim Via Computama, saya baru mengirim permintaan penawaran sewa dengan nomor referensi {ref}. Mohon tindak lanjutnya."
   },
   "account": {
     "menuLink": "Penawaran Saya",
@@ -93,7 +93,7 @@
     "viewDetailBtn": "Lihat Detail",
     "detailTitle": "Detail Penawaran",
     "backToList": "Kembali ke Daftar Penawaran",
-    "quoteCardTitle": "Penawaran Resmi dari Via Computer",
+    "quoteCardTitle": "Penawaran Resmi dari Via Computama",
     "quoteTotalLabel": "Total Penawaran",
     "quoteValidUntilLabel": "Berlaku Hingga",
     "quoteExpiredNotice": "Masa berlaku penawaran ini telah berakhir. Silakan ajukan permintaan baru atau hubungi tim kami untuk pembaruan harga.",

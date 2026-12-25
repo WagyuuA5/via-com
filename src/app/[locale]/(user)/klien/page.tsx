@@ -21,8 +21,8 @@ export async function generateMetadata({
   return {
     title: isEn ? "Our Clients" : "Klien Kami",
     description: isEn
-      ? "Organizations served by Via Computer and their verified reviews."
-      : "Daftar perusahaan yang pernah dilayani Via Computer beserta ulasan resmi pelanggan.",
+      ? "Organizations served by Via Computama and their verified reviews."
+      : "Daftar perusahaan yang pernah dilayani Via Computama beserta ulasan resmi pelanggan.",
     alternates: {
       canonical: "/klien",
       languages: {
@@ -81,7 +81,7 @@ export default async function ClientsPage() {
           <p className="mx-auto mt-3 max-w-2xl text-sm text-white/80 md:text-[15px]">
             {isEn
               ? "Companies and teams we have served for IT device rentals, sales, and maintenance, along with their verified reviews."
-              : "Perusahaan dan instansi yang pernah dilayani Via Computer beserta ulasan pelanggan yang telah disetujui."}
+              : "Perusahaan dan instansi yang pernah dilayani Via Computama beserta ulasan pelanggan yang telah disetujui."}
           </p>
         </div>
       </section>
@@ -102,7 +102,7 @@ export default async function ClientsPage() {
             />
             <p className="mt-4 text-[15px] text-[#64748B]">
               {isEn
-                ? "Organizations that have partnered with Via Computer with published permission."
+                ? "Organizations that have partnered with Via Computama with published permission."
                 : "Daftar perusahaan dan mitra yang telah memberikan izin publikasi."}
             </p>
           </div>
@@ -190,7 +190,7 @@ export default async function ClientsPage() {
             />
             <p className="mt-4 text-[15px] text-[#56657A]">
               {isEn
-                ? "Verified feedback from customers who have worked with Via Computer."
+                ? "Verified feedback from customers who have worked with Via Computama."
                 : "Apa kata mereka tentang layanan kami"}
             </p>
           </div>

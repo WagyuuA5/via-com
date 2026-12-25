@@ -94,7 +94,7 @@ export function ReviewCard({
       {review.adminReply ? (
         <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F5F8FD] px-3.5 py-2.5 text-xs leading-relaxed text-[#475569]">
           <p className="font-semibold text-[#0A3D91]">
-            {isEn ? "Via Computer Reply" : "Balasan Via Computer"}
+            {isEn ? "Via Computama Reply" : "Balasan Via Computama"}
           </p>
           <p className="mt-0.5">{review.adminReply}</p>
         </div>

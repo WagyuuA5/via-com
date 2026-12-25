@@ -23,8 +23,8 @@ export async function generateMetadata({
   return {
     title: isEn ? "Customer Reviews" : "Ulasan Pelanggan",
     description: isEn
-      ? "Verified customer reviews of Via Computer IT rental, sales, and repair services."
-      : "Ulasan asli pelanggan layanan sewa, jual, servis, dan garansi perangkat IT Via Computer.",
+      ? "Verified customer reviews of Via Computama IT rental, sales, and repair services."
+      : "Ulasan asli pelanggan layanan sewa, jual, servis, dan garansi perangkat IT Via Computama.",
     alternates: {
       canonical: "/ulasan",
       languages: {
@@ -132,8 +132,8 @@ export default async function ReviewsPage({
           />
           <p className="mx-auto mt-3 max-w-2xl text-sm text-white/80 md:text-[15px]">
             {isEn
-              ? "Honest feedback from businesses and customers who trust Via Computer for IT devices and service."
-              : "Pengalaman nyata dari pelanggan dan perusahaan yang mempercayakan kebutuhan perangkat IT kepada Via Computer."}
+              ? "Honest feedback from businesses and customers who trust Via Computama for IT devices and service."
+              : "Pengalaman nyata dari pelanggan dan perusahaan yang mempercayakan kebutuhan perangkat IT kepada Via Computama."}
           </p>
         </div>
       </section>
@@ -210,8 +210,8 @@ export default async function ReviewsPage({
               </p>
               <p className="mt-1 text-sm text-[#56657A]">
                 {isEn
-                  ? "Have you rented, purchased, or serviced a device with Via Computer? Share your experience below."
-                  : "Pernah menyewa, membeli, atau menyervis perangkat di Via Computer? Bagikan pengalaman Anda di bawah ini."}
+                  ? "Have you rented, purchased, or serviced a device with Via Computama? Share your experience below."
+                  : "Pernah menyewa, membeli, atau menyervis perangkat di Via Computama? Bagikan pengalaman Anda di bawah ini."}
               </p>
             </div>
           ) : (

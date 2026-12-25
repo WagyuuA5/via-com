@@ -14,7 +14,7 @@ if (typeof window === "undefined") {
 export const env = {
   siteUrl: rawSiteUrl,
   appUrl: rawSiteUrl,
-  appName: process.env.NEXT_PUBLIC_APP_NAME ?? "Via Computer",
+  appName: process.env.NEXT_PUBLIC_APP_NAME ?? "Via Computama",
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",

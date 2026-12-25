@@ -1,6 +1,6 @@
 {
   "pageTitle": "Request Corporate Rental Quote (RFQ)",
-  "pageSubtitle": "Provide your required units, rental duration, and company details to receive an official quotation from Via Computer.",
+  "pageSubtitle": "Provide your required units, rental duration, and company details to receive an official quotation from Via Computama.",
   "steps": {
     "units": "Select Units",
     "schedule": "Requirements",
@@ -29,7 +29,7 @@
     "indicativeTitle": "Indicative Price Estimate",
     "indicativeDaily": "Estimated daily",
     "indicativeMonthly": "Estimated monthly",
-    "indicativeDisclaimer": "Prices shown are indicative only. Final pricing, volume discounts, and delivery fees will be provided in the official Via Computer quote.",
+    "indicativeDisclaimer": "Prices shown are indicative only. Final pricing, volume discounts, and delivery fees will be provided in the official Via Computama quote.",
     "startDateLabel": "Rental Start Date",
     "durationLabel": "Rental Duration",
     "durationDays": "Days",
@@ -63,9 +63,9 @@
     "reviewCompany": "Company & Contact",
     "reviewDocuments": "Attached Documents",
     "noDocuments": "No documents attached",
-    "consentPrefix": "I agree to Via Computer processing this company and contact data to prepare a rental quote in accordance with the",
+    "consentPrefix": "I agree to Via Computama processing this company and contact data to prepare a rental quote in accordance with the",
     "consentLink": "Privacy Policy",
-    "loginRequiredNotice": "Submitting a quote request requires a Via Computer account. Your draft is saved locally on this device and will be restored after signing in.",
+    "loginRequiredNotice": "Submitting a quote request requires a Via Computama account. Your draft is saved locally on this device and will be restored after signing in.",
     "loginToSubmitBtn": "Sign In to Submit",
     "registerToSubmitBtn": "Create Account",
     "backBtn": "Back",
@@ -79,7 +79,7 @@
     "etaLabel": "Estimated Response Time",
     "viewStatusBtn": "View Quote Status",
     "whatsappBtn": "Contact on WhatsApp",
-    "waRefPrefill": "Hello Via Computer team, I just submitted a corporate rental RFQ with reference {ref}. Looking forward to your response."
+    "waRefPrefill": "Hello Via Computama team, I just submitted a corporate rental RFQ with reference {ref}. Looking forward to your response."
   },
   "account": {
     "menuLink": "My Quotes",
@@ -93,7 +93,7 @@
     "viewDetailBtn": "View Details",
     "detailTitle": "Quote Details",
     "backToList": "Back to My Quotes",
-    "quoteCardTitle": "Official Via Computer Quotation",
+    "quoteCardTitle": "Official Via Computama Quotation",
     "quoteTotalLabel": "Quoted Total",
     "quoteValidUntilLabel": "Valid Until",
     "quoteExpiredNotice": "This quotation has expired. Please submit a new request or contact our team for updated pricing.",

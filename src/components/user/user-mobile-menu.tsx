@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Link, useRouter } from "@/lib/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Mail, Search } from "lucide-react";
@@ -56,7 +57,15 @@ export function UserMobileMenu({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" closeLabel={t("nav.closeMenu")}>
         <SheetHeader>
-          <SheetTitle>{t("common.brand")}</SheetTitle>
+          <SheetTitle className="flex items-center">
+            <Image
+              src="/brand/logo-wordmark.png"
+              alt={t("common.brand")}
+              width={1200}
+              height={179}
+              className="h-6 w-auto object-contain"
+            />
+          </SheetTitle>
         </SheetHeader>
 
         {/* Pencarian & Bahasa di dalam panel (< 1200 px) */}

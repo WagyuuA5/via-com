@@ -10,7 +10,7 @@ import { MobileFloatingCta } from "./mobile-floating-cta";
 /**
  * Hero Beranda (Bagian 8.1 — Disederhanakan):
  * - Tanpa lencana "Corporate IT Hardware Solutions · B2B & B2C"
- * - Tanpa kartu "Via Computer Fleet / Enterprise Readiness" & klaim "500+" / "1 Hari"
+ * - Tanpa kartu "Via Computama Fleet / Enterprise Readiness" & klaim "500+" / "1 Hari"
  * - HP: judul maks. 3 baris, 1 kalimat maks. 15 kata, dan 2 tombol
  * - Foto produk nyata tampil di kolom kanan hanya bila diunggah admin (hero.image_path)
  */
