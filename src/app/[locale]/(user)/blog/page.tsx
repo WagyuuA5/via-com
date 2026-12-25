@@ -121,6 +121,7 @@ export default async function BlogListPage({
               <div>
                 <Link
                   href={`/blog/${post.slug}`}
+                  aria-label={post.title}
                   className="relative block aspect-video w-full overflow-hidden bg-[#F5F8FD]"
                 >
                   {post.coverImagePath ? (

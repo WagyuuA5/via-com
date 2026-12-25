@@ -91,7 +91,7 @@ export function LocaleSwitcher({
     return (
       <div
         role="group"
-        aria-label={t("switchLanguage")}
+        aria-label={`${locale.toUpperCase()} — ${t("switchLanguage")}`}
         className={cn(
           "inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#f8f9fa] p-1",
           className
@@ -126,7 +126,7 @@ export function LocaleSwitcher({
       <button
         type="button"
         data-locale-trigger=""
-        aria-label={t("switchLanguage")}
+        aria-label={`${locale.toUpperCase()} — ${t("switchLanguage")}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}

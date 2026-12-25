@@ -55,6 +55,7 @@ export async function LatestNewsSection() {
                 {/* Cover 16:9 */}
                 <Link
                   href={`/blog/${post.slug}`}
+                  aria-label={post.title}
                   className="relative block aspect-video w-full overflow-hidden bg-[#F5F8FD]"
                 >
                   {post.coverImagePath ? (
