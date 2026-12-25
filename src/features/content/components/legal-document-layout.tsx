@@ -1,5 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { isProductionRuntime } from "@/lib/runtime-env";
 
 export type LegalSection = {
   heading: string;
@@ -15,14 +16,10 @@ type Props = {
 };
 
 /**
- * Banner internal DRAF hanya tampil di development dan staging (VERCEL_ENV !== 'production').
+ * Banner internal DRAF hanya tampil di lingkungan non-produksi (lokal / deploy preview).
  */
 function shouldShowDraftBanner(): boolean {
-  if (process.env.VERCEL_ENV === "production") return false;
-  if (process.env.NODE_ENV === "production" && !process.env.VERCEL_ENV) {
-    return false;
-  }
-  return true;
+  return !isProductionRuntime();
 }
 
 export function LegalDocumentLayout({

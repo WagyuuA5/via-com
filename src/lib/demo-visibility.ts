@@ -1,21 +1,26 @@
+import { isProductionRuntime, type RuntimeEnvInput } from "@/lib/runtime-env";
+
+export interface DemoEnvInput extends RuntimeEnvInput {
+  SHOW_DEMO_DATA?: string;
+}
+
 /**
- * Aturan data contoh (docs/DESIGN_SPEC.md Bagian 8.7 & Tahap 6A):
- * FAIL-CLOSED: data contoh TIDAK PERNAH tampil secara bawaan di hosting mana pun.
- * Hanya tampil bila SHOW_DEMO_DATA=1 disetel secara eksplisit DAN bukan produksi.
+ * Aturan data contoh (docs/DESIGN_SPEC.md Bagian 8.7 & Fase 17):
+ * FAIL-CLOSED di hosting mana pun (Netlify, Vercel, VPS, lokal):
+ * Data contoh TIDAK PERNAH tampil secara bawaan.
+ * Hanya tampil bila SHOW_DEMO_DATA=1 disetel eksplisit DAN bukan produksi.
  */
 export function isDemoAllowedInEnv(
-  showDemoData: string | undefined = process.env.SHOW_DEMO_DATA,
-  vercelEnv: string | undefined = process.env.VERCEL_ENV
+  envInput: DemoEnvInput = process.env
 ): boolean {
-  if (vercelEnv === "production") return false;
-  return showDemoData === "1";
+  if (isProductionRuntime(envInput)) return false;
+  return envInput.SHOW_DEMO_DATA === "1";
 }
 
 export function filterDemoRows<T extends { isDemo?: boolean }>(
   rows: T[],
-  showDemoData: string | undefined = process.env.SHOW_DEMO_DATA,
-  vercelEnv: string | undefined = process.env.VERCEL_ENV
+  envInput: DemoEnvInput = process.env
 ): T[] {
-  if (isDemoAllowedInEnv(showDemoData, vercelEnv)) return rows;
+  if (isDemoAllowedInEnv(envInput)) return rows;
   return rows.filter((row) => !row.isDemo);
 }

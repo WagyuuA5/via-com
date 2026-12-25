@@ -1,4 +1,5 @@
 import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
+import { isProductionRuntime, type RuntimeEnvInput } from "@/lib/runtime-env";
 
 /**
  * Modul murni pemisahan permukaan (surface) host publik vs host admin (Fase 10D).
@@ -9,14 +10,11 @@ import { sanitizeRedirectPath } from "@/lib/security/safe-redirect";
 export type Surface = "public" | "admin" | "unknown-public";
 export type AdminMode = "host" | "path";
 
-export interface SurfaceEnv {
+export interface SurfaceEnv extends RuntimeEnvInput {
   ADMIN_HOST?: string;
   PUBLIC_HOST?: string;
   ALLOW_ADMIN_PATH_IN_PRODUCTION?: string;
-  NODE_ENV?: string;
-  VERCEL_ENV?: string;
   NEXT_PUBLIC_SITE_URL?: string;
-  CI?: string;
 }
 
 const VALID_HOST_SPEC_RE = /^[a-z0-9.-]+(?::[0-9]{1,5})?$/;
@@ -86,9 +84,17 @@ export function isLocalSiteUrl(urlStr: string | undefined): boolean {
 export function isProductionRequiringAdminHost(
   envInput: SurfaceEnv = process.env
 ): boolean {
-  if (envInput.VERCEL_ENV === "production") return true;
+  const appEnv = (envInput.APP_ENV ?? "").trim().toLowerCase();
+  const netlifyContext = (envInput.CONTEXT ?? "").trim().toLowerCase();
   if (
-    envInput.NODE_ENV === "production" &&
+    appEnv === "production" ||
+    netlifyContext === "production" ||
+    envInput.VERCEL_ENV === "production"
+  ) {
+    return true;
+  }
+  if (
+    isProductionRuntime(envInput) &&
     envInput.CI !== "true" &&
     !isLocalSiteUrl(envInput.NEXT_PUBLIC_SITE_URL)
   ) {

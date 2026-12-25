@@ -254,8 +254,8 @@ export async function getAdminPrelaunchStatus(): Promise<PrelaunchStatusData> {
           ? "ok"
           : "block",
       detail: siteUrl
-        ? "Terisi (pastikan menggunakan https://v-com.id di produksi)."
-        : "Belum diisi di environment variable Vercel.",
+        ? "Terisi (pastikan menggunakan URL HTTPS produksi situs pelanggan)."
+        : "Belum diisi di environment variable hosting.",
       fix_path: adminPath("/peluncuran"),
     },
     {

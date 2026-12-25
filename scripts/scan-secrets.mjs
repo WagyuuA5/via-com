@@ -74,6 +74,7 @@ for (const relPath of files) {
     relPath.startsWith("src/") ||
     relPath.startsWith(".github/workflows/") ||
     relPath === "vercel.json" ||
+    relPath === "netlify.toml" ||
     relPath === ".env.example";
 
   lines.forEach((line, idx) => {

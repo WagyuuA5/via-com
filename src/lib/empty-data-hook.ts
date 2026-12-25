@@ -1,12 +1,18 @@
+import { isDeployedHostRuntime, type RuntimeEnvInput } from "@/lib/runtime-env";
+
+export interface EmptyDataEnvInput extends RuntimeEnvInput {
+  FORCE_EMPTY_DATA?: string;
+}
+
 /**
- * Hook uji FORCE_EMPTY_DATA (Fase 13 Bagian 1.2):
- * HANYA berlaku bila NODE_ENV !== "production" DAN VERCEL_ENV tidak ada.
- * Tidak pernah aktif di produksi atau Vercel Preview/Production.
+ * Hook uji FORCE_EMPTY_DATA (Fase 13 Bagian 1.2 & Fase 17):
+ * HANYA berlaku di lokal/pengembangan (NODE_ENV !== "production" dan bukan
+ * lingkungan ter-deploy di Netlify/Vercel/hosting mana pun).
  */
 export function isForceEmptyDataEnabled(
-  envInput: Record<string, string | undefined> = process.env
+  envInput: EmptyDataEnvInput = process.env
 ): boolean {
   if (envInput.NODE_ENV === "production") return false;
-  if (envInput.VERCEL_ENV && envInput.VERCEL_ENV.trim().length > 0) return false;
+  if (isDeployedHostRuntime(envInput)) return false;
   return envInput.FORCE_EMPTY_DATA === "1";
 }

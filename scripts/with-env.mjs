@@ -8,7 +8,7 @@
  *
  * Sintaks:
  *   KEY=VAL   Selalu menimpa process.env[KEY] = VAL
- *   KEY?=VAL  Hanya mengatur jika process.env[KEY] belum terisi (dan di Vercel, NEXT_DIST_DIR tetap ".next")
+ *   KEY?=VAL  Hanya mengatur jika process.env[KEY] belum terisi (dan di Netlify/Vercel, NEXT_DIST_DIR tetap ".next")
  */
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -41,8 +41,12 @@ for (const pair of envPairs) {
     const key = pair.slice(0, optIdx).trim();
     const val = pair.slice(optIdx + 2);
     if (!key) continue;
-    // Pada build Vercel resmi, biarkan distDir bawaan ".next" bila tidak diatur eksplisit
-    if (key === "NEXT_DIST_DIR" && env.VERCEL === "1" && !env[key]) {
+    // Pada build Netlify/Vercel resmi, biarkan distDir bawaan ".next" bila tidak diatur eksplisit
+    if (
+      key === "NEXT_DIST_DIR" &&
+      (env.NETLIFY === "true" || env.VERCEL === "1") &&
+      !env[key]
+    ) {
       continue;
     }
     if (!env[key] || !String(env[key]).trim()) {
