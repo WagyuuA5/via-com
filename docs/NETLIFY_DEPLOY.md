@@ -80,3 +80,26 @@ Dokumen ini merangkum kecocokan teknis Next.js 15 di Netlify, batas paket gratis
    - Buka `https://<slug-admin>.netlify.app/robots.txt` → harus `Disallow: /`, dan cek header respons memiliki `X-Robots-Tag: noindex, nofollow`.
    - Buka `https://<slug-admin>.netlify.app/sewa` → harus **404 Not Found**.
    - Uji unggah foto 6 MB di preview/admin untuk memastikan kompresi klien <= 4 MB bekerja lancar.
+
+---
+
+## 4. Urutan Merge Branch & Prosedur Rollback (Dipindahkan dari `MERGE_PLAN.md`)
+
+Seluruh fase 6–16 (`feat/phase-6-delivery` s.d. `feat/phase-15-corporate-ui`) telah terverifikasi sebagai leluhur (`git merge-base --is-ancestor`) dari branch PR #6 (`feat/phase-16-simplify`).
+
+### Urutan Merge Aman
+1. Tinjau **PR #6** (`feat/phase-16-simplify` → `feat/phase-5-cart-checkout`) di GitHub, pastikan seluruh status check CI hijau, lalu merge menggunakan **"Create a merge commit"**.
+2. Buat branch `main` dari `feat/phase-5-cart-checkout` yang baru di-merge:
+   ```bash
+   git fetch origin
+   git checkout -b main origin/feat/phase-5-cart-checkout
+   git tag -a v1.0.0 -m "Via Computer v1.0.0 Production Release"
+   git push -u origin main --follow-tags
+   ```
+3. Di GitHub → **Settings → Branches**, ubah **Default branch** menjadi `main` dan aktifkan Branch Protection (`Require pull request`, `Require status checks`, `Disallow force push`).
+4. Hubungkan kedua situs Netlify (Pelanggan & Admin) ke branch `main`.
+
+### Prosedur Rollback
+- **Rollback cepat di Netlify**: buka **Deploys** pada situs terkait dan klik **Publish deploy** pada versi stabil sebelumnya.
+- **Rollback Git pada `main`**: jangan gunakan `git push --force`; gunakan `git revert -m 1 <merge-commit-sha>` pada branch hotfix lalu merge ke `main`.
+- **Database**: terapkan migration korektif baru atau pulihkan dari cadangan sesuai [docs/OPERATIONS.md](OPERATIONS.md).

@@ -111,10 +111,9 @@ npm run dev
 - [Admin Guide (Indonesian)](docs/ADMIN_GUIDE.md)
 - [Operations, Email, Backup & Monitoring](docs/OPERATIONS.md)
 - [Go-Live Launch Runbook](docs/LAUNCH.md)
+- [Netlify Two-Site Deploy & Merge Guide](docs/NETLIFY_DEPLOY.md)
 - [Pre-Launch Checklist](docs/PRELAUNCH_CHECKLIST.md)
-- [Testing Guide](docs/TESTING.md)
-- [Final Audit Report](docs/FINAL_AUDIT.md)
-- [Merge & Release Plan](docs/MERGE_PLAN.md)
+- [Development & Testing Guide](docs/DEV.md)
 - [Changelog](docs/CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 

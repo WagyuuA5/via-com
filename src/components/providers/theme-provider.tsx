@@ -11,7 +11,7 @@ type ThemeProviderProps = {
 };
 
 /**
- * Mode gelap ditunda pasca rilis v1.0.0 (lihat docs/FINAL_AUDIT.md #22).
+ * Mode gelap ditunda pasca rilis v1.0.0.
  * Tidak menyuntikkan skrip inline next-themes agar bebas race hidrasi React 19 (#418) & bersih CSP.
  */
 export function ThemeProvider({ children }: ThemeProviderProps) {

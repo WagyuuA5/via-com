@@ -25,6 +25,6 @@ npm run dev
 - Arsitektur sistem: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Operasional email, cadangan, & pemantauan: [docs/OPERATIONS.md](docs/OPERATIONS.md)
 - Panduan peluncuran produksi (Go-Live): [docs/LAUNCH.md](docs/LAUNCH.md)
-- Audit akhir & kesiapan rilis: [docs/FINAL_AUDIT.md](docs/FINAL_AUDIT.md)
-- Rencana penggabungan branch: [docs/MERGE_PLAN.md](docs/MERGE_PLAN.md)
+- Panduan deploy dua situs Netlify & urutan merge: [docs/NETLIFY_DEPLOY.md](docs/NETLIFY_DEPLOY.md)
+- Daftar periksa pra-peluncuran: [docs/PRELAUNCH_CHECKLIST.md](docs/PRELAUNCH_CHECKLIST.md)
 - Kebijakan keamanan: [SECURITY.md](SECURITY.md)

@@ -11,7 +11,7 @@ test.describe("Phase 9C E2E: Alur Servis & Registrasi Garansi (D.13)", () => {
   }) => {
     test.skip(
       !USER_EMAIL || !USER_PASSWORD || !ADMIN_EMAIL || !ADMIN_PASSWORD,
-      "PENDING: isi akun uji user & admin di .env.test.local (lihat docs/TESTING.md)",
+      "PENDING: isi akun uji user & admin di .env.test.local (lihat docs/DEV.md)",
     );
     await page.goto("/servis/baru");
     await expect(page).toHaveURL(/\/(servis|login)/);
@@ -20,7 +20,7 @@ test.describe("Phase 9C E2E: Alur Servis & Registrasi Garansi (D.13)", () => {
   test("alur registrasi garansi dari pesanan delivered", async ({ page }) => {
     test.skip(
       !ADMIN_EMAIL || !ADMIN_PASSWORD,
-      "PENDING: isi akun uji admin di .env.test.local (lihat docs/TESTING.md)",
+      "PENDING: isi akun uji admin di .env.test.local (lihat docs/DEV.md)",
     );
     await page.goto("/admin/garansi");
     await expect(page).toHaveURL(/\/(admin\/garansi|login)/);
