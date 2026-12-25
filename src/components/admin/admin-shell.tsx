@@ -21,7 +21,6 @@ import {
   Settings,
   Shield,
   ShieldCheck,
-  Star,
   Truck,
   Users,
   Wrench,
@@ -77,7 +76,6 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Konten & Analitik",
     items: [
-      { label: "Ulasan Pelanggan", href: "/ulasan", icon: Star },
       { label: "Konten Situs", href: "/konten", icon: FileText },
       { label: "Blog CMS", href: "/blog", icon: BookOpen },
       { label: "Pengguna & Peran", href: "/pengguna", icon: Users },
@@ -101,13 +99,11 @@ export function AdminShell({
   adminName,
   aal,
   mfaRequired,
-  pendingReviewsCount = 0,
   children,
 }: {
   adminName: string;
   aal: "aal1" | "aal2";
   mfaRequired: boolean;
-  pendingReviewsCount?: number;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -211,11 +207,6 @@ export function AdminShell({
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   <span className="flex-1">{item.label}</span>
-                  {item.href === "/ulasan" && pendingReviewsCount > 0 ? (
-                    <Badge variant="warning" className="text-[10px]">
-                      {pendingReviewsCount}
-                    </Badge>
-                  ) : null}
                 </Link>
               );
             })}

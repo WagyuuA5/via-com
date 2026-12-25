@@ -61,7 +61,7 @@ export const SITE_CONFIG = {
   // PLACEHOLDER: klaim & jam operasional pengantaran Jabodetabek
   deliveryPromise:
     "Pengantaran aman oleh armada internal Via Computama dengan pengecekan unit saat serah terima.",
-  deliveryOperatingHours: "Senin - Sabtu, 09.00 - 18.00 WIB (Minggu libur)",
+  deliveryOperatingHours: "Senin - Jumat, 08.30 - 17.30 WIB",
   deliveryOperatingHoursSchedule: DEFAULT_DELIVERY_OPERATING_HOURS,
   // Hari libur pengantaran (0 = Minggu, cocok dengan validasi DB EXTRACT(DOW) = 0)
   deliveryClosedDays: [0] as readonly number[],
@@ -86,7 +86,7 @@ export const SITE_CONFIG = {
     diagnosisFeeDisplay: null as string | null,
     costNotice: "Biaya dikonfirmasi setelah diagnosis oleh teknisi Via Computama.",
     dropoffAddress: REAL_STORE_PROFILE.fullAddress,
-    dropoffHours: "Senin - Sabtu, 09.00 - 17.30 WIB",
+    dropoffHours: "Senin - Jumat, 08.30 - 17.30 WIB",
     dropoffHoursSchedule: DEFAULT_DROPOFF_OPERATING_HOURS,
   },
 

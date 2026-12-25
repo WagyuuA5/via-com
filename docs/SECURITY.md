@@ -88,7 +88,7 @@ Lakukan langkah berikut di **Supabase Dashboard → Project `v-com-id` (`xxygmro
 ## Inventaris Fungsi `SECURITY DEFINER` & Penjelasan Advisors
 
 Dihasilkan otomatis dari `supabase/migrations/*.sql` oleh `node scripts/list-definer-functions.mjs --write`.
-Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon`, **67** khusus `authenticated`, **10** khusus `service_role`/internal).
+Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon`, **68** khusus `authenticated`, **17** khusus `service_role`/internal).
 
 ### Penjelasan WARN Supabase Security Advisor
 
@@ -107,7 +107,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `admin_anonymize_user` | authenticated, service_role | Operasi admin: anonymize user | search_path='', is_admin() |
 | `admin_archive_client_logo` | authenticated, service_role | Operasi admin: archive client logo | search_path='', is_admin() |
 | `admin_archive_faq` | authenticated, service_role | Operasi admin: archive faq | search_path='', is_admin() |
-| `admin_archive_testimonial` | authenticated, service_role | Operasi admin: archive testimonial | search_path='', is_admin() |
+| `admin_archive_testimonial` | service_role | Operasi admin: archive testimonial | search_path='', is_admin() |
 | `admin_cancel_order` | authenticated, service_role | Operasi admin: cancel order | search_path='', is_admin(), auth.uid() |
 | `admin_confirm_city_zone_fees` | authenticated, service_role | Operasi admin: confirm city zone fees | search_path='', is_admin() |
 | `admin_confirm_delivery` | authenticated, service_role | Operasi admin: confirm delivery | search_path='', is_admin(), auth.uid() |
@@ -119,9 +119,11 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `admin_list_orphan_files` | authenticated, service_role | Operasi admin: list orphan files | search_path='', is_admin() |
 | `admin_list_users` | authenticated, service_role | Operasi admin: list users | search_path='', is_admin() |
 | `admin_mark_refunded` | authenticated, service_role | Operasi admin: mark refunded | search_path='', is_admin(), auth.uid() |
+| `admin_moderate_review` | service_role | Operasi admin: moderate review | is_admin(), auth.uid(), aal2 |
 | `admin_prelaunch_status` | authenticated, service_role | Operasi admin: prelaunch status | search_path='', is_admin() |
 | `admin_propose_estimate` | authenticated, service_role | Operasi admin: propose estimate | search_path='', is_admin(), auth.uid() |
 | `admin_purge_demo_data` | authenticated, service_role | Operasi admin: purge demo data | search_path='', is_admin(), aal2 |
+| `admin_quote_order_shipping` | authenticated, service_role | Operasi admin: quote order shipping | search_path='', is_admin(), auth.uid() |
 | `admin_quote_rfq` | authenticated, service_role | Operasi admin: quote rfq | search_path='', is_admin(), auth.uid() |
 | `admin_register_order_warranties` | authenticated, service_role | Operasi admin: register order warranties | search_path='', is_admin() |
 | `admin_remove_post` | authenticated, service_role | Operasi admin: remove post | search_path='', is_admin() |
@@ -130,6 +132,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `admin_report_service` | authenticated, service_role | Operasi admin: report service | search_path='', is_admin() |
 | `admin_report_timeseries` | authenticated, service_role | Operasi admin: report timeseries | search_path='', is_admin() |
 | `admin_report_top_products` | authenticated, service_role | Operasi admin: report top products | search_path='', is_admin() |
+| `admin_resolve_shipping_appeal` | authenticated, service_role | Operasi admin: resolve shipping appeal | search_path='', is_admin(), auth.uid() |
 | `admin_retry_email` | authenticated, service_role | Operasi admin: retry email | search_path='', is_admin() |
 | `admin_set_category_name_en` | authenticated, service_role | Operasi admin: set category name en | search_path='', is_admin() |
 | `admin_set_message_status` | authenticated, service_role | Operasi admin: set message status | search_path='', is_admin() |
@@ -148,7 +151,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `admin_upsert_post` | authenticated, service_role | Operasi admin: upsert post | search_path='', is_admin(), auth.uid() |
 | `admin_upsert_product` | authenticated, service_role | Operasi admin: upsert product | search_path='', is_admin() |
 | `admin_upsert_site_content_block` | authenticated, service_role | Operasi admin: upsert site content block | search_path='', is_admin(), auth.uid() |
-| `admin_upsert_testimonial` | authenticated, service_role | Operasi admin: upsert testimonial | search_path='', is_admin() |
+| `admin_upsert_testimonial` | service_role | Operasi admin: upsert testimonial | search_path='', is_admin() |
 | `admin_verify_payment` | authenticated, service_role | Operasi admin: verify payment | search_path='', is_admin(), auth.uid() |
 | `cancel_order` | authenticated, service_role | Alur pesanan pelanggan (cancel order) | search_path='', auth.uid() |
 | `cancel_rfq` | authenticated, service_role | Alur penawaran sewa korporat RFQ (cancel rfq) | search_path='', auth.uid() |
@@ -159,6 +162,8 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `create_order` | authenticated, service_role | Alur pesanan pelanggan (create order) | search_path='', auth.uid() |
 | `create_privacy_request` | authenticated, service_role | Permintaan privasi UU PDP (create privacy request) | search_path='', auth.uid() |
 | `create_service_ticket` | authenticated, service_role | Alur tiket servis (create service ticket) | search_path='', auth.uid() |
+| `customer_respond_shipping_quote` | authenticated, service_role | Fungsi domain (customer respond shipping quote) | search_path='', auth.uid() |
+| `delete_own_review` | service_role | Fungsi domain (delete own review) | auth.uid() |
 | `enqueue_email` | service_role | Pengelolaan antrean email outbox (enqueue email) | search_path='', rate-limit |
 | `enqueue_staff_emails` | service_role | Pengelolaan antrean email outbox (enqueue staff emails) | search_path='' |
 | `enqueue_user_email` | service_role | Pengelolaan antrean email outbox (enqueue user email) | search_path='' |
@@ -169,6 +174,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `get_payment_instructions` | authenticated, service_role | Fungsi domain (get payment instructions) | search_path='', is_admin(), auth.uid() |
 | `is_admin` | authenticated, service_role | Helper otorisasi admin (peran admin + cek MFA aal2 bila wajib) | search_path='', is_admin(), auth.uid(), aal2 |
 | `link_warranty_to_account` | authenticated, service_role | Fungsi domain (link warranty to account) | search_path='', auth.uid() |
+| `list_approved_reviews` | service_role | Fungsi domain (list approved reviews) | internal/service-only |
 | `log_admin_action` | service_role | Fungsi domain (log admin action) | search_path='', auth.uid() |
 | `mark_email_failed` | service_role | Pengelolaan antrean email outbox (mark email failed) | search_path='' |
 | `mark_email_sent` | service_role | Pengelolaan antrean email outbox (mark email sent) | search_path='' |
@@ -179,4 +185,6 @@ Total fungsi non-trigger `SECURITY DEFINER`: **79** (**2** dapat dipanggil `anon
 | `set_preferred_locale` | authenticated, service_role | Fungsi domain (set preferred locale) | search_path='', auth.uid() |
 | `submit_contact_message` | anon, authenticated, service_role | Kirim pesan kontak publik dengan validasi panjang + rate-limit hash IP | search_path='', rate-limit |
 | `submit_payment_proof` | authenticated, service_role | Fungsi domain (submit payment proof) | search_path='', auth.uid() |
+| `submit_review` | service_role | Fungsi domain (submit review) | auth.uid(), rate-limit |
+| `update_own_review` | service_role | Fungsi domain (update own review) | auth.uid() |
 <!-- DEFINER_TABLE_END -->

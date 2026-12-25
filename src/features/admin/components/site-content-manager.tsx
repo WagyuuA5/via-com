@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Trash2, Upload } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Pencil, Trash2, Upload } from "lucide-react";
 import { FormSection } from "@/components/admin/form-section";
 import { ToastBanner } from "@/components/admin/status-ui";
 import { Badge } from "@/components/ui/badge";
@@ -15,18 +15,16 @@ import { adminPath } from "@/lib/surface";
 import {
   adminArchiveClientLogoAction,
   adminArchiveFaqAction,
-  adminArchiveTestimonialAction,
   adminSetProductFeaturedAction,
   adminUploadSiteAssetAction,
   adminUpsertClientLogoAction,
   adminUpsertContentBlockAction,
   adminUpsertFaqAction,
-  adminUpsertTestimonialAction,
 } from "../actions-11c";
 import type { AdminSiteContentData } from "../queries-11c";
 import { FAQ_GROUPS, type ContentLocale, type FaqGroupKey } from "../schemas-11c";
 
-type TabId = "banner" | "hero" | "faq" | "logos" | "testimonials" | "featured";
+type TabId = "banner" | "hero" | "faq" | "logos" | "featured";
 
 export function SiteContentManager({
   data,
@@ -89,20 +87,20 @@ export function SiteContentManager({
   const [faqAnswer, setFaqAnswer] = useState("");
   const [faqOrder, setFaqOrder] = useState(0);
 
-  // State Logo Klien baru
+  // State Logo Klien (tambah / edit / ganti gambar)
+  const [editingLogoId, setEditingLogoId] = useState<string | null>(null);
   const [logoName, setLogoName] = useState("");
   const [logoPath, setLogoPath] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [logoOrder, setLogoOrder] = useState(0);
 
-  // State Testimoni baru
-  const [testiQuote, setTestiQuote] = useState("");
-  const [testiAuthor, setTestiAuthor] = useState("");
-  const [testiRole, setTestiRole] = useState("");
-  const [testiCompany, setTestiCompany] = useState("");
-  const [testiOrder, setTestiOrder] = useState(0);
-  const [testiConsent, setTestiConsent] = useState(false);
-  const [testiActive, setTestiActive] = useState(false);
+  function resetLogoForm() {
+    setEditingLogoId(null);
+    setLogoName("");
+    setLogoPath("");
+    setLogoUrl("");
+    setLogoOrder(0);
+  }
 
   function runAction(fn: () => Promise<{ ok: boolean; error?: string; message?: string }>) {
     setFeedback(null);
@@ -125,7 +123,6 @@ export function SiteContentManager({
     { id: "hero", label: "Hero Beranda" },
     { id: "faq", label: `FAQ (${data.faqs.length})` },
     { id: "logos", label: `Logo Klien (${data.clientLogos.length})` },
-    { id: "testimonials", label: `Testimoni (${data.testimonials.length})` },
     { id: "featured", label: "Produk Unggulan" },
   ];
 
@@ -165,7 +162,7 @@ export function SiteContentManager({
       </div>
 
       {/* Pemilih bahasa untuk tab yang multibahasa */}
-      {tab === "banner" || tab === "hero" || tab === "faq" || tab === "testimonials" ? (
+      {tab === "banner" || tab === "hero" || tab === "faq" ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-muted-foreground">Bahasa Konten:</span>
           {(["id", "en"] as const).map((loc) => (
@@ -516,6 +513,7 @@ export function SiteContentManager({
               e.preventDefault();
               runAction(async () => {
                 const res = await adminUpsertClientLogoAction({
+                  id: editingLogoId,
                   name: logoName,
                   logoPath,
                   url: logoUrl,
@@ -523,21 +521,23 @@ export function SiteContentManager({
                   isActive: true,
                 });
                 if (res.ok) {
-                  setLogoName("");
-                  setLogoPath("");
-                  setLogoUrl("");
+                  resetLogoForm();
                 }
                 return res;
               });
             }}
           >
             <FormSection
-              title="Tambah Klien / Logo Klien"
-              description="Bagian Dipercaya Oleh di beranda HANYA tampil bila ada minimal 1 klien aktif. Logo bersifat opsional (PNG/JPG/WebP, maks 2 MB); bila kosong, nama klien tampil sebagai lencana teks."
+              title={
+                editingLogoId
+                  ? "Edit / Ganti Logo Mitra & Klien"
+                  : "Tambah Logo Mitra & Klien"
+              }
+              description="Bagian Dipercaya Oleh di beranda HANYA menampilkan gambar logo (tanpa teks nama, angka, atau tautan portofolio). Unggah PNG/JPG/WebP (maks 2 MB) atau isi path lokal /images/..."
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label htmlFor="logo-name">Nama Perusahaan</Label>
+                  <Label htmlFor="logo-name">Nama Perusahaan (untuk teks alt aksesibilitas)</Label>
                   <Input
                     id="logo-name"
                     required
@@ -548,7 +548,7 @@ export function SiteContentManager({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="logo-order">Urutan</Label>
+                  <Label htmlFor="logo-order">Urutan Tampil</Label>
                   <Input
                     id="logo-order"
                     type="number"
@@ -560,7 +560,7 @@ export function SiteContentManager({
                 </div>
               </div>
               <div className="space-y-1">
-                <Label htmlFor="logo-upload">Unggah Logo ke site-assets (PNG/JPG/WebP, maks 2 MB)</Label>
+                <Label htmlFor="logo-upload">Unggah / Ganti Gambar Logo (PNG/JPG/WebP, maks 2 MB)</Label>
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     id="logo-upload"
@@ -585,16 +585,17 @@ export function SiteContentManager({
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1">
-                  <Label htmlFor="logo-path">Path Logo Storage (opsional, otomatis setelah unggah)</Label>
+                  <Label htmlFor="logo-path">Path Gambar Logo (wajib — otomatis setelah unggah atau /images/...)</Label>
                   <Input
                     id="logo-path"
+                    required
                     value={logoPath}
                     onChange={(e) => setLogoPath(e.target.value)}
-                    placeholder="Opsional — kosongkan untuk menampilkan nama saja"
+                    placeholder="logos/... atau /images/logo-mitra.png"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="logo-url">URL Situs Klien (opsional, https://...)</Label>
+                  <Label htmlFor="logo-url">URL Situs Mitra (opsional, https://...)</Label>
                   <Input
                     id="logo-url"
                     value={logoUrl}
@@ -603,32 +604,120 @@ export function SiteContentManager({
                   />
                 </div>
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2">
+                {editingLogoId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={resetLogoForm}
+                  >
+                    Batal Edit
+                  </Button>
+                ) : null}
                 <Button type="submit" variant="primary" isLoading={isPending}>
-                  Tambah Logo Klien
+                  {editingLogoId ? "Simpan Perubahan Logo" : "Tambah Logo Klien"}
                 </Button>
               </div>
             </FormSection>
           </form>
 
           <div className="space-y-2">
-            {data.clientLogos.map((l) => (
+            {data.clientLogos.map((l, idx) => (
               <div
                 key={l.id}
                 className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-muted-foreground">
+                      #{l.sortOrder}
+                    </span>
                     <span className="text-sm font-semibold">{l.name}</span>
                     <Badge variant={l.isActive ? "success" : "warning"}>
                       {l.isActive ? "Aktif" : "Nonaktif"}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {l.logoPath} {l.url ? `· ${l.url}` : ""}
+                    {l.logoPath || "(belum ada gambar)"} {l.url ? `· ${l.url}` : ""}
                   </p>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isPending || idx === 0}
+                    onClick={() => {
+                      const prev = data.clientLogos[idx - 1];
+                      if (!prev) return;
+                      runAction(async () => {
+                        const r1 = await adminUpsertClientLogoAction({
+                          ...l,
+                          url: l.url ?? "",
+                          sortOrder: prev.sortOrder,
+                        });
+                        if (!r1.ok) return r1;
+                        return adminUpsertClientLogoAction({
+                          ...prev,
+                          url: prev.url ?? "",
+                          sortOrder:
+                            prev.sortOrder === l.sortOrder
+                              ? l.sortOrder + 10
+                              : l.sortOrder,
+                        });
+                      });
+                    }}
+                    aria-label={`Naikkan urutan ${l.name}`}
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isPending || idx === data.clientLogos.length - 1}
+                    onClick={() => {
+                      const next = data.clientLogos[idx + 1];
+                      if (!next) return;
+                      runAction(async () => {
+                        const r1 = await adminUpsertClientLogoAction({
+                          ...l,
+                          url: l.url ?? "",
+                          sortOrder:
+                            next.sortOrder === l.sortOrder
+                              ? l.sortOrder + 10
+                              : next.sortOrder,
+                        });
+                        if (!r1.ok) return r1;
+                        return adminUpsertClientLogoAction({
+                          ...next,
+                          url: next.url ?? "",
+                          sortOrder: l.sortOrder,
+                        });
+                      });
+                    }}
+                    aria-label={`Turunkan urutan ${l.name}`}
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={() => {
+                      setEditingLogoId(l.id);
+                      setLogoName(l.name);
+                      setLogoPath(l.logoPath);
+                      setLogoUrl(l.url ?? "");
+                      setLogoOrder(l.sortOrder);
+                    }}
+                    aria-label={`Edit atau ganti logo ${l.name}`}
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Ganti / Edit</span>
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -667,201 +756,7 @@ export function SiteContentManager({
         </div>
       ) : null}
 
-      {/* TAB 5: TESTIMONI */}
-      {tab === "testimonials" ? (
-        <div className="space-y-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              runAction(async () => {
-                const res = await adminUpsertTestimonialAction({
-                  locale,
-                  quote: testiQuote,
-                  authorName: testiAuthor,
-                  authorRole: testiRole,
-                  company: testiCompany,
-                  sortOrder: testiOrder,
-                  isActive: testiActive,
-                  consentConfirmed: testiConsent,
-                });
-                if (res.ok) {
-                  setTestiQuote("");
-                  setTestiAuthor("");
-                  setTestiRole("");
-                  setTestiCompany("");
-                  setTestiConsent(false);
-                  setTestiActive(false);
-                }
-                return res;
-              });
-            }}
-          >
-            <FormSection
-              title={`Tambah Testimoni (${locale.toUpperCase()})`}
-              description="Persetujuan publikasi (consent_confirmed) WAJIB dicentang sebelum testimoni dapat diaktifkan."
-            >
-              <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-slate-700">
-                <strong className="text-[#0A3D91]">
-                  Pemberitahuan Sistem Ulasan Baru:
-                </strong>{" "}
-                Testimoni di beranda dan halaman publik kini bersumber dari
-                ulasan pelanggan di menu{" "}
-                <Link
-                  href="/admin/ulasan"
-                  className="font-semibold text-[#0A3D91] underline"
-                >
-                  Ulasan Pelanggan (/admin/ulasan)
-                </Link>
-                . Data lama di bawah tetap dipertahankan sebagai arsip.
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="t-quote">Kutipan (10–600 karakter)</Label>
-                <Textarea
-                  id="t-quote"
-                  required
-                  minLength={10}
-                  maxLength={600}
-                  rows={3}
-                  value={testiQuote}
-                  onChange={(e) => setTestiQuote(e.target.value)}
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="space-y-1">
-                  <Label htmlFor="t-author">Nama</Label>
-                  <Input
-                    id="t-author"
-                    required
-                    minLength={2}
-                    maxLength={100}
-                    value={testiAuthor}
-                    onChange={(e) => setTestiAuthor(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="t-role">Jabatan</Label>
-                  <Input
-                    id="t-role"
-                    maxLength={100}
-                    value={testiRole}
-                    onChange={(e) => setTestiRole(e.target.value)}
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="t-company">Perusahaan</Label>
-                  <Input
-                    id="t-company"
-                    maxLength={120}
-                    value={testiCompany}
-                    onChange={(e) => setTestiCompany(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-6">
-                <div className="w-28 space-y-1">
-                  <Label htmlFor="t-order">Urutan</Label>
-                  <Input
-                    id="t-order"
-                    type="number"
-                    min={0}
-                    max={999}
-                    value={testiOrder}
-                    onChange={(e) => setTestiOrder(Number(e.target.value))}
-                  />
-                </div>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
-                  <input
-                    type="checkbox"
-                    checked={testiConsent}
-                    onChange={(e) => {
-                      setTestiConsent(e.target.checked);
-                      if (!e.target.checked) setTestiActive(false);
-                    }}
-                    className="h-4 w-4"
-                  />
-                  <span>Persetujuan tertulis klien sudah dikonfirmasi (WAJIB)</span>
-                </label>
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
-                  <input
-                    type="checkbox"
-                    checked={testiActive}
-                    disabled={!testiConsent}
-                    onChange={(e) => setTestiActive(e.target.checked)}
-                    className="h-4 w-4"
-                  />
-                  <span>Aktifkan di beranda</span>
-                </label>
-              </div>
-              <div className="flex justify-end">
-                <Button type="submit" variant="primary" isLoading={isPending}>
-                  Tambah Testimoni
-                </Button>
-              </div>
-            </FormSection>
-          </form>
-
-          <div className="space-y-2">
-            {data.testimonials
-              .filter((t) => t.locale === locale)
-              .map((t) => (
-                <div
-                  key={t.id}
-                  className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-border bg-card p-4"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold">{t.authorName}</span>
-                      <Badge variant={t.isActive ? "success" : "warning"}>
-                        {t.isActive ? "Aktif" : "Draf"}
-                      </Badge>
-                      {t.consentConfirmed ? (
-                        <Badge variant="secondary">Consent OK</Badge>
-                      ) : null}
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {[t.authorRole, t.company].filter(Boolean).join(" · ")}
-                    </p>
-                    <p className="text-sm text-foreground">&ldquo;{t.quote}&rdquo;</p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={isPending || (!t.isActive && !t.consentConfirmed)}
-                      onClick={() =>
-                        runAction(() =>
-                          adminUpsertTestimonialAction({
-                            ...t,
-                            isActive: !t.isActive,
-                          })
-                        )
-                      }
-                    >
-                      {t.isActive ? "Nonaktifkan" : "Aktifkan"}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={isPending}
-                      onClick={() => {
-                        if (window.confirm(`Hapus/arsipkan testimoni ${t.authorName}?`)) {
-                          runAction(() => adminArchiveTestimonialAction(t.id));
-                        }
-                      }}
-                      aria-label={`Hapus testimoni ${t.authorName}`}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* TAB 6: PRODUK UNGGULAN */}
+      {/* TAB 5: PRODUK UNGGULAN */}
       {tab === "featured" ? (
         <FormSection
           title="Produk Unggulan Beranda"

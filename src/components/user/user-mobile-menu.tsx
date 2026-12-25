@@ -119,14 +119,6 @@ export function UserMobileMenu({
                       {isEn ? "Vision & Mission" : "Visi Misi"}
                     </Link>
                   </SheetClose>
-                  <SheetClose asChild>
-                    <Link
-                      href="/klien"
-                      className="flex min-h-[40px] items-center rounded-lg px-2 text-sm text-[#475569] hover:bg-[#F5F8FD] hover:text-[#0A3D91]"
-                    >
-                      {isEn ? "Clients" : "Klien"}
-                    </Link>
-                  </SheetClose>
                 </div>
               </AccordionContent>
             </AccordionItem>

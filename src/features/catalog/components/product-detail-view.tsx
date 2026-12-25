@@ -207,26 +207,6 @@ export async function ProductDetailView({
         </div>
       </div>
 
-      {/* Tulis Ulasan untuk produk ini */}
-      <section className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-[#E2E8F0] bg-[#F5F8FD] p-5">
-        <div>
-          <h2 className="text-base font-bold text-[#0B1220]">
-            {mode === "rent"
-              ? "Pernah menyewa unit ini?"
-              : "Pernah membeli unit ini?"}
-          </h2>
-          <p className="mt-0.5 text-xs text-[#56657A]">
-            Bagikan pengalaman Anda untuk membantu pelanggan lain memilih perangkat terbaik.
-          </p>
-        </div>
-        <Link
-          href={`/ulasan?service=${mode === "rent" ? "sewa" : "pembelian"}&product=${product.id}#tulis-ulasan`}
-          className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full vcom-cta-gradient px-5 text-sm font-semibold text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] transition-transform hover:-translate-y-0.5"
-        >
-          Tulis Ulasan
-        </Link>
-      </section>
-
       {similarProducts.length > 0 ? (
         <section className="mt-14 space-y-6 border-t border-border pt-10">
           <h2 className="vcom-h3 font-bold text-foreground">

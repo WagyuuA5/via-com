@@ -48,9 +48,8 @@ export async function UserFooter() {
       id: "company",
       title: isEn ? "Company" : "Perusahaan",
       links: [
-        { href: "/tentang", label: isEn ? "Profile & Vision" : "Profil & Visi Misi" },
-        { href: "/tentang#klien", label: isEn ? "Clients" : "Klien" },
-        { href: "/tentang#testimoni", label: isEn ? "Testimonials" : "Testimoni" },
+        { href: "/tentang", label: isEn ? "Profile" : "Profil" },
+        { href: "/tentang#visi-misi", label: isEn ? "Vision & Mission" : "Visi Misi" },
         { href: "/blog", label: isEn ? "News & Guides" : "Berita & Panduan" },
         { href: "/kontak", label: t("nav.contact") },
       ],

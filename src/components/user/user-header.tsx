@@ -19,7 +19,6 @@ import {
   ShoppingBag,
   Truck,
   User,
-  Users,
   Wrench,
 } from "lucide-react";
 import { ScrollHeader } from "@/components/motion/scroll-header";
@@ -74,11 +73,6 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
       label: isEn ? "Vision & Mission" : "Visi Misi",
       icon: Compass,
     },
-    {
-      href: "/klien",
-      label: isEn ? "Clients" : "Klien",
-      icon: Users,
-    },
   ];
 
   const serviceLinks = [
@@ -89,7 +83,7 @@ export function UserHeader({ isAuthenticated = false }: UserHeaderProps) {
     { href: "/pengantaran", label: isEn ? "Delivery" : "Pengantaran", icon: Truck },
   ];
 
-  const isCompanyActive = pathname === "/tentang" || pathname === "/klien";
+  const isCompanyActive = pathname === "/tentang";
   const isServiceActive = serviceLinks.some(
     (s) => pathname === s.href || pathname.startsWith(`${s.href}/`)
   );

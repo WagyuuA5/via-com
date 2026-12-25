@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { AppLocale } from "@/lib/constants";
 import { filterDemoRows } from "@/lib/demo-visibility";
@@ -39,22 +41,11 @@ export type PublicClientLogo = {
   isDemo: boolean;
 };
 
-export type PublicTestimonial = {
-  id: string;
-  locale: AppLocale;
-  quote: string;
-  authorName: string;
-  authorRole: string;
-  company: string;
-  sortOrder: number;
-};
-
 export type PublicSiteContent = {
   homeHero: HomeHeroBlock | null;
   announcementBar: AnnouncementBarBlock | null;
   faqsByGroup: Record<string, PublicFaqItem[]>;
   clientLogos: PublicClientLogo[];
-  testimonials: PublicTestimonial[];
 };
 
 const EMPTY_CONTENT: PublicSiteContent = {
@@ -62,15 +53,34 @@ const EMPTY_CONTENT: PublicSiteContent = {
   announcementBar: null,
   faqsByGroup: {},
   clientLogos: [],
-  testimonials: [],
 };
 
 export function buildSiteAssetUrl(assetPath: string): string {
-  const clean = (assetPath ?? "").trim().replace(/^\/+/, "");
+  const raw = (assetPath ?? "").trim();
+  const clean = raw.replace(/^\/+/, "");
   if (!clean) return "";
   if (/^https?:\/\//i.test(clean)) return clean;
+  // Aset statis lokal di public/images/* atau public/brand/*
+  if (
+    raw.startsWith("/images/") ||
+    raw.startsWith("/brand/") ||
+    clean.startsWith("images/") ||
+    clean.startsWith("brand/")
+  ) {
+    return `/${clean}`;
+  }
   if (!env.supabaseUrl) return `/${clean}`;
   return `${env.supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/site-assets/${clean}`;
+}
+
+function isClientLogoAssetPresent(logoUrl: string): boolean {
+  if (!logoUrl) return false;
+  if (/^https?:\/\//i.test(logoUrl)) return true;
+  if (logoUrl.startsWith("/")) {
+    const abs = path.join(process.cwd(), "public", logoUrl.replace(/^\/+/, ""));
+    return fs.existsSync(abs);
+  }
+  return false;
 }
 
 export function isAnnouncementActiveNow(
@@ -106,15 +116,6 @@ type RawLogoRow = {
   sort_order: number | null;
   is_demo: boolean | null;
 };
-type RawTestiRow = {
-  id: string;
-  locale: string;
-  quote: string;
-  author_name: string;
-  author_role: string | null;
-  company: string | null;
-  sort_order: number | null;
-};
 
 async function fetchPublicSiteContentUncached(
   locale: AppLocale
@@ -123,7 +124,7 @@ async function fetchPublicSiteContentUncached(
 
   try {
     const supabase = createPublicClient();
-    const [blocksRes, faqsRes, logosRes, testiRes] = await Promise.all([
+    const [blocksRes, faqsRes, logosRes] = await Promise.all([
       supabase
         .from("site_content_blocks" as never)
         .select("key, locale, value")
@@ -140,14 +141,6 @@ async function fetchPublicSiteContentUncached(
         .select("id, name, logo_path, url, sort_order, is_demo")
         .eq("is_active", true)
         .is("archived_at", null)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("testimonials" as never)
-        .select("id, locale, quote, author_name, author_role, company, sort_order")
-        .eq("is_active", true)
-        .eq("consent_confirmed", true)
-        .is("archived_at", null)
-        .in("locale", locale === "en" ? ["en", "id"] : ["id"])
         .order("sort_order", { ascending: true }),
     ]);
 
@@ -192,43 +185,28 @@ async function fetchPublicSiteContentUncached(
 
     const logoRows = (logosRes.data ?? []) as unknown as RawLogoRow[];
     const clientLogos: PublicClientLogo[] = filterDemoRows(
-      logoRows.map((l) => {
-        const cleanPath = String(l.logo_path ?? "").trim();
-        return {
-          id: String(l.id),
-          name: String(l.name),
-          logoPath: cleanPath,
-          logoUrl: cleanPath ? buildSiteAssetUrl(cleanPath) : "",
-          url: l.url ? String(l.url) : null,
-          sortOrder: Number(l.sort_order ?? 0),
-          isDemo: Boolean(l.is_demo),
-        };
-      })
+      logoRows
+        .map((l) => {
+          const cleanPath = String(l.logo_path ?? "").trim();
+          const logoUrl = cleanPath ? buildSiteAssetUrl(cleanPath) : "";
+          return {
+            id: String(l.id),
+            name: String(l.name),
+            logoPath: cleanPath,
+            logoUrl,
+            url: l.url ? String(l.url) : null,
+            sortOrder: Number(l.sort_order ?? 0),
+            isDemo: Boolean(l.is_demo),
+          };
+        })
+        .filter((l) => isClientLogoAssetPresent(l.logoUrl))
     );
-
-    const rawTesti = (testiRes.data ?? []) as unknown as RawTestiRow[];
-    const exactTesti = rawTesti.filter((t) => t.locale === locale);
-    const chosenTesti =
-      exactTesti.length > 0
-        ? exactTesti
-        : rawTesti.filter((t) => t.locale === "id");
-
-    const testimonials: PublicTestimonial[] = chosenTesti.map((t) => ({
-      id: String(t.id),
-      locale: t.locale as AppLocale,
-      quote: String(t.quote),
-      authorName: String(t.author_name),
-      authorRole: String(t.author_role ?? ""),
-      company: String(t.company ?? ""),
-      sortOrder: Number(t.sort_order ?? 0),
-    }));
 
     return {
       homeHero,
       announcementBar,
       faqsByGroup,
       clientLogos,
-      testimonials,
     };
   } catch {
     return EMPTY_CONTENT;

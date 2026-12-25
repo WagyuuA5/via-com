@@ -12,7 +12,7 @@ export default async function AdminKontenPage() {
     <div className="space-y-6">
       <PageHeader
         title="Konten Situs"
-        description="Atur banner pengumuman, hero beranda, FAQ, logo klien, testimoni, dan produk unggulan tanpa mengubah kode."
+        description="Atur banner pengumuman, hero beranda, FAQ, logo mitra/klien, dan produk unggulan tanpa mengubah kode."
         breadcrumbs={[
           { label: "Dashboard", href: adminPath("/") },
           { label: "Konten Situs" },

@@ -199,9 +199,9 @@ export default async function ServisPage() {
             </div>
             <p className="text-xs text-muted-foreground pt-1">
               {locale === "en" ? "Drop-off" : "Antar sendiri"}:{" "}
-              {SITE_CONFIG.serviceConfig.dropoffAddress} (
+              {settings.officeAddress} (
               {formatOperatingHours(
-                SITE_CONFIG.serviceConfig.dropoffHoursSchedule,
+                settings.operatingHoursSchedule,
                 locale
               )}
               )

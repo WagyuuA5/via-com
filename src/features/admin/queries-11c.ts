@@ -24,18 +24,6 @@ export type AdminClientLogoRow = {
   isActive: boolean;
 };
 
-export type AdminTestimonialRow = {
-  id: string;
-  locale: ContentLocale;
-  quote: string;
-  authorName: string;
-  authorRole: string;
-  company: string;
-  sortOrder: number;
-  isActive: boolean;
-  consentConfirmed: boolean;
-};
-
 export type AdminFeaturedProductRow = {
   id: string;
   name: string;
@@ -51,7 +39,6 @@ export type AdminSiteContentData = {
   banner: Record<ContentLocale, AnnouncementBarBlock | null>;
   faqs: AdminFaqRow[];
   clientLogos: AdminClientLogoRow[];
-  testimonials: AdminTestimonialRow[];
   products: AdminFeaturedProductRow[];
 };
 
@@ -73,17 +60,6 @@ type RawLogoRow = {
   sort_order: number | null;
   is_active: boolean | null;
 };
-type RawTestiRow = {
-  id: string;
-  locale: string;
-  quote: string;
-  author_name: string;
-  author_role: string | null;
-  company: string | null;
-  sort_order: number | null;
-  is_active: boolean | null;
-  consent_confirmed: boolean | null;
-};
 type RawProdRow = {
   id: string;
   name: string;
@@ -97,7 +73,7 @@ type RawProdRow = {
 export async function getAdminSiteContentData(): Promise<AdminSiteContentData> {
   const supabase = await createClient();
 
-  const [blocksRes, faqsRes, logosRes, testiRes, prodRes] = await Promise.all([
+  const [blocksRes, faqsRes, logosRes, prodRes] = await Promise.all([
     supabase.from("site_content_blocks" as never).select("key, locale, value"),
     supabase
       .from("faqs" as never)
@@ -108,13 +84,6 @@ export async function getAdminSiteContentData(): Promise<AdminSiteContentData> {
     supabase
       .from("client_logos" as never)
       .select("id, name, logo_path, url, sort_order, is_active")
-      .is("archived_at", null)
-      .order("sort_order", { ascending: true }),
-    supabase
-      .from("testimonials" as never)
-      .select(
-        "id, locale, quote, author_name, author_role, company, sort_order, is_active, consent_confirmed"
-      )
       .is("archived_at", null)
       .order("sort_order", { ascending: true }),
     supabase
@@ -134,7 +103,6 @@ export async function getAdminSiteContentData(): Promise<AdminSiteContentData> {
 
   const faqRows = (faqsRes.data ?? []) as unknown as RawFaqRow[];
   const logoRows = (logosRes.data ?? []) as unknown as RawLogoRow[];
-  const testiRows = (testiRes.data ?? []) as unknown as RawTestiRow[];
   const prodRows = (prodRes.data ?? []) as unknown as RawProdRow[];
 
   return {
@@ -162,17 +130,6 @@ export async function getAdminSiteContentData(): Promise<AdminSiteContentData> {
       url: r.url ? String(r.url) : null,
       sortOrder: Number(r.sort_order ?? 0),
       isActive: Boolean(r.is_active),
-    })),
-    testimonials: testiRows.map((r) => ({
-      id: String(r.id),
-      locale: r.locale as ContentLocale,
-      quote: String(r.quote),
-      authorName: String(r.author_name),
-      authorRole: String(r.author_role ?? ""),
-      company: String(r.company ?? ""),
-      sortOrder: Number(r.sort_order ?? 0),
-      isActive: Boolean(r.is_active),
-      consentConfirmed: Boolean(r.consent_confirmed),
     })),
     products: prodRows.map((r) => ({
       id: String(r.id),

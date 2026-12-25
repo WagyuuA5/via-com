@@ -190,6 +190,20 @@ export async function handleMiddleware(
     return NextResponse.redirect(new URL(target, request.url));
   }
 
+  // Halaman /klien dihapus (Fase 20) — alihkan permanen ke beranda sesuai locale
+  if (pathname === "/klien" || pathname === "/id/klien") {
+    return applyHeaders(
+      NextResponse.redirect(new URL("/", request.url), 308),
+      publicHeaders
+    );
+  }
+  if (pathname === "/en/klien") {
+    return applyHeaders(
+      NextResponse.redirect(new URL("/en", request.url), 308),
+      publicHeaders
+    );
+  }
+
   if (isNonLocalizedPath(pathname)) {
     const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
     const res = await runSession(request, undefined, {

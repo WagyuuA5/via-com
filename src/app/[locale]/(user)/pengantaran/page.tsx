@@ -227,7 +227,7 @@ export default async function PengantaranPage() {
           <CardContent className="space-y-3 text-sm">
             <p className="font-semibold text-foreground">
               {formatOperatingHours(
-                SITE_CONFIG.deliveryOperatingHoursSchedule,
+                settings.operatingHoursSchedule,
                 locale
               )}
             </p>

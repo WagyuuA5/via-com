@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { CheckCircle2, Compass, Laptop, ShieldCheck, Target, Truck, Wrench } from "lucide-react";
-import { Marquee } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TestimonialsCarousel } from "@/features/home/components/testimonials-carousel";
-import { listApprovedReviews } from "@/features/reviews/queries";
 import { buildPageAlternates } from "@/features/seo/alternates";
 import type { AppLocale } from "@/lib/constants";
 import { Link } from "@/lib/i18n/navigation";
-import { getPublicSiteContent } from "@/lib/site-content";
 import { getPublicSiteSettings } from "@/lib/public-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,11 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function TentangPage() {
   const locale = (await getLocale()) as AppLocale;
   const isEn = locale === "en";
-  const [settings, content, approvedReviews] = await Promise.all([
-    getPublicSiteSettings(),
-    getPublicSiteContent(locale),
-    listApprovedReviews({ limit: 12 }),
-  ]);
+  const settings = await getPublicSiteSettings();
 
   return (
     <div className="pb-16">
@@ -80,7 +72,7 @@ export default async function TentangPage() {
 
       <div className="vcom-container mt-12 space-y-14">
         {/* Visi & Misi (draf netral, tanpa klaim angka/tahun/sertifikat palsu) */}
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section id="visi-misi" className="scroll-mt-24 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Card className="vcom-elev-2 border-primary/20">
             <CardHeader className="space-y-2">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -182,49 +174,6 @@ export default async function TentangPage() {
             </Card>
           ))}
         </section>
-
-        {/* Bagian Klien (tersembunyi bila belum ada data aktif di admin) */}
-        {content.clientLogos.length > 0 ? (
-          <section id="klien" className="scroll-mt-24 space-y-6">
-            <div className="space-y-2">
-              <p className="vcom-eyebrow">{isEn ? "Our Clients" : "Klien Kami"}</p>
-              <h2 className="vcom-h2 font-extrabold">
-                {isEn ? "Organizations We Support" : "Dipercaya oleh Klien"}
-              </h2>
-              <span className="vcom-section-bar" aria-hidden="true" />
-            </div>
-            <Marquee
-              ariaLabel={
-                isEn ? "Via Computama client list" : "Daftar klien Via Computama"
-              }
-              items={content.clientLogos.map((l) => ({
-                id: l.id,
-                name: l.name,
-                logoUrl: l.logoUrl,
-                url: l.url,
-              }))}
-            />
-          </section>
-        ) : null}
-
-        {/* Bagian Testimoni (sumber: tabel reviews yang disetujui) */}
-        {approvedReviews.length > 0 ? (
-          <section id="testimoni" className="scroll-mt-24 space-y-6">
-            <div className="space-y-2">
-              <p className="text-xs font-bold tracking-wider text-[#0A3D91] uppercase">
-                {isEn ? "Testimonials" : "Testimoni"}
-              </p>
-              <h2 className="vcom-h2 font-extrabold">
-                {isEn ? "Client Feedback" : "Testimoni Klien"}
-              </h2>
-              <span
-                className="block h-1 w-[50px] rounded-full bg-[#0A3D91]"
-                aria-hidden="true"
-              />
-            </div>
-            <TestimonialsCarousel items={approvedReviews} isEn={isEn} />
-          </section>
-        ) : null}
       </div>
     </div>
   );

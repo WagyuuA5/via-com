@@ -114,15 +114,12 @@ BEGIN
   SELECT id INTO v_logo_active_id FROM public.admin_upsert_client_logo(NULL, 'PT Uji Aktif', 'logos/aktif.png', 'https://v-com.id', 1, true);
   SELECT id INTO v_logo_inactive_id FROM public.admin_upsert_client_logo(NULL, 'PT Uji Nonaktif', 'logos/nonaktif.png', NULL, 2, false);
 
-  -- 7) Testimoni: wajib consent_confirmed=true agar bisa aktif
+  -- 7) Testimoni dicabut (Fase 20 / Migration 0047): admin_upsert_testimonial ditolak 42501
   BEGIN
-    PERFORM public.admin_upsert_testimonial(NULL, 'id', 'Pelayanan sangat cepat dan profesional untuk perusahaan kami.', 'Budi Uji', 'IT Manager', 'PT Uji', 1, true, false);
-  EXCEPTION WHEN raise_exception THEN
+    PERFORM public.admin_upsert_testimonial(NULL, 'id', 'Pelayanan sangat cepat dan profesional untuk perusahaan kami.', 'Budi Uji', 'IT Manager', 'PT Uji', 1, true, true);
+  EXCEPTION WHEN insufficient_privilege THEN
     c_testi_consent_required := true;
   END;
-
-  SELECT id INTO v_testi_active_id FROM public.admin_upsert_testimonial(NULL, 'id', 'Pelayanan sangat cepat dan profesional untuk perusahaan kami.', 'Budi Aktif', 'IT Manager', 'PT Uji', 1, true, true);
-  SELECT id INTO v_testi_draft_id FROM public.admin_upsert_testimonial(NULL, 'id', 'Draft testimoni belum dipublikasikan ke pelanggan.', 'Sari Draft', 'Procurement', 'PT Draft', 2, false, false);
 
   -- 8) Produk unggulan
   IF v_prod_id IS NOT NULL THEN
@@ -130,7 +127,7 @@ BEGIN
     c_featured_product_works := true;
   END IF;
 
-  -- 9) Cek RLS sebagai anon: hanya baris aktif & banner dalam jendela waktu
+  -- 9) Cek RLS sebagai anon: hanya baris aktif & banner dalam jendela waktu; testimonials ditolak 42501
   RESET ROLE;
   PERFORM set_config('request.jwt.claims', '{}', true);
   SET LOCAL ROLE anon;
@@ -144,24 +141,31 @@ BEGIN
   SELECT count(*) INTO v_cnt FROM public.client_logos WHERE id IN (v_logo_active_id, v_logo_inactive_id);
   c_logo_anon_active_only := (v_cnt = 1);
 
-  SELECT count(*) INTO v_cnt FROM public.testimonials WHERE id IN (v_testi_active_id, v_testi_draft_id);
-  c_testi_anon_active_only := (v_cnt = 1);
+  BEGIN
+    SELECT count(*) INTO v_cnt FROM public.testimonials;
+  EXCEPTION WHEN insufficient_privilege THEN
+    c_testi_anon_active_only := true;
+  END;
 
-  -- 10) Hapus item sebagai admin AAL2 & cek audit log
+  -- 10) Hapus item sebagai admin AAL2 & cek audit log (admin_archive_testimonial juga ditolak 42501)
   RESET ROLE;
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'authenticated', 'aal', 'aal2')::text, true);
   SET LOCAL ROLE authenticated;
 
   c_faq_delete_works := public.admin_archive_faq(v_faq_inactive_id);
   c_logo_delete_works := public.admin_archive_client_logo(v_logo_inactive_id);
-  c_testi_delete_works := public.admin_archive_testimonial(v_testi_draft_id);
+  BEGIN
+    PERFORM public.admin_archive_testimonial(gen_random_uuid());
+  EXCEPTION WHEN insufficient_privilege THEN
+    c_testi_delete_works := true;
+  END;
 
   RESET ROLE;
   SELECT count(*) INTO v_audit_cnt
   FROM public.admin_audit_logs
   WHERE actor_id = v_admin
-    AND entity_type IN ('app_settings', 'site_content_blocks', 'faqs', 'client_logos', 'testimonials', 'products');
-  c_audit_log_recorded := (v_audit_cnt >= 6);
+    AND entity_type IN ('app_settings', 'site_content_blocks', 'faqs', 'client_logos', 'products');
+  c_audit_log_recorded := (v_audit_cnt >= 5);
 
   RAISE NOTICE '16_site_content: wa_non_admin_blocked=%, wa_invalid_rejected=%, wa_admin_saved=%, block_whitelist=%, hero_saved=%, banner_window_rls=%, faq_anon_active=%, faq_delete=%, logo_anon_active=%, logo_delete=%, testi_consent=%, testi_anon_active=%, testi_delete=%, featured_prod=%, mfa_aal1_blocked=%, audit_log=%',
     c_wa_non_admin_blocked, c_wa_invalid_rejected, c_wa_admin_saved, c_block_whitelist_enforced,

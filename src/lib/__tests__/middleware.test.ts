@@ -210,4 +210,22 @@ describe("Middleware two-host matrix (10D-F.2, tanpa server)", () => {
     );
     expect(pubRes.status).not.toBe(404);
   });
+
+  it("18. '/klien' dan '/en/klien' di host publik dialihkan permanen (308) ke beranda", async () => {
+    const idRes = await handleMiddleware(
+      makeReq("https://v-com.id/klien", "v-com.id"),
+      HOST_MODE_ENV,
+      { runUpdateSession: noopSession }
+    );
+    expect(idRes.status).toBe(308);
+    expect(idRes.headers.get("location")).toBe("https://v-com.id/");
+
+    const enRes = await handleMiddleware(
+      makeReq("https://v-com.id/en/klien", "v-com.id"),
+      HOST_MODE_ENV,
+      { runUpdateSession: noopSession }
+    );
+    expect(enRes.status).toBe(308);
+    expect(enRes.headers.get("location")).toBe("https://v-com.id/en");
+  });
 });

@@ -7,12 +7,12 @@
 
 | Kelompok | Jumlah Berkas Rute |
 |---|---|
-| Publik (ID & EN + dev util) | 22 |
+| Publik (ID & EN + dev util) | 20 |
 | Akun (Login Diperlukan, ID & EN) | 16 |
 | Auth (Pelanggan & Host Admin) | 7 |
-| Admin (Host Admin & Mode Jalur) | 34 |
+| Admin (Host Admin & Mode Jalur) | 33 |
 | API | 3 |
-| **Total** | **82** |
+| **Total** | **79** |
 
 ---
 
@@ -29,7 +29,6 @@
 | `/kebijakan-privasi | /en/kebijakan-privasi` | http://localhost:3000/kebijakan-privasi (ID) / http://localhost:3000/en/kebijakan-privasi (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/kebijakan-privasi/page.tsx` |
 | `/kebijakan-retur-garansi | /en/kebijakan-retur-garansi` | http://localhost:3000/kebijakan-retur-garansi (ID) / http://localhost:3000/en/kebijakan-retur-garansi (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/kebijakan-retur-garansi/page.tsx` |
 | `/keranjang | /en/keranjang` | http://localhost:3000/keranjang (ID) / http://localhost:3000/en/keranjang (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Keranjang Belanja | `src/app/[locale]/(user)/keranjang/page.tsx` |
-| `/klien | /en/klien` | http://localhost:3000/klien (ID) / http://localhost:3000/en/klien (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Publik | `src/app/[locale]/(user)/klien/page.tsx` |
 | `/kontak | /en/kontak` | http://localhost:3000/kontak (ID) / http://localhost:3000/en/kontak (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Formulir Kontak | `src/app/[locale]/(user)/kontak/page.tsx` |
 | `/ | /en` | http://localhost:3000/ (ID) / http://localhost:3000/en (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Beranda | `src/app/[locale]/(user)/page.tsx` |
 | `/penawaran | /en/penawaran` | http://localhost:3000/penawaran (ID) / http://localhost:3000/en/penawaran (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Penawaran Sewa Korporat (RFQ) | `src/app/[locale]/(user)/penawaran/page.tsx` |
@@ -40,7 +39,6 @@
 | `/syarat-ketentuan | /en/syarat-ketentuan` | http://localhost:3000/syarat-ketentuan (ID) / http://localhost:3000/en/syarat-ketentuan (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/syarat-ketentuan/page.tsx` |
 | `/syarat-sewa | /en/syarat-sewa` | http://localhost:3000/syarat-sewa (ID) / http://localhost:3000/en/syarat-sewa (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Halaman Legal | `src/app/[locale]/(user)/syarat-sewa/page.tsx` |
 | `/tentang | /en/tentang` | http://localhost:3000/tentang (ID) / http://localhost:3000/en/tentang (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Tentang Perusahaan | `src/app/[locale]/(user)/tentang/page.tsx` |
-| `/ulasan | /en/ulasan` | http://localhost:3000/ulasan (ID) / http://localhost:3000/en/ulasan (EN) | 404 (rute publik diblokir di host admin) | anon / user | 404 bila slug tidak ditemukan atau di host admin | Publik | `src/app/[locale]/(user)/ulasan/page.tsx` |
 | `/dev/ui` | http://localhost:3000/dev/ui | 404 (diblokir di host admin) | anon (khusus NODE_ENV=development) | 404 pada mode produksi | Utilitas Dev (Hanya Development) | `src/app/dev/ui/page.tsx` |
 
 ---
@@ -121,7 +119,6 @@
 | `/admin/servis/[id]/tanda-terima` | http://localhost:3000/admin/servis/contoh-id/tanda-terima (mode jalur; 404 pada mode host) | http://admin.localhost:3000/servis/contoh-id/tanda-terima | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Tiket Servis & Tanda Terima | `src/app/(admin)/admin/servis/[id]/tanda-terima/page.tsx` |
 | `/admin/servis` | http://localhost:3000/admin/servis (mode jalur; 404 pada mode host) | http://admin.localhost:3000/servis | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Tiket Servis & Tanda Terima | `src/app/(admin)/admin/servis/page.tsx` |
 | `/admin/sistem/berkas` | http://localhost:3000/admin/sistem/berkas (mode jalur; 404 pada mode host) | http://admin.localhost:3000/sistem/berkas | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — Sistem & Berkas Yatim | `src/app/(admin)/admin/sistem/berkas/page.tsx` |
-| `/admin/ulasan` | http://localhost:3000/admin/ulasan (mode jalur; 404 pada mode host) | http://admin.localhost:3000/ulasan | admin (MFA aal2 bila aktif) | Mode host: 404 di host publik, redirect /login di host admin; Mode jalur: redirect /login | Admin — ulasan | `src/app/(admin)/admin/ulasan/page.tsx` |
 
 ---
 

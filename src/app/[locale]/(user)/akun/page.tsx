@@ -8,7 +8,6 @@ import {
   MapPin,
   Package,
   ShieldCheck,
-  Star,
   UserCog,
   Wrench,
 } from "lucide-react";
@@ -151,12 +150,6 @@ export default async function AccountPage() {
           <Link href="/akun/privasi">
             <Lock className="h-4 w-4" aria-hidden="true" />
             <span>Privasi & Data</span>
-          </Link>
-        </Button>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/ulasan#tulis-ulasan">
-            <Star className="h-4 w-4 text-[#FFB000]" aria-hidden="true" />
-            <span>Tulis Ulasan</span>
           </Link>
         </Button>
       </div>

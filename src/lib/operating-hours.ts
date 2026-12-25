@@ -21,15 +21,15 @@ export const DEFAULT_OPERATING_HOURS: OperatingHoursSchedule = {
 };
 
 export const DEFAULT_DELIVERY_OPERATING_HOURS: OperatingHoursSchedule = {
-  days: [1, 2, 3, 4, 5, 6],
-  open: "09:00",
-  close: "18:00",
+  days: [1, 2, 3, 4, 5],
+  open: "08:30",
+  close: "17:30",
   timezone: "Asia/Jakarta",
 };
 
 export const DEFAULT_DROPOFF_OPERATING_HOURS: OperatingHoursSchedule = {
-  days: [1, 2, 3, 4, 5, 6],
-  open: "09:00",
+  days: [1, 2, 3, 4, 5],
+  open: "08:30",
   close: "17:30",
   timezone: "Asia/Jakarta",
 };

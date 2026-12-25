@@ -62,7 +62,11 @@ export const faqFormSchema = z.object({
 export const clientLogoFormSchema = z.object({
   id: z.string().uuid().nullable().optional(),
   name: z.string().trim().min(2, "Nama klien minimal 2 karakter").max(100),
-  logoPath: z.string().trim().max(300).optional().default(""),
+  logoPath: z
+    .string()
+    .trim()
+    .min(1, "Gambar logo klien wajib diunggah atau diisi")
+    .max(300),
   url: z
     .string()
     .trim()
@@ -76,24 +80,6 @@ export const clientLogoFormSchema = z.object({
   sortOrder: z.number().int().min(0).max(999).default(0),
   isActive: z.boolean().default(true),
 });
-
-export const testimonialFormSchema = z
-  .object({
-    id: z.string().uuid().nullable().optional(),
-    locale: z.enum(CONTENT_LOCALES),
-    quote: z.string().trim().min(10, "Kutipan minimal 10 karakter").max(600),
-    authorName: z.string().trim().min(2, "Nama pemberi testimoni wajib diisi").max(100),
-    authorRole: z.string().trim().max(100).optional().default(""),
-    company: z.string().trim().max(120).optional().default(""),
-    sortOrder: z.number().int().min(0).max(999).default(0),
-    isActive: z.boolean().default(false),
-    consentConfirmed: z.boolean().default(false),
-  })
-  .refine((d) => !d.isActive || d.consentConfirmed === true, {
-    message:
-      "Persetujuan publikasi (consent_confirmed) wajib dicentang agar testimoni bisa diaktifkan.",
-    path: ["consentConfirmed"],
-  });
 
 export const productFeaturedSchema = z.object({
   productId: z.string().uuid(),

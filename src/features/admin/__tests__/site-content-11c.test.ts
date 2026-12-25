@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isAnnouncementActiveNow } from "@/lib/site-content";
+import { buildSiteAssetUrl, isAnnouncementActiveNow } from "@/lib/site-content";
 import {
   announcementBarSchema,
   clientLogoFormSchema,
   faqFormSchema,
   homeHeroSchema,
   sanitizePlainContentText,
-  testimonialFormSchema,
   validateSiteAssetFile,
 } from "../schemas-11c";
 
@@ -67,26 +66,26 @@ describe("Site Content CMS schemas & sanitization (Fase 11C)", () => {
     ).toBe(false);
   });
 
-  it("requires consent_confirmed=true before activating a testimonial", () => {
+  it("requires non-empty logoPath for client logos and resolves local /images/* vs Storage URLs", () => {
     expect(
-      testimonialFormSchema.safeParse({
-        locale: "id",
-        quote: "Pelayanan pengantaran dan kualitas unit sangat baik.",
-        authorName: "Budi Santoso",
-        isActive: true,
-        consentConfirmed: false,
+      clientLogoFormSchema.safeParse({
+        name: "PT Surge",
+        logoPath: "",
       }).success
     ).toBe(false);
 
     expect(
-      testimonialFormSchema.safeParse({
-        locale: "id",
-        quote: "Pelayanan pengantaran dan kualitas unit sangat baik.",
-        authorName: "Budi Santoso",
-        isActive: true,
-        consentConfirmed: true,
+      clientLogoFormSchema.safeParse({
+        name: "PT Surge",
+        logoPath: "/images/logo-surge.png",
       }).success
     ).toBe(true);
+
+    expect(buildSiteAssetUrl("/images/logo-surge.png")).toBe("/images/logo-surge.png");
+    expect(buildSiteAssetUrl("/images/logo-persada.png")).toBe("/images/logo-persada.png");
+    expect(buildSiteAssetUrl("https://cdn.example.com/logo.webp")).toBe(
+      "https://cdn.example.com/logo.webp"
+    );
   });
 
   it("rejects SVG and oversized files on site-assets upload", () => {
