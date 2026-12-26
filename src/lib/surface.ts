@@ -276,6 +276,7 @@ export function isPublicAdminPathAttempt(rawPathname: string): boolean {
  */
 export const ADMIN_HOST_ROUTES = [
   "blog",
+  "daftar",
   "email",
   "garansi",
   "kategori",
@@ -313,6 +314,7 @@ export function sanitizeAdminNextPath(
 }
 
 export const ADMIN_AUTH_PATHS = new Set<string>([
+  "/daftar",
   "/login",
   "/lupa-password",
   "/reset-password",
@@ -334,6 +336,7 @@ const EXACT_ADMIN_ROUTES = new Set<string>([
   "/",
   "/blog",
   "/blog/baru",
+  "/daftar",
   "/email",
   "/garansi",
   "/kategori",

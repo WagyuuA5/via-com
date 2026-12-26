@@ -62,7 +62,8 @@ export async function requireAdmin(options?: {
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
 
-  const mfaRequired = mfaSetting?.value === true;
+  const mfaRequired =
+    mfaSetting?.value === true || getAdminMode() === "host";
   const currentAal =
     aalData?.currentLevel === "aal2" ? ("aal2" as const) : ("aal1" as const);
 

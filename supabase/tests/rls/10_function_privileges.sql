@@ -21,7 +21,7 @@ BEGIN
   WHERE n.nspname = 'public'
     AND has_function_privilege('public', p.oid, 'EXECUTE');
 
-  -- 2. Hanya fungsi publik terancang (check_warranty_by_serial(text,text), submit_contact_message) yang boleh oleh anon
+  -- 2. Hanya fungsi publik terancang (check_warranty_by_serial(text,text), submit_contact_message, peek_admin_invitation) yang boleh oleh anon
   SELECT COALESCE(array_agg(p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' ORDER BY p.proname), ARRAY[]::text[])
   INTO v_anon_leaks
   FROM pg_proc p
@@ -31,6 +31,7 @@ BEGIN
     AND NOT (
       (p.proname = 'check_warranty_by_serial' AND pg_get_function_identity_arguments(p.oid) = 'p_serial text, p_client_hash text')
       OR p.proname = 'submit_contact_message'
+      OR (p.proname = 'peek_admin_invitation' AND pg_get_function_identity_arguments(p.oid) = 'p_token text, p_client_hash text')
     );
 
   -- 3. Tidak ada trigger function yang boleh dieksekusi oleh anon atau authenticated

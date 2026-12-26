@@ -9,10 +9,10 @@
 |---|---|
 | Publik (ID & EN + dev util) | 20 |
 | Akun (Login Diperlukan, ID & EN) | 16 |
-| Auth (Pelanggan & Host Admin) | 7 |
+| Auth (Pelanggan & Host Admin) | 8 |
 | Admin (Host Admin & Mode Jalur) | 33 |
 | API | 3 |
-| **Total** | **79** |
+| **Total** | **80** |
 
 ---
 
@@ -70,6 +70,7 @@
 
 | Rute | URL Contoh (`localhost:3000`) | URL Contoh (`admin.localhost:3000`) | Hak Akses | Jika Tidak Berhak | Modul Terkait | Berkas |
 |---|---|---|---|---|---|---|
+| `/admin-auth/daftar (rewrite host admin: /daftar)` | 404 (diblokir di semua mode pada localhost:3000/admin-auth/daftar) | http://admin.localhost:3000/daftar | anon (hanya host admin) | 404 di host publik; sesi non-admin ditolak & signOut | Autentikasi Admin (V-com Admin) | `src/app/(admin-auth)/admin-auth/daftar/page.tsx` |
 | `/admin-auth/login (rewrite host admin: /login)` | 404 (diblokir di semua mode pada localhost:3000/admin-auth/login) | http://admin.localhost:3000/login | anon (hanya host admin) | 404 di host publik; sesi non-admin ditolak & signOut | Autentikasi Admin (V-com Admin) | `src/app/(admin-auth)/admin-auth/login/page.tsx` |
 | `/admin-auth/lupa-password (rewrite host admin: /lupa-password)` | 404 (diblokir di semua mode pada localhost:3000/admin-auth/lupa-password) | http://admin.localhost:3000/lupa-password | anon (hanya host admin) | 404 di host publik; sesi non-admin ditolak & signOut | Autentikasi Admin (V-com Admin) | `src/app/(admin-auth)/admin-auth/lupa-password/page.tsx` |
 | `/admin-auth/reset-password (rewrite host admin: /reset-password)` | 404 (diblokir di semua mode pada localhost:3000/admin-auth/reset-password) | http://admin.localhost:3000/reset-password | anon (hanya host admin) | 404 di host publik; sesi non-admin ditolak & signOut | Autentikasi Admin (V-com Admin) | `src/app/(admin-auth)/admin-auth/reset-password/page.tsx` |

@@ -112,10 +112,28 @@ export async function handleMiddleware(
       );
     }
 
+    // Halaman daftar admin (/daftar) WAJIB membawa parameter token 64-hex; tanpa format token valid -> 404
+    if (pathname === "/daftar") {
+      const rawToken = request.nextUrl.searchParams.get("token")?.trim() ?? "";
+      if (!/^[0-9a-f]{64}$/i.test(rawToken)) {
+        return applyHeaders(
+          new NextResponse("Not Found", {
+            status: 404,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "no-store",
+            },
+          }),
+          adminHeaders
+        );
+      }
+    }
+
     // Rewrite internal:
-    // - /login, /lupa-password, /reset-password -> /admin-auth/* (tanpa AdminLayout requireAdmin)
+    // - /daftar, /login, /lupa-password, /reset-password -> /admin-auth/* (tanpa AdminLayout requireAdmin)
     // - "/" -> "/admin", "/x" -> "/admin/x" (URL browser tetap bersih)
     const isAuthRoute =
+      pathname === "/daftar" ||
       pathname === "/login" ||
       pathname === "/lupa-password" ||
       pathname === "/reset-password";
@@ -145,8 +163,15 @@ export async function handleMiddleware(
   // =========================================================================
   const publicHeaders = buildSecurityHeaders("public", pathname, isProd);
 
-  // Blokir akses langsung /admin-auth/* di host publik pada SEMUA mode
-  if (pathname === "/admin-auth" || pathname.startsWith("/admin-auth/")) {
+  // Blokir akses langsung /admin-auth/* dan /daftar di host publik pada SEMUA mode
+  if (
+    pathname === "/admin-auth" ||
+    pathname.startsWith("/admin-auth/") ||
+    pathname === "/daftar" ||
+    pathname.startsWith("/daftar/") ||
+    pathname === "/id/daftar" ||
+    pathname === "/en/daftar"
+  ) {
     return applyHeaders(
       new NextResponse("Not Found", {
         status: 404,

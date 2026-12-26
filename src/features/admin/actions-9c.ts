@@ -5,6 +5,7 @@ import { revalidateAdminPath } from "./revalidate";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
+import { adminOrigin } from "@/lib/surface";
 import { createClient } from "@/lib/supabase/server";
 import { AdminAuthError, requireAdmin } from "./guard";
 import { buildCsvDocument } from "./csv";
@@ -456,6 +457,145 @@ export async function adminSetUserRoleAction(input: {
     revalidateAdminPath("/pengguna");
     revalidateAdminPath(`/pengguna/${input.userId}`);
     return { ok: true, data: { role: saved.role } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function adminCreateInvitationAction(
+  email: string,
+): Promise<
+  AdminActionResult<{
+    id: string;
+    email: string;
+    inviteUrl: string;
+    expiresAt: string;
+  }>
+> {
+  try {
+    const ctx = await requireAdmin({ mode: "throw" });
+    if (ctx.aal !== "aal2") {
+      return {
+        ok: false,
+        error:
+          "Pembuatan undangan admin wajib sesi yang sudah diverifikasi MFA (AAL2).",
+      };
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) {
+      return { ok: false, error: "Format email calon admin tidak valid." };
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc(
+      "admin_create_invitation" as never,
+      { p_email: cleanEmail } as never,
+    );
+    if (error) return fail(error);
+
+    const saved = data as unknown as {
+      id: string;
+      email: string;
+      token: string;
+      expires_at: string;
+    };
+
+    const inviteUrl = `${adminOrigin()}/daftar?token=${saved.token}`;
+    revalidateAdminPath("/pengguna");
+    return {
+      ok: true,
+      data: {
+        id: saved.id,
+        email: saved.email,
+        inviteUrl,
+        expiresAt: saved.expires_at,
+      },
+    };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function adminRevokeInvitationAction(
+  invitationId: string,
+): Promise<AdminActionResult<{ revoked: boolean }>> {
+  try {
+    const ctx = await requireAdmin({ mode: "throw" });
+    if (ctx.aal !== "aal2") {
+      return {
+        ok: false,
+        error:
+          "Pembatalan undangan admin wajib sesi yang sudah diverifikasi MFA (AAL2).",
+      };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("admin_revoke_invitation" as never, {
+      p_invitation_id: invitationId,
+    } as never);
+    if (error) return fail(error);
+
+    revalidateAdminPath("/pengguna");
+    return { ok: true, data: { revoked: true } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function adminGenerateMfaBackupCodesAction(): Promise<
+  AdminActionResult<{ codes: string[] }>
+> {
+  try {
+    const ctx = await requireAdmin({ mode: "throw" });
+    if (ctx.aal !== "aal2") {
+      return {
+        ok: false,
+        error: "Verifikasi MFA (AAL2) diperlukan untuk membuat kode cadangan.",
+      };
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc(
+      "admin_generate_mfa_backup_codes" as never,
+    );
+    if (error) return fail(error);
+
+    const payload = (data ?? {}) as { codes?: string[] };
+    revalidateAdminPath("/keamanan");
+    return { ok: true, data: { codes: payload.codes ?? [] } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function adminVerifyMfaBackupCodeAction(
+  code: string,
+): Promise<AdminActionResult<{ remaining: number }>> {
+  try {
+    await requireAdmin({ allowAal1ForMfaPage: true, mode: "throw" });
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc(
+      "admin_verify_mfa_backup_code" as never,
+      { p_code: code } as never,
+    );
+    if (error) return fail(error);
+
+    const payload = (data ?? {}) as {
+      ok?: boolean;
+      code?: string;
+      remaining?: number;
+    };
+    if (payload.ok !== true) {
+      const msg =
+        payload.code === "rate_limited"
+          ? "Terlalu banyak percobaan kode cadangan. Coba lagi dalam 15 menit."
+          : "Kode cadangan tidak cocok atau sudah pernah dipakai.";
+      return { ok: false, error: msg };
+    }
+
+    revalidateAdminPath("/keamanan");
+    return { ok: true, data: { remaining: Number(payload.remaining ?? 0) } };
   } catch (err) {
     return fail(err);
   }

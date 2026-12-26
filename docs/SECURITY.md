@@ -88,13 +88,14 @@ Lakukan langkah berikut di **Supabase Dashboard → Project `v-com-id` (`xxygmro
 ## Inventaris Fungsi `SECURITY DEFINER` & Penjelasan Advisors
 
 Dihasilkan otomatis dari `supabase/migrations/*.sql` oleh `node scripts/list-definer-functions.mjs --write`.
-Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon`, **68** khusus `authenticated`, **17** khusus `service_role`/internal).
+Total fungsi non-trigger `SECURITY DEFINER`: **94** (**3** dapat dipanggil `anon`, **73** khusus `authenticated`, **18** khusus `service_role`/internal).
 
 ### Penjelasan WARN Supabase Security Advisor
 
-- **`anon_security_definer_function_executable` (2 WARN — DISENGAJA & AMAN):**
+- **`anon_security_definer_function_executable` (3 WARN — DISENGAJA & AMAN):**
   1. `check_warranty_by_serial`: wajib `SECURITY DEFINER` agar pengunjung anonim dapat memeriksa status garansi berdasarkan nomor seri **tanpa** memiliki izin `SELECT` langsung ke tabel `warranties` (melindungi seluruh data seri & pemilik lain). Dilindungi `SET search_path = ''`, pembatasan laju (*rate-limit*) berbasis hash IP (`WARRANTY_HASH_SALT`), validasi panjang, serta respons seragam untuk mencegah enumerasi.
   2. `submit_contact_message`: wajib `SECURITY DEFINER` agar pengunjung anonim dapat mengirim pesan kontak **tanpa** izin baca/tulis bebas ke tabel `contact_messages`. Dilindungi `SET search_path = ''`, validasi panjang & email, serta pembatasan laju berbasis hash IP (ditambah Cloudflare Turnstile di lapisan aplikasi).
+  3. `peek_admin_invitation`: wajib `SECURITY DEFINER` agar halaman `/daftar?token=...` di host admin dapat memeriksa kecocokan SHA-256 dari token acak 256-bit (64 hex) dan menampilkan email undangan terkunci **tanpa** membuka izin `SELECT` langsung ke tabel `admin_invitations` dan tanpa memakai `service_role`. Dilindungi `SET search_path = ''`, entropi 256-bit, masa berlaku 24 jam, sekali pakai, dan pembatasan laju berbasis hash IP.
 - **`authenticated_security_definer_function_executable` (DISENGAJA & AMAN):**
   Seluruh RPC transaksi pelanggan (`create_order`, `submit_rfq`, `create_service_ticket`, dll.) dan seluruh RPC `admin_*` menggunakan `SECURITY DEFINER` dengan `SET search_path = ''` agar mutasi atomik (stok, nomor urut, log audit, antrean email) berjalan konsisten tanpa membuka hak `INSERT`/`UPDATE`/`DELETE` langsung pada tabel sensitif. Setiap fungsi memverifikasi `auth.uid()` (kepemilikan data) atau `public.is_admin()` (termasuk kewajiban MFA `aal2`).
 
@@ -111,10 +112,12 @@ Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon
 | `admin_cancel_order` | authenticated, service_role | Operasi admin: cancel order | search_path='', is_admin(), auth.uid() |
 | `admin_confirm_city_zone_fees` | authenticated, service_role | Operasi admin: confirm city zone fees | search_path='', is_admin() |
 | `admin_confirm_delivery` | authenticated, service_role | Operasi admin: confirm delivery | search_path='', is_admin(), auth.uid() |
+| `admin_create_invitation` | authenticated, service_role | Operasi admin: create invitation | search_path='', is_admin(), auth.uid(), aal2, rate-limit |
 | `admin_delete_category` | authenticated, service_role | Operasi admin: delete category | search_path='', is_admin() |
 | `admin_delete_product` | authenticated, service_role | Operasi admin: delete product | search_path='', is_admin() |
 | `admin_export_user_data` | authenticated, service_role | Operasi admin: export user data | search_path='', is_admin() |
 | `admin_extend_warranty` | authenticated, service_role | Operasi admin: extend warranty | search_path='', is_admin() |
+| `admin_generate_mfa_backup_codes` | authenticated, service_role | Operasi admin: generate mfa backup codes | search_path='', auth.uid(), aal2 |
 | `admin_handle_privacy_request` | authenticated, service_role | Operasi admin: handle privacy request | search_path='', is_admin(), auth.uid() |
 | `admin_list_orphan_files` | authenticated, service_role | Operasi admin: list orphan files | search_path='', is_admin() |
 | `admin_list_users` | authenticated, service_role | Operasi admin: list users | search_path='', is_admin() |
@@ -134,6 +137,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon
 | `admin_report_top_products` | authenticated, service_role | Operasi admin: report top products | search_path='', is_admin() |
 | `admin_resolve_shipping_appeal` | authenticated, service_role | Operasi admin: resolve shipping appeal | search_path='', is_admin(), auth.uid() |
 | `admin_retry_email` | authenticated, service_role | Operasi admin: retry email | search_path='', is_admin() |
+| `admin_revoke_invitation` | authenticated, service_role | Operasi admin: revoke invitation | search_path='', is_admin(), auth.uid(), aal2 |
 | `admin_set_category_name_en` | authenticated, service_role | Operasi admin: set category name en | search_path='', is_admin() |
 | `admin_set_message_status` | authenticated, service_role | Operasi admin: set message status | search_path='', is_admin() |
 | `admin_set_product_featured` | authenticated, service_role | Operasi admin: set product featured | search_path='', is_admin() |
@@ -152,11 +156,14 @@ Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon
 | `admin_upsert_product` | authenticated, service_role | Operasi admin: upsert product | search_path='', is_admin() |
 | `admin_upsert_site_content_block` | authenticated, service_role | Operasi admin: upsert site content block | search_path='', is_admin(), auth.uid() |
 | `admin_upsert_testimonial` | service_role | Operasi admin: upsert testimonial | search_path='', is_admin() |
+| `admin_verify_mfa_backup_code` | authenticated, service_role | Operasi admin: verify mfa backup code | search_path='', auth.uid(), rate-limit |
 | `admin_verify_payment` | authenticated, service_role | Operasi admin: verify payment | search_path='', is_admin(), auth.uid() |
+| `bootstrap_first_admin_invitation` | service_role | Bootstrap undangan admin pertama khusus SQL Editor pemilik (di-REVOKE dari seluruh klien) | search_path='', auth.uid() |
 | `cancel_order` | authenticated, service_role | Alur pesanan pelanggan (cancel order) | search_path='', auth.uid() |
 | `cancel_rfq` | authenticated, service_role | Alur penawaran sewa korporat RFQ (cancel rfq) | search_path='', auth.uid() |
 | `cancel_service_ticket` | authenticated, service_role | Alur tiket servis (cancel service ticket) | search_path='', auth.uid() |
 | `check_warranty_by_serial` | anon, authenticated, service_role | Cek garansi publik berdasarkan nomor seri + rate-limit hash IP | search_path='', rate-limit |
+| `claim_admin_invitation` | authenticated, service_role | Klaim peran admin sekali pakai setelah email terverifikasi + rate-limit + audit log | search_path='', auth.uid(), rate-limit |
 | `claim_email_batch` | service_role | Pengelolaan antrean email outbox (claim email batch) | search_path='' |
 | `cleanup_old_warranty_lookups` | service_role | Fungsi domain (cleanup old warranty lookups) | search_path='', rate-limit |
 | `create_order` | authenticated, service_role | Alur pesanan pelanggan (create order) | search_path='', auth.uid() |
@@ -178,6 +185,7 @@ Total fungsi non-trigger `SECURITY DEFINER`: **87** (**2** dapat dipanggil `anon
 | `log_admin_action` | service_role | Fungsi domain (log admin action) | search_path='', auth.uid() |
 | `mark_email_failed` | service_role | Pengelolaan antrean email outbox (mark email failed) | search_path='' |
 | `mark_email_sent` | service_role | Pengelolaan antrean email outbox (mark email sent) | search_path='' |
+| `peek_admin_invitation` | anon, authenticated, service_role | Verifikasi token undangan admin 256-bit (SHA-256) + rate-limit hash IP di host admin | search_path='', rate-limit |
 | `reconcile_sale_stock` | authenticated, service_role | Fungsi domain (reconcile sale stock) | search_path='', is_admin(), auth.uid() |
 | `respond_service_estimate` | authenticated, service_role | Fungsi domain (respond service estimate) | search_path='', auth.uid() |
 | `respond_to_quote` | authenticated, service_role | Fungsi domain (respond to quote) | search_path='', auth.uid() |

@@ -535,3 +535,35 @@ export async function getAdminReportsData(params: {
     },
   };
 }
+
+export type AdminInvitationRow = {
+  id: string;
+  email: string;
+  expires_at: string;
+  used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+};
+
+export async function listAdminInvitations(): Promise<AdminInvitationRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("admin_invitations" as never)
+    .select("id, email, expires_at, used_at, revoked_at, created_at")
+    .order("created_at", { ascending: false })
+    .limit(25);
+  if (error) return [];
+  return (data ?? []) as unknown as AdminInvitationRow[];
+}
+
+export async function countUnusedMfaBackupCodes(
+  userId: string,
+): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("admin_mfa_backup_codes" as never)
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("used_at", null);
+  return count ?? 0;
+}
