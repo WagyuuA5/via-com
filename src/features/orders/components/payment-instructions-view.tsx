@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Clock,
   FileUp,
-  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatRupiah } from "@/features/catalog/utils";
-import { env } from "@/lib/env";
+import { DeliveryPreferenceForm } from "@/features/delivery/components/delivery-preference-form";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import { uploadPaymentProofAction } from "../actions";
 import { manualTransferProvider } from "../payment/manual-transfer";
 import { validatePaymentProofFile } from "../schemas";
@@ -30,13 +30,29 @@ function formatRemaining(ms: number): string {
   return `${h}:${m}:${s}`;
 }
 
-export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
+export function PaymentInstructionsView({
+  order,
+  bankAccounts,
+}: {
+  order: OrderDetailData;
+  whatsappNumber?: string;
+  bankAccounts?: Array<{ bank: string; number: string; holder: string }>;
+}) {
   const t = useTranslations("orders");
-  const instructions = manualTransferProvider.getInstructions({
+  const baseInstructions = manualTransferProvider.getInstructions({
     total: order.total,
     paymentCode: order.paymentCode,
     expiresAt: order.expiresAt,
   });
+  const primaryBank = bankAccounts?.[0];
+  const instructions = primaryBank
+    ? {
+        ...baseInstructions,
+        bankName: primaryBank.bank,
+        accountNumber: primaryBank.number,
+        accountHolder: primaryBank.holder,
+      }
+    : baseInstructions;
 
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     order.expiresAt ? new Date(order.expiresAt).getTime() - Date.now() : 0
@@ -61,15 +77,9 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
   const canUpload =
     order.status === "pending" &&
     (order.paymentStatus === "unpaid" ||
-      order.paymentStatus === "proof_submitted") &&
+      order.paymentStatus === "proof_submitted" ||
+      order.paymentStatus === "failed") &&
     !isExpired;
-
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-        t("waOrderPrefill", { orderNumber: order.orderNumber })
-      )}`
-    : "/kontak";
 
   const handleUpload = (e: React.FormEvent) => {
     e.preventDefault();
@@ -233,12 +243,15 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
                 >
                   {isPending ? t("uploadingProofBtn") : t("uploadProofBtn")}
                 </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <a href={waHref} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("confirmWaBtn")}</span>
-                  </a>
-                </Button>
+                <WhatsAppContactButton
+                  variant="outline"
+                  size="lg"
+                  context={{ type: "order", orderNumber: order.orderNumber }}
+                  customMessage={t("waOrderPrefill", {
+                    orderNumber: order.orderNumber,
+                  })}
+                  label={t("confirmWaBtn")}
+                />
               </div>
             </form>
           ) : null}
@@ -252,6 +265,14 @@ export function PaymentInstructionsView({ order }: { order: OrderDetailData }) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Preferensi Jadwal Pengantaran */}
+      <DeliveryPreferenceForm
+        orderId={order.id}
+        orderStatus={order.status}
+        initialDate={order.preferredDeliveryDate}
+        initialWindow={order.preferredDeliveryWindow}
+      />
     </div>
   );
 }

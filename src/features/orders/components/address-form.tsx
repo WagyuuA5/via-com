@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { Coordinates } from "@/features/delivery/types";
 import { createAddressAction } from "../actions";
 import { addressSchema } from "../schemas";
 import type { DeliveryZoneOption } from "../types";
@@ -30,6 +31,7 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
   const [city, setCity] = useState("");
   const [district, setDistrict] = useState("");
   const [postalCode, setPostalCode] = useState("");
+  const [pinCoords, setPinCoords] = useState<Coordinates | null>(null);
   const [isDefault, setIsDefault] = useState(true);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -61,6 +63,8 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
       district,
       province,
       postalCode,
+      latitude: pinCoords?.latitude ?? null,
+      longitude: pinCoords?.longitude ?? null,
       isDefault,
     };
 
@@ -233,6 +237,53 @@ export function AddressForm({ zones, onSaved, onCancel }: AddressFormProps) {
             {errors.street}
           </p>
         ) : null}
+      </div>
+
+      {/* Opsional: ambil titik GPS perangkat (dengan izin, tanpa peta) */}
+      <div className="space-y-1.5 rounded-xl border border-border bg-surface-muted/60 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-medium text-foreground">
+            Koordinat Lokasi (Opsional · Tanpa Peta)
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              if (typeof navigator === "undefined" || !navigator.geolocation) return;
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  setPinCoords({
+                    latitude: Number(pos.coords.latitude.toFixed(6)),
+                    longitude: Number(pos.coords.longitude.toFixed(6)),
+                  });
+                },
+                () => {
+                  // Pengguna menolak izin lokasi — lanjutkan secara manual
+                },
+                { timeout: 8000 }
+              );
+            }}
+          >
+            Pakai lokasi saya
+          </Button>
+        </div>
+        {pinCoords ? (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            Titik tersimpan: {pinCoords.latitude}, {pinCoords.longitude}{" "}
+            <button
+              type="button"
+              onClick={() => setPinCoords(null)}
+              className="ml-2 font-medium text-primary hover:underline"
+            >
+              Hapus
+            </button>
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Atau tempel tautan Google Maps pada kolom Alamat Lengkap di atas agar admin mudah mengecek ongkir.
+          </p>
+        )}
       </div>
 
       <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">

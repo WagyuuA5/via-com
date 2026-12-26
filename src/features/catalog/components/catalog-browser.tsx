@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getPublicSiteSettings } from "@/lib/public-settings";
 import type {
   CatalogFilterOptions,
   CatalogFilterParams,
@@ -27,12 +28,20 @@ export async function CatalogBrowser({
   options,
   result,
 }: CatalogBrowserProps) {
-  const t = await getTranslations("catalog");
+  const [t, settings] = await Promise.all([
+    getTranslations("catalog"),
+    getPublicSiteSettings(),
+  ]);
   const basePath = mode === "rent" ? "/sewa" : "/beli";
 
   const activeFilterCount = [
     filters.kategori,
     filters.brand,
+    filters.tipe,
+    filters.cpu,
+    filters.ram,
+    filters.storage,
+    filters.display,
     filters.hargaMin !== undefined ? "1" : "",
     filters.hargaMaks !== undefined ? "1" : "",
     filters.stok === "tersedia" ? "1" : "",
@@ -71,16 +80,18 @@ export async function CatalogBrowser({
 
         {/* Main Content */}
         <div className="space-y-5 lg:col-span-9">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <SearchBox basePath={basePath} filters={filters} />
-            <div className="flex items-center gap-2">
-              <FilterSheet
-                basePath={basePath}
-                filters={filters}
-                options={options}
-                activeCount={activeFilterCount}
-              />
-              <SortSelect basePath={basePath} filters={filters} />
+          <div className="sticky top-[68px] z-20 -mx-1 rounded-2xl border border-border/70 bg-background/95 p-2.5 shadow-xs backdrop-blur-sm sm:mx-0">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <SearchBox basePath={basePath} filters={filters} />
+              <div className="flex items-center gap-2">
+                <FilterSheet
+                  basePath={basePath}
+                  filters={filters}
+                  options={options}
+                  activeCount={activeFilterCount}
+                />
+                <SortSelect basePath={basePath} filters={filters} />
+              </div>
             </div>
           </div>
 
@@ -101,7 +112,11 @@ export async function CatalogBrowser({
             })}
           </p>
 
-          <ProductGrid items={result.items} mode={mode} />
+          <ProductGrid
+            items={result.items}
+            mode={mode}
+            whatsappNumber={settings.whatsappNumber}
+          />
 
           <Pagination
             basePath={basePath}

@@ -1,0 +1,9 @@
+{
+  "brand": "Via Computama Admin",
+  "sidebarTitle": "Panel Admin",
+  "dashboard": "Dashboard",
+  "statusBadge": "Dilindungi Role Admin",
+  "placeholderTitle": "Kerangka Via Computama Admin Siap",
+  "placeholderDescription": "Akses ke /admin dilindungi middleware dan verifikasi role admin dari tabel profiles.",
+  "backToUser": "Kembali ke Situs Via Computama"
+}

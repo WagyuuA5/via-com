@@ -3,7 +3,7 @@ import type {
   RfqRentalProductOption,
   RfqStatus,
 } from "./types";
-import { getTodayIsoDate } from "./schemas";
+import { getTodayIsoDate } from "./constants";
 
 export type RfqBadgeVariant =
   | "default"

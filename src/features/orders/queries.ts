@@ -19,7 +19,9 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("delivery_zones")
-    .select("id, city, district, province, base_fee, eta_days_min, eta_days_max")
+    .select(
+      "id, city, district, province, base_fee, eta_days_min, eta_days_max, fee_confirmed"
+    )
     .eq("is_active", true)
     .order("city", { ascending: true })
     .order("district", { ascending: true });
@@ -34,6 +36,7 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
     base_fee: number;
     eta_days_min: number;
     eta_days_max: number;
+    fee_confirmed?: boolean | null;
   };
 
   return (data as unknown as RawZone[]).map((z) => ({
@@ -44,6 +47,7 @@ export async function getActiveDeliveryZones(): Promise<DeliveryZoneOption[]> {
     baseFee: Number(z.base_fee),
     etaDaysMin: z.eta_days_min,
     etaDaysMax: z.eta_days_max,
+    feeConfirmed: Boolean(z.fee_confirmed),
   }));
 }
 
@@ -57,7 +61,7 @@ export async function getUserAddresses(): Promise<AddressRow[]> {
   const { data, error } = await supabase
     .from("addresses")
     .select(
-      "id, label, recipient, phone, street, district, city, province, postal_code, is_default"
+      "id, label, recipient, phone, street, district, city, province, postal_code, latitude, longitude, is_pin_outside_jabodetabek, is_default"
     )
     .eq("user_id", user.id)
     .order("is_default", { ascending: false })
@@ -75,6 +79,9 @@ export async function getUserAddresses(): Promise<AddressRow[]> {
     city: string;
     province: string;
     postal_code: string;
+    latitude: number | null;
+    longitude: number | null;
+    is_pin_outside_jabodetabek: boolean;
     is_default: boolean;
   };
 
@@ -88,6 +95,9 @@ export async function getUserAddresses(): Promise<AddressRow[]> {
     city: a.city,
     province: a.province,
     postalCode: a.postal_code,
+    latitude: a.latitude !== null ? Number(a.latitude) : null,
+    longitude: a.longitude !== null ? Number(a.longitude) : null,
+    isPinOutsideJabodetabek: Boolean(a.is_pin_outside_jabodetabek),
     isDefault: a.is_default,
   }));
 }
@@ -155,7 +165,7 @@ export async function getUserOrderDetail(
   const { data, error } = await supabase
     .from("orders")
     .select(
-      "id, order_number, status, payment_status, subtotal, shipping_fee, payment_code, total, customer_note, expires_at, payment_proof_path, address_snapshot, created_at, order_items(id, product_id, name_snapshot, price_snapshot, qty), orders_events(id, from_status, to_status, note, created_at)"
+      "id, order_number, status, payment_status, subtotal, shipping_fee, payment_code, total, customer_note, expires_at, payment_proof_path, address_id, address_snapshot, preferred_delivery_date, preferred_delivery_window, confirmed_delivery_date, confirmed_delivery_window, courier_name, tracking_number, created_at, order_items(id, product_id, name_snapshot, price_snapshot, qty), orders_events(id, from_status, to_status, note, created_at)"
     )
     .eq("id", orderId)
     .eq("user_id", user.id)
@@ -175,7 +185,14 @@ export async function getUserOrderDetail(
     customer_note: string | null;
     expires_at: string | null;
     payment_proof_path: string | null;
+    address_id: string | null;
     address_snapshot: AddressSnapshot | null;
+    preferred_delivery_date: string | null;
+    preferred_delivery_window: "pagi" | "siang" | "sore" | null;
+    confirmed_delivery_date: string | null;
+    confirmed_delivery_window: string | null;
+    courier_name: string | null;
+    tracking_number: string | null;
     created_at: string;
     order_items: Array<{
       id: string;
@@ -201,6 +218,22 @@ export async function getUserOrderDetail(
       .from("payment-proofs")
       .createSignedUrl(raw.payment_proof_path, 300);
     signedUrl = signed?.signedUrl ?? null;
+  }
+
+  let addressCoordinates: { latitude: number; longitude: number } | null = null;
+  if (raw.address_id) {
+    const { data: addrGeo } = await supabase
+      .from("addresses")
+      .select("latitude, longitude")
+      .eq("id", raw.address_id)
+      .eq("user_id", user.id)
+      .maybeSingle<{ latitude: number | null; longitude: number | null }>();
+    if (addrGeo && addrGeo.latitude !== null && addrGeo.longitude !== null) {
+      addressCoordinates = {
+        latitude: Number(addrGeo.latitude),
+        longitude: Number(addrGeo.longitude),
+      };
+    }
   }
 
   const items: OrderItemSnapshot[] = (raw.order_items ?? []).map((i) => ({
@@ -238,6 +271,13 @@ export async function getUserOrderDetail(
     paymentProofPath: raw.payment_proof_path,
     paymentProofSignedUrl: signedUrl,
     addressSnapshot: raw.address_snapshot,
+    addressCoordinates,
+    preferredDeliveryDate: raw.preferred_delivery_date,
+    preferredDeliveryWindow: raw.preferred_delivery_window,
+    confirmedDeliveryDate: raw.confirmed_delivery_date,
+    confirmedDeliveryWindow: raw.confirmed_delivery_window,
+    courierName: raw.courier_name,
+    trackingNumber: raw.tracking_number,
     createdAt: raw.created_at,
     items,
     events,

@@ -1,35 +1,63 @@
-import { getTranslations } from "next-intl/server";
-import { Building } from "lucide-react";
+import { getLocale } from "next-intl/server";
+import { Marquee, Reveal } from "@/components/motion";
+import type { AppLocale } from "@/lib/constants";
+import { getPublicSiteContent } from "@/lib/site-content";
 
+/**
+ * Bagian "Dipercaya Oleh — Mitra Kami" di Beranda (Fase 21):
+ * - Desktop: kiri teks "DIPERCAYA OLEH" dan "Mitra Kami" (tanpa angka dan tanpa tautan portofolio);
+ *   kanan marquee logo berjalan kanan ke kiri, abu-abu lalu berwarna saat hover, tepi memudar.
+ * - HP: teks di atas marquee logo.
+ * - Disembunyikan otomatis bila belum ada logo yang berkas gambarnya tersedia.
+ */
 export async function ClientsPlaceholderSection() {
-  const t = await getTranslations("home.clients");
+  const locale = (await getLocale()) as AppLocale;
+  const isEn = locale === "en";
+  const content = await getPublicSiteContent(locale);
+
+  const validLogos = content.clientLogos.filter((l) =>
+    Boolean(l.logoUrl && l.logoUrl.trim().length > 0)
+  );
+
+  if (validLogos.length === 0) {
+    return null;
+  }
 
   return (
-    <section className="bg-surface-subtle/60 py-12 md:py-16">
-      <div className="vcom-container space-y-6">
-        <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-            {t("eyebrow")}
-          </p>
-          <h2 className="vcom-h2 font-bold text-foreground">{t("title")}</h2>
-          <p className="vcom-prose text-sm text-muted-foreground">
-            {t("subtitle")}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="flex h-20 items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-background px-4 text-xs font-medium text-muted-foreground"
-            >
-              <Building className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t("slotLabel")}</span>
+    <section className="vcom-section-divider relative overflow-hidden bg-white py-10 md:py-12">
+      <div className="vcom-container relative z-10">
+        <Reveal>
+          <div className="flex flex-col items-stretch gap-5 md:flex-row md:items-center md:gap-8 lg:gap-10">
+            <div className="shrink-0 text-center md:w-[200px] md:border-r md:border-[#E2E8F0] md:pr-7 md:text-left lg:w-[224px] lg:pr-8">
+              <p className="text-xs font-bold tracking-[0.14em] text-[#0A3D91] uppercase">
+                {isEn ? "TRUSTED BY" : "DIPERCAYA OLEH"}
+              </p>
+              <h2 className="mt-1 text-[24px] leading-tight font-bold text-[#0B1220] md:text-[28px]">
+                {isEn ? "Our Partners" : "Mitra Kami"}
+              </h2>
+              <span
+                className="mx-auto mt-2.5 block h-1 w-[44px] rounded-full bg-[#0A3D91] md:mx-0"
+                aria-hidden="true"
+              />
             </div>
-          ))}
-        </div>
 
-        <p className="text-xs text-muted-foreground">{t("placeholderNote")}</p>
+            <div className="min-w-0 flex-1">
+              <Marquee
+                ariaLabel={
+                  isEn
+                    ? "Trusted partner logos"
+                    : "Logo mitra yang mempercayai Via Computama"
+                }
+                items={validLogos.map((l) => ({
+                  id: l.id,
+                  name: l.name,
+                  logoUrl: l.logoUrl,
+                  url: l.url,
+                }))}
+              />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

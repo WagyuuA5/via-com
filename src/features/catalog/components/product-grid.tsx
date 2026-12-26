@@ -5,13 +5,14 @@ import { ProductCard } from "./product-card";
 type ProductGridProps = {
   items: CatalogProduct[];
   mode: CatalogMode;
+  whatsappNumber?: string;
 };
 
-export function ProductGrid({ items, mode }: ProductGridProps) {
+export function ProductGrid({ items, mode, whatsappNumber }: ProductGridProps) {
   const basePath = mode === "rent" ? "/sewa" : "/beli";
 
   if (items.length === 0) {
-    return <EmptyState basePath={basePath} />;
+    return <EmptyState basePath={basePath} whatsappNumber={whatsappNumber} />;
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { verifyFileMagicBytes } from "@/lib/security/magic-bytes";
 import { createClient } from "@/lib/supabase/server";
 import {
   addressSchema,
@@ -56,6 +57,8 @@ export async function createAddressAction(
       city: parsed.data.city,
       province: parsed.data.province,
       postal_code: parsed.data.postalCode,
+      latitude: parsed.data.latitude ?? null,
+      longitude: parsed.data.longitude ?? null,
       is_default: parsed.data.isDefault ?? false,
     } as never)
     .select("id")
@@ -211,6 +214,12 @@ export async function uploadPaymentProofAction(
 
   const storagePath = `${user.id}/${orderId}/${randomUUID()}${check.extension}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (!verifyFileMagicBytes(buffer, file.type)) {
+    return {
+      success: false,
+      message: "Isi berkas tidak sesuai dengan format gambar/PDF yang diizinkan.",
+    };
+  }
 
   const { error: uploadError } = await supabase.storage
     .from("payment-proofs")
@@ -276,6 +285,45 @@ export async function cancelOrderAction(
   revalidatePath("/akun/pesanan");
   revalidatePath(`/akun/pesanan/${orderId}`);
   revalidatePath("/beli");
+
+  return { success: true };
+}
+
+export async function respondShippingQuoteAction(input: {
+  orderId: string;
+  action: "approve" | "appeal" | "cancel";
+  proposedFee?: number | null;
+  reason?: string | null;
+}): Promise<OrderActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, message: "Silakan masuk terlebih dahulu." };
+  }
+
+  const { error } = await supabase.rpc(
+    "customer_respond_shipping_quote" as never,
+    {
+      p_order_id: input.orderId,
+      p_action: input.action,
+      p_proposed_fee: input.proposedFee ?? null,
+      p_reason: input.reason?.trim() || null,
+    } as never
+  );
+
+  if (error) {
+    return {
+      success: false,
+      message: error.message || "Gagal memproses respons ongkir.",
+    };
+  }
+
+  revalidatePath("/akun/pesanan");
+  revalidatePath(`/akun/pesanan/${input.orderId}`);
+  revalidatePath(`/akun/pesanan/${input.orderId}/bayar`);
 
   return { success: true };
 }

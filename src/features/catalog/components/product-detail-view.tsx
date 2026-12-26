@@ -1,15 +1,20 @@
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { getTranslations } from "next-intl/server";
-import { FileText, MessageCircle } from "lucide-react";
+import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { env } from "@/lib/env";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import type { CatalogMode, CatalogProduct } from "../types";
 import { Breadcrumbs } from "./breadcrumbs";
 import { ImageGallery } from "./image-gallery";
 import { PriceBlock } from "./price-block";
 import { ProductCard } from "./product-card";
+import {
+  ProductDetailTabs,
+  ProductShareButton,
+} from "./product-detail-extras";
 import { SpecList } from "./spec-list";
 import { StockBadge } from "./stock-badge";
 
@@ -24,21 +29,19 @@ export async function ProductDetailView({
   product,
   similarProducts,
 }: ProductDetailViewProps) {
-  const t = await getTranslations("catalog");
-  const tNav = await getTranslations("nav");
+  const [t, tNav] = await Promise.all([
+    getTranslations("catalog"),
+    getTranslations("nav"),
+  ]);
 
   const basePath = mode === "rent" ? "/sewa" : "/beli";
   const listLabel = mode === "rent" ? tNav("rent") : tNav("buy");
   const productUrl = `${env.appUrl}${basePath}/${product.slug}`;
 
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
   const waMessage = t("waProductPrefill", {
     name: product.name,
     url: productUrl,
   });
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waMessage)}`
-    : "/kontak";
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -109,9 +112,12 @@ export async function ProductDetailView({
               <StockBadge status={product.stockStatus} />
             </div>
 
-            <h1 className="vcom-h2 font-bold text-foreground">
-              {product.name}
-            </h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="vcom-h2 font-bold text-foreground">
+                {product.name}
+              </h1>
+              <ProductShareButton title={product.name} url={productUrl} />
+            </div>
 
             {product.description ? (
               <p className="vcom-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -143,22 +149,61 @@ export async function ProductDetailView({
                   productId={product.id}
                   disabled={product.stockSale <= 0}
                 />
-                <Button variant="outline" size="lg" asChild className="flex-1">
-                  <a href={waHref} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    <span>{t("askWhatsapp")}</span>
-                  </a>
-                </Button>
+                <WhatsAppContactButton
+                  variant="outline"
+                  size="lg"
+                  context={{
+                    type: "product",
+                    productName: product.name,
+                    productUrl,
+                    mode,
+                  }}
+                  customMessage={waMessage}
+                  label={t("askWhatsapp")}
+                  className="flex-1"
+                />
               </>
             )}
           </div>
 
-          <div className="space-y-3 pt-2">
-            <h2 className="text-base font-semibold text-foreground">
-              {t("specsTitle")}
-            </h2>
-            <SpecList specs={product.specs} />
-          </div>
+          <ProductDetailTabs
+            specsNode={<SpecList specs={product.specs} />}
+            description={product.description}
+          />
+        </div>
+      </div>
+
+      {/* Bilah CTA lengket di HP untuk halaman detail produk */}
+      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border bg-background/95 p-3 backdrop-blur-md lg:hidden">
+        <div className="vcom-container flex items-center gap-2 px-0">
+          {mode === "rent" ? (
+            <Button variant="primary" size="sm" asChild className="min-h-[44px] flex-1">
+              <Link href={`/penawaran?produk=${product.slug}`}>
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{t("requestQuoteUnit")}</span>
+              </Link>
+            </Button>
+          ) : (
+            <div className="flex-1">
+              <AddToCartButton
+                productId={product.id}
+                disabled={product.stockSale <= 0}
+              />
+            </div>
+          )}
+          <WhatsAppContactButton
+            variant="outline"
+            size="sm"
+            context={{
+              type: "product",
+              productName: product.name,
+              productUrl,
+              mode,
+            }}
+            customMessage={waMessage}
+            label="WhatsApp"
+            className="min-h-[44px] shrink-0"
+          />
         </div>
       </div>
 

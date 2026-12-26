@@ -1,0 +1,12 @@
+{
+  "label": "Chat WhatsApp",
+  "ariaLabel": "Hubungi tim Via Computama melalui WhatsApp",
+  "prefill": "Halo tim Via Computama, saya ingin konsultasi mengenai sewa/pembelian laptop untuk perusahaan.",
+  "pickerTitle": "Pilih Admin WhatsApp",
+  "pickerSubtitle": "Pilih kontak tim Via Computama yang ingin Anda hubungi.",
+  "lastContacted": "Terakhir dihubungi",
+  "replyHoursNote": "Balasan pada jam kerja",
+  "contactAdmin": "Hubungi {label}",
+  "closePicker": "Tutup pilihan kontak WhatsApp",
+  "fallbackContact": "Hubungi Kami"
+}

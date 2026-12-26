@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env, hasSupabaseEnv } from "@/lib/env";
+import { adminPath, isAdminAuthPath, type AdminMode, type Surface } from "@/lib/surface";
 import type { Database } from "@/types/database.types";
 
 type CookieToSet = {
@@ -9,25 +10,70 @@ type CookieToSet = {
   options: CookieOptions;
 };
 
-const PROTECTED_USER_PATHS = ["/akun", "/checkout"];
+const PROTECTED_USER_PATHS = ["/akun", "/checkout", "/servis/baru"];
 
-function isProtectedUserPath(pathname: string): boolean {
+export function stripLocalePrefix(pathname: string): {
+  locale: "id" | "en";
+  normalizedPath: string;
+} {
+  if (pathname === "/en") {
+    return { locale: "en", normalizedPath: "/" };
+  }
+  if (pathname.startsWith("/en/")) {
+    return { locale: "en", normalizedPath: pathname.slice(3) || "/" };
+  }
+  return { locale: "id", normalizedPath: pathname };
+}
+
+function isProtectedUserPath(normalizedPath: string): boolean {
   return PROTECTED_USER_PATHS.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    (prefix) =>
+      normalizedPath === prefix || normalizedPath.startsWith(`${prefix}/`)
   );
 }
 
-export async function updateSession(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const requestHeaders = new Headers(request.headers);
-  const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
-  requestHeaders.set("x-vcom-area", isAdminPath ? "admin" : "user");
+/**
+ * Menghapus atribut `domain` dari opsi cookie agar sesi Supabase selalu host-only.
+ */
+export function toHostOnlyCookieOptions(
+  options?: CookieOptions
+): CookieOptions {
+  if (!options) return {};
+  const copy = { ...options };
+  delete copy.domain;
+  return copy;
+}
 
-  let response = NextResponse.next({
-    request: {
-      headers: requestHeaders,
-    },
-  });
+export async function updateSession(
+  request: NextRequest,
+  baseResponse?: NextResponse,
+  options?: {
+    surface?: Surface;
+    mode?: AdminMode;
+    skipAuthGate?: boolean;
+  }
+) {
+  const surface = options?.surface ?? "public";
+  const mode = options?.mode ?? "path";
+  const { pathname } = request.nextUrl;
+  const { locale, normalizedPath } = stripLocalePrefix(pathname);
+  const isAdminArea =
+    surface === "admin" ||
+    normalizedPath === "/admin" ||
+    normalizedPath.startsWith("/admin/");
+  const isAuthPage = isAdminArea && isAdminAuthPath(pathname);
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-vcom-area", isAdminArea ? "admin" : "user");
+  requestHeaders.set("x-vcom-surface", surface);
+
+  let response =
+    baseResponse ??
+    NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
 
   if (!hasSupabaseEnv()) {
     return response;
@@ -45,13 +91,15 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) => {
             request.cookies.set(name, value);
           });
-          response = NextResponse.next({
-            request: {
-              headers: requestHeaders,
-            },
-          });
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set(name, value, options);
+          if (!baseResponse) {
+            response = NextResponse.next({
+              request: {
+                headers: requestHeaders,
+              },
+            });
+          }
+          cookiesToSet.forEach(({ name, value, options: cookieOpts }) => {
+            response.cookies.set(name, value, toHostOnlyCookieOptions(cookieOpts));
           });
         },
       },
@@ -63,10 +111,22 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (isAdminPath) {
+  if (options?.skipAuthGate) {
+    return response;
+  }
+
+  if (isAdminArea && !isAuthPage) {
     if (!user) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("next", pathname);
+      const loginTarget =
+        mode === "host"
+          ? adminPath("/login", "host")
+          : "/login";
+      const nextTarget =
+        mode === "host"
+          ? pathname === "/" ? "/" : pathname
+          : pathname;
+      const loginUrl = new URL(loginTarget, request.url);
+      loginUrl.searchParams.set("next", nextTarget);
       return NextResponse.redirect(loginUrl);
     }
 
@@ -77,12 +137,16 @@ export async function updateSession(request: NextRequest) {
       .maybeSingle<{ role: "user" | "admin" }>();
 
     if (profile?.role !== "admin") {
+      if (mode === "host") {
+        return NextResponse.redirect(new URL(adminPath("/login", "host"), request.url));
+      }
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
-  if (isProtectedUserPath(pathname) && !user) {
-    const loginUrl = new URL("/login", request.url);
+  if (!isAdminArea && isProtectedUserPath(normalizedPath) && !user) {
+    const loginPath = locale === "en" ? "/en/login" : "/login";
+    const loginUrl = new URL(loginPath, request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }

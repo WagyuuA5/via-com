@@ -1,33 +1,32 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, FileText, MessageCircle } from "lucide-react";
+import { FileText } from "lucide-react";
+import { SuccessCheck } from "@/components/motion/success-check";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { env } from "@/lib/env";
+import { WhatsAppContactButton } from "@/components/user/whatsapp-contact-button";
 import { SITE_CONFIG } from "@/lib/site-config";
 
 type RfqConfirmationProps = {
   rfqId: string;
   rfqNumber: string;
+  whatsappNumber?: string;
 };
 
-export function RfqConfirmation({ rfqId, rfqNumber }: RfqConfirmationProps) {
+export function RfqConfirmation({
+  rfqId,
+  rfqNumber,
+}: RfqConfirmationProps) {
   const t = useTranslations("rfq.wizard");
-  const cleanPhone = env.whatsappNumber.replace(/\D/g, "");
-  const waHref = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-        t("waRefPrefill", { ref: rfqNumber })
-      )}`
-    : "/kontak";
 
   return (
     <Card className="mx-auto max-w-2xl">
-      <CardContent className="space-y-6 p-6 text-center sm:p-10">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-success-subtle text-success">
-          <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-        </span>
+      <CardContent className="vcom-fade-up space-y-6 p-6 text-center sm:p-10">
+        <div className="flex justify-center">
+          <SuccessCheck size={56} />
+        </div>
 
         <div className="space-y-2">
           <h2 className="vcom-h2 font-bold text-foreground">
@@ -64,12 +63,13 @@ export function RfqConfirmation({ rfqId, rfqNumber }: RfqConfirmationProps) {
               <span>{t("viewStatusBtn")}</span>
             </Link>
           </Button>
-          <Button variant="outline" size="lg" asChild>
-            <a href={waHref} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>{t("whatsappBtn")}</span>
-            </a>
-          </Button>
+          <WhatsAppContactButton
+            variant="outline"
+            size="lg"
+            context={{ type: "rfq", rfqNumber }}
+            customMessage={t("waRefPrefill", { ref: rfqNumber })}
+            label={t("whatsappBtn")}
+          />
         </div>
       </CardContent>
     </Card>

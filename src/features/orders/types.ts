@@ -18,6 +18,9 @@ export type AddressRow = {
   city: string;
   province: string;
   postalCode: string;
+  latitude: number | null;
+  longitude: number | null;
+  isPinOutsideJabodetabek: boolean;
   isDefault: boolean;
 };
 
@@ -29,6 +32,7 @@ export type DeliveryZoneOption = {
   baseFee: number;
   etaDaysMin: number;
   etaDaysMax: number;
+  feeConfirmed?: boolean;
 };
 
 export type ShippingQuote =
@@ -102,6 +106,13 @@ export type OrderDetailData = {
   paymentProofPath: string | null;
   paymentProofSignedUrl: string | null;
   addressSnapshot: AddressSnapshot | null;
+  addressCoordinates: { latitude: number; longitude: number } | null;
+  preferredDeliveryDate: string | null;
+  preferredDeliveryWindow: "pagi" | "siang" | "sore" | null;
+  confirmedDeliveryDate: string | null;
+  confirmedDeliveryWindow: string | null;
+  courierName: string | null;
+  trackingNumber: string | null;
   createdAt: string;
   items: OrderItemSnapshot[];
   events: OrderEventRow[];

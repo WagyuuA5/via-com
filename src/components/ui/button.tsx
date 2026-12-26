@@ -5,12 +5,20 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+  "vcom-press inline-flex max-w-full items-center justify-center gap-2 whitespace-normal text-center leading-snug rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover",
+          "bg-primary text-primary-foreground shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-primary-hover",
+        gradient:
+          "vcom-cta-gradient text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
+        yellow:
+          "vcom-cta-gradient text-[#061B45] shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
+        green:
+          "bg-[#157F3C] text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:bg-[#116830]",
+        more:
+          "vcom-more-gradient text-white shadow-[0_6px_16px_rgba(10,61,145,0.22)] hover:brightness-95",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         outline:

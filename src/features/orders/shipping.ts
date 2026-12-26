@@ -28,7 +28,7 @@ export function getShippingQuote(
       z.district.trim().toLowerCase() === normDistrict
   );
 
-  if (!matched) {
+  if (!matched || matched.feeConfirmed === false) {
     return {
       supported: false,
       fee: null,

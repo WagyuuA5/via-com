@@ -14,6 +14,7 @@ export type CatalogCategory = {
   id: string;
   slug: string;
   name: string;
+  count?: number;
 };
 
 export type CatalogRentalInfo = {
@@ -42,10 +43,20 @@ export type CatalogProduct = {
   createdAt: string;
 };
 
+export type FilterOptionCount = {
+  value: string;
+  count: number;
+};
+
 export type CatalogFilterParams = {
   q: string;
   kategori: string;
   brand: string;
+  tipe?: string;
+  cpu?: string;
+  ram?: string;
+  storage?: string;
+  display?: string;
   hargaMin?: number;
   hargaMaks?: number;
   stok: StockFilterOption;
@@ -56,6 +67,14 @@ export type CatalogFilterParams = {
 export type CatalogFilterOptions = {
   categories: CatalogCategory[];
   brands: string[];
+  brandCounts?: Record<string, number>;
+  types?: FilterOptionCount[];
+  attributes?: {
+    cpu: FilterOptionCount[];
+    ram: FilterOptionCount[];
+    storage: FilterOptionCount[];
+    display: FilterOptionCount[];
+  };
 };
 
 export type CatalogListResult = {

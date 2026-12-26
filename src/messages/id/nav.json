@@ -1,0 +1,18 @@
+{
+  "home": "Beranda",
+  "catalog": "Katalog",
+  "rent": "Sewa",
+  "buy": "Beli",
+  "delivery": "Pengantaran",
+  "service": "Servis",
+  "warranty": "Garansi",
+  "services": "Layanan",
+  "blog": "Blog",
+  "contact": "Kontak",
+  "rfq": "Penawaran",
+  "account": "Akun",
+  "login": "Masuk",
+  "openMenu": "Buka menu navigasi",
+  "closeMenu": "Tutup menu",
+  "switchLanguage": "Pilih bahasa"
+}

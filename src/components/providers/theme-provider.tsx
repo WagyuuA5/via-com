@@ -1,11 +1,19 @@
 "use client";
 
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-import type { ComponentProps } from "react";
+import type { ReactNode } from "react";
 
-export function ThemeProvider({
-  children,
-  ...props
-}: ComponentProps<typeof NextThemesProvider>) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+type ThemeProviderProps = {
+  children: ReactNode;
+  attribute?: string;
+  defaultTheme?: string;
+  enableSystem?: boolean;
+  disableTransitionOnChange?: boolean;
+};
+
+/**
+ * Mode gelap ditunda pasca rilis v1.0.0.
+ * Tidak menyuntikkan skrip inline next-themes agar bebas race hidrasi React 19 (#418) & bersih CSP.
+ */
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  return <>{children}</>;
 }

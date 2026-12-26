@@ -1,74 +1,125 @@
-import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { ArrowRight, CheckCircle2, ShoppingBag } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+import { Link } from "@/lib/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArrowRight, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import type { AppLocale } from "@/lib/constants";
+import { getPublicSiteContent } from "@/lib/site-content";
+import { MobileFloatingCta } from "./mobile-floating-cta";
 
+/**
+ * Hero Beranda (Bagian 8.1 — Disederhanakan):
+ * - Tanpa lencana "Corporate IT Hardware Solutions · B2B & B2C"
+ * - Tanpa kartu "Via Computama Fleet / Enterprise Readiness" & klaim "500+" / "1 Hari"
+ * - HP: judul maks. 3 baris, 1 kalimat maks. 15 kata, dan 2 tombol
+ * - Foto produk nyata tampil di kolom kanan hanya bila diunggah admin (hero.image_path)
+ */
 export async function HeroSection() {
-  const t = await getTranslations("home");
+  const locale = (await getLocale()) as AppLocale;
+  const isEn = locale === "en";
+  const [t, content] = await Promise.all([
+    getTranslations("home"),
+    getPublicSiteContent(locale),
+  ]);
 
-  const highlights = [
-    t("heroVisualItems.qc"),
-    t("heroVisualItems.sla"),
-    t("heroVisualItems.b2b"),
-  ];
+  const hero = content.homeHero;
+  const headline = hero?.headline?.trim() || t("heroTitle");
+  const subheadline = hero?.subheadline?.trim() || t("heroSubtitle");
+  const primaryCta = hero?.primary_cta_label?.trim() || t("heroPrimaryCta");
+  const secondaryCta =
+    hero?.secondary_cta_label?.trim() ||
+    (isEn ? "View Products" : "Lihat Produk");
+  const heroImagePath = hero?.image_path?.trim() || null;
 
   return (
-    <section className="border-b border-border bg-gradient-to-b from-surface-subtle/80 to-background py-12 md:py-20">
-      <div className="vcom-container grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-7">
-          <Badge>{t("heroBadge")}</Badge>
+    <>
+      <section
+        className="relative overflow-hidden py-12 text-white md:py-20"
+        style={{ backgroundImage: "var(--hero-gradient)" }}
+      >
+        {/* Pola grid halus transparan */}
+        <div
+          aria-hidden="true"
+          className="vcom-hero-grid pointer-events-none absolute inset-0 opacity-70"
+        />
 
-          <h1 className="vcom-h1 font-bold text-foreground">
-            {t("heroTitle")}
-          </h1>
+        {/* Bentuk dekoratif melayang (hanya desktop, mati pada reduced/lite) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden md:block"
+        >
+          <div className="vcom-shape-float-a absolute top-12 left-[8%] h-14 w-14 rounded-2xl border border-white/20 bg-white/8" />
+          <div className="vcom-shape-float-b absolute right-[10%] bottom-14 h-20 w-20 rounded-full border border-sky-200/25 bg-sky-300/10" />
+        </div>
 
-          <p className="vcom-prose text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t("heroSubtitle")}
-          </p>
+        <div
+          className={`vcom-container relative z-10 ${
+            heroImagePath
+              ? "grid grid-cols-1 items-center gap-10 lg:grid-cols-12"
+              : "max-w-3xl text-center"
+          }`}
+        >
+          <div
+            className={`space-y-5 ${
+              heroImagePath ? "lg:col-span-7" : "mx-auto"
+            }`}
+          >
+            <h1 className="vcom-h1 line-clamp-3 font-extrabold text-white sm:line-clamp-none">
+              {headline}
+            </h1>
 
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
-            <Button variant="primary" size="lg" asChild>
-              <Link href="/penawaran">
-                <span>{t("heroPrimaryCta")}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </Button>
+            <p
+              className={`text-base leading-relaxed text-blue-100 sm:text-lg ${
+                heroImagePath ? "vcom-prose" : "mx-auto max-w-2xl"
+              }`}
+            >
+              {subheadline}
+            </p>
 
-            <Button variant="outline" size="lg" asChild>
-              <Link href="/beli">
-                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                <span>{t("heroSecondaryCta")}</span>
-              </Link>
-            </Button>
+            <div
+              className={`flex flex-col gap-3 pt-2 sm:flex-row sm:items-center ${
+                heroImagePath ? "" : "sm:justify-center"
+              }`}
+            >
+              <Button variant="yellow" size="lg" asChild className="whitespace-nowrap">
+                <Link href="/penawaran">
+                  <span>{primaryCta}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="lg"
+                asChild
+                className="whitespace-nowrap border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              >
+                <Link href="/sewa">
+                  <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                  <span>{secondaryCta}</span>
+                </Link>
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <div className="lg:col-span-5">
-          <Card className="border-primary/15 bg-surface shadow-sm">
-            <CardContent className="space-y-4 p-6 sm:p-8">
-              <p className="text-xs font-semibold tracking-wider text-primary uppercase">
-                {t("heroVisualTitle")}
-              </p>
-              <ul className="space-y-3.5">
-                {highlights.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm font-medium text-foreground"
-                  >
-                    <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-primary"
-                      aria-hidden="true"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          {heroImagePath ? (
+            <div className="relative hidden lg:col-span-5 lg:block">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/20 bg-slate-900/40 shadow-2xl">
+                <Image
+                  src={heroImagePath}
+                  alt={headline}
+                  fill
+                  priority
+                  sizes="440px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
-      </div>
-    </section>
+      </section>
+
+      <MobileFloatingCta quoteLabel={primaryCta} whatsappLabel="WhatsApp" />
+    </>
   );
 }

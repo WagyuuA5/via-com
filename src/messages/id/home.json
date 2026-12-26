@@ -1,0 +1,119 @@
+{
+  "seoTitle": "Via Computama — Sewa & Jual Laptop serta PC untuk Kantor dan Bisnis",
+  "seoDescription": "Penyewaan dan penjualan laptop serta PC untuk kantor dan bisnis di seluruh Indonesia, lengkap dengan servis dan garansi resmi.",
+  "heroBadge": "Solusi Perangkat Kerja Via Computama",
+  "heroTitle": "Sewa & Beli Laptop untuk Tim Anda Tanpa Ribet",
+  "heroSubtitle": "Unit siap pakai dengan garansi jelas, dukungan teknisi, dan penawaran transparan.",
+  "heroPrimaryCta": "Minta Penawaran",
+  "heroSecondaryCta": "Lihat Produk",
+  "heroVisualTitle": "Kesiapan Unit Kerja",
+  "heroVisualItems": {
+    "qc": "Dicek menyeluruh sebelum dikirim",
+    "sla": "Unit pengganti saat terjadi kendala",
+    "b2b": "Mendukung invoice dan dokumen resmi"
+  },
+  "metrics": {
+    "slaResponseLabel": "Estimasi respon & pengiriman",
+    "unitCapacityLabel": "Ketersediaan unit siap pakai",
+    "minRentalLabel": "Durasi sewa fleksibel",
+    "invoiceSupportLabel": "Administrasi & invoice resmi"
+  },
+  "guarantees": {
+    "title": "Jaminan Layanan Via Computama",
+    "sla": "Respon cepat & jelas",
+    "replacement": "Unit pengganti tersedia",
+    "warranty": "Garansi perangkat jelas",
+    "invoice": "Invoice & dokumen resmi"
+  },
+  "services": {
+    "eyebrow": "Layanan Kami",
+    "title": "Satu Mitra untuk Sewa, Beli, dan Perawatan Perangkat",
+    "subtitle": "Melayani kebutuhan laptop dan PC untuk kantor, instansi, hingga pengguna harian.",
+    "items": {
+      "rentTitle": "Sewa Laptop & PC",
+      "rentDesc": "Sewa laptop dan komputer untuk kantor, pelatihan, atau proyek dengan durasi fleksibel.",
+      "buyTitle": "Penjualan Laptop & PC",
+      "buyDesc": "Pembelian unit siap pakai dengan harga bersaing dan garansi resmi.",
+      "deliveryTitle": "Pengantaran Seluruh Indonesia",
+      "deliveryDesc": "Pengiriman ke seluruh Indonesia dengan konfirmasi ongkir transparan sebelum bayar.",
+      "serviceTitle": "Servis & Pemeliharaan",
+      "serviceDesc": "Perbaikan perangkat keras dan perawatan rutin dengan status tiket yang bisa dipantau.",
+      "warrantyTitle": "Garansi Terverifikasi",
+      "warrantyDesc": "Cek status garansi perangkat dengan cepat lewat nomor seri."
+    }
+  },
+  "featured": {
+    "eyebrow": "Produk Unggulan",
+    "title": "Perangkat Pilihan untuk Kebutuhan Kerja",
+    "subtitle": "Unit teruji dari merek ternama, tersedia untuk sewa maupun pembelian.",
+    "viewAllRent": "Lihat Katalog Sewa",
+    "viewAllBuy": "Lihat Katalog Beli",
+    "rentFrom": "Sewa mulai dari",
+    "perMonth": "/bulan",
+    "buyPrice": "Harga beli",
+    "requestQuoteBtn": "Ajukan Sewa",
+    "availableTag": "Tersedia",
+    "emptyTitle": "Katalog Produk Sedang Diperbarui",
+    "emptyDesc": "Hubungi tim kami untuk mendapatkan daftar spesifikasi dan ketersediaan unit terbaru."
+  },
+  "howItWorks": {
+    "eyebrow": "Cara Kerja Sewa",
+    "title": "Tiga Langkah Mudah Mulai Sewa di Via Computama",
+    "step1Title": "1. Pilih Unit & Jumlah",
+    "step1Desc": "Tentukan spesifikasi laptop atau PC, jumlah unit, dan lama sewa sesuai kebutuhan Anda.",
+    "step2Title": "2. Terima Penawaran Resmi",
+    "step2Desc": "Tim kami mengirimkan penawaran harga lengkap beserta jadwal kirim.",
+    "step3Title": "3. Unit Diantar Siap Pakai",
+    "step3Desc": "Perangkat tiba dalam kondisi siap kerja, lengkap dengan garansi dan unit pengganti."
+  },
+  "coverage": {
+    "eyebrow": "Area Layanan",
+    "title": "Pengantaran ke Seluruh Indonesia",
+    "subtitle": "Pilih kecamatan tujuan dan dapatkan konfirmasi ongkir transparan dari tim kami.",
+    "checkCoverage": "Cek Wilayah & Pengantaran",
+    "etaUnit": "hari kerja"
+  },
+  "clients": {
+    "eyebrow": "DIPERCAYA OLEH",
+    "title": "Mitra Kami",
+    "subtitle": "Daftar mitra resmi Via Computama.",
+    "placeholderNote": "Logo mitra resmi ditampilkan dari daftar mitra aktif.",
+    "slotLabel": "Mitra Via Computama"
+  },
+  "faq": {
+    "eyebrow": "Pertanyaan Umum",
+    "title": "Hal yang Sering Ditanyakan",
+    "items": [
+      {
+        "q": "Berapa minimal durasi dan jumlah unit untuk sewa?",
+        "a": "Minimal jumlah unit dan lama sewa menyesuaikan jenis perangkat. Untuk acara singkat atau kebutuhan khusus, ajukan lewat formulir penawaran."
+      },
+      {
+        "q": "Dokumen apa saja yang dibutuhkan untuk pengajuan sewa?",
+        "a": "Cukup identitas penanggung jawab serta dokumen perusahaan bila menyewa atas nama kantor."
+      },
+      {
+        "q": "Wilayah mana saja yang dijangkau pengantaran Via Computama?",
+        "a": "Kami melayani pengantaran ke seluruh Indonesia dengan konfirmasi ongkir dan kurir terlebih dahulu sebelum pembayaran."
+      },
+      {
+        "q": "Bagaimana garansi jika terjadi kerusakan selama masa sewa?",
+        "a": "Seluruh unit sewa dilindungi garansi operasional dan dukungan unit pengganti untuk kendala teknis non-kelalaian."
+      },
+      {
+        "q": "Apakah Via Computama melayani servis perangkat di luar unit sewa?",
+        "a": "Ya, kami melayani servis laptop dan PC dengan pelacakan tiket hingga selesai."
+      },
+      {
+        "q": "Bagaimana cara pembayaran dan penerbitan invoice?",
+        "a": "Kami mendukung pembayaran melalui transfer bank resmi dan penerbitan invoice untuk perusahaan maupun perorangan."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Butuh Penawaran Sewa Laptop?",
+    "subtitle": "Kirimkan spesifikasi dan jumlah unit yang dibutuhkan, tim Via Computama siap membantu.",
+    "primaryBtn": "Minta Penawaran",
+    "secondaryBtn": "WhatsApp"
+  }
+}

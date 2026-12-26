@@ -1,0 +1,119 @@
+{
+  "seoTitle": "Via Computama — Laptop & PC Rental and Sales Across Indonesia",
+  "seoDescription": "Laptop and PC rental and sales for offices and everyday teams across Indonesia, backed by repair service and clear warranty.",
+  "heroBadge": "Via Computama Device Solutions",
+  "heroTitle": "Rent or Buy Laptops for Your Team Without the Hassle",
+  "heroSubtitle": "Ready-to-use devices with clear warranty, technical support, and transparent pricing.",
+  "heroPrimaryCta": "Request Quote",
+  "heroSecondaryCta": "View Products",
+  "heroVisualTitle": "Work-Ready Devices",
+  "heroVisualItems": {
+    "qc": "Checked thoroughly before dispatch",
+    "sla": "Replacement unit support when needed",
+    "b2b": "Official invoices and paperwork supported"
+  },
+  "metrics": {
+    "slaResponseLabel": "Response & delivery estimate",
+    "unitCapacityLabel": "Ready-to-use unit availability",
+    "minRentalLabel": "Flexible rental duration",
+    "invoiceSupportLabel": "Official invoice & paperwork"
+  },
+  "guarantees": {
+    "title": "Via Computama Service Guarantees",
+    "sla": "Fast, clear response",
+    "replacement": "Backup replacement units",
+    "warranty": "Clear hardware warranty",
+    "invoice": "Official invoices"
+  },
+  "services": {
+    "eyebrow": "Our Services",
+    "title": "One Partner for Rental, Sales, and Device Care",
+    "subtitle": "Serving offices, institutions, and everyday users across Indonesia.",
+    "items": {
+      "rentTitle": "Laptop & PC Rental",
+      "rentDesc": "Rent laptops and desktop PCs for offices, training, or projects with flexible terms.",
+      "buyTitle": "Laptop & PC Sales",
+      "buyDesc": "Purchase ready-to-use units with competitive pricing and official warranty.",
+      "deliveryTitle": "Nationwide Indonesia Delivery",
+      "deliveryDesc": "Delivery across Indonesia with transparent shipping confirmation before payment.",
+      "serviceTitle": "Repair & Maintenance",
+      "serviceDesc": "Trackable repair service tickets from inspection to completion.",
+      "warrantyTitle": "Verified Warranty",
+      "warrantyDesc": "Check your device warranty status quickly by serial number."
+    }
+  },
+  "featured": {
+    "eyebrow": "Featured Hardware",
+    "title": "Reliable Devices for Everyday Work",
+    "subtitle": "Tested models available for both rental and direct purchase.",
+    "viewAllRent": "Browse Rental Catalog",
+    "viewAllBuy": "Browse Sales Catalog",
+    "rentFrom": "Rent from",
+    "perMonth": "/month",
+    "buyPrice": "Purchase price",
+    "requestQuoteBtn": "Request Quote",
+    "availableTag": "Available",
+    "emptyTitle": "Catalog Is Being Updated",
+    "emptyDesc": "Contact our team for the latest specifications and unit availability."
+  },
+  "howItWorks": {
+    "eyebrow": "How Rental Works",
+    "title": "Three Simple Steps to Rent with Via Computama",
+    "step1Title": "1. Pick Units & Quantity",
+    "step1Desc": "Choose the laptop or PC specs, quantity, and rental duration you need.",
+    "step2Title": "2. Receive an Official Quote",
+    "step2Desc": "Our team sends a clear quote along with the delivery schedule.",
+    "step3Title": "3. Delivered Ready to Work",
+    "step3Desc": "Devices arrive ready to use, backed by warranty and replacement support."
+  },
+  "coverage": {
+    "eyebrow": "Service Area",
+    "title": "Delivery Across Indonesia",
+    "subtitle": "Pick your destination district and receive a clear shipping confirmation from our team.",
+    "checkCoverage": "Check Delivery Area",
+    "etaUnit": "business days"
+  },
+  "clients": {
+    "eyebrow": "TRUSTED BY",
+    "title": "Our Partners",
+    "subtitle": "Official partners of Via Computama.",
+    "placeholderNote": "Official partner logos displayed from active partner records.",
+    "slotLabel": "Via Computama Partner"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently Asked Questions",
+    "items": [
+      {
+        "q": "What is the minimum rental duration and unit quantity?",
+        "a": "Minimum quantity and duration depend on the device class. For short events or custom needs, submit an inquiry via our quote form."
+      },
+      {
+        "q": "What documents are needed for rental?",
+        "a": "Only a contact person ID and basic company documents when renting for an office."
+      },
+      {
+        "q": "Where does Via Computama deliver?",
+        "a": "We deliver across Indonesia with shipping cost and courier confirmed before payment."
+      },
+      {
+        "q": "How does warranty work during rental?",
+        "a": "All rental units include operational warranty and replacement support for technical issues."
+      },
+      {
+        "q": "Do you service devices bought elsewhere?",
+        "a": "Yes, we repair laptops and PCs through our trackable service ticket portal."
+      },
+      {
+        "q": "What payment and invoice options are supported?",
+        "a": "We support official bank transfers and invoices for both companies and individual buyers."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Need a Laptop Rental Quote?",
+    "subtitle": "Share your required specs and unit count, and our team will prepare a clear quote.",
+    "primaryBtn": "Request Quote",
+    "secondaryBtn": "WhatsApp"
+  }
+}

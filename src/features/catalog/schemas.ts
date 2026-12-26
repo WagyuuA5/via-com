@@ -43,12 +43,37 @@ export const catalogSearchParamsSchema = z.object({
   kategori: z
     .string()
     .trim()
-    .max(80)
+    .max(300)
     .catch(""),
   brand: z
     .string()
     .trim()
-    .max(60)
+    .max(300)
+    .catch(""),
+  tipe: z
+    .string()
+    .trim()
+    .max(300)
+    .catch(""),
+  cpu: z
+    .string()
+    .trim()
+    .max(300)
+    .catch(""),
+  ram: z
+    .string()
+    .trim()
+    .max(300)
+    .catch(""),
+  storage: z
+    .string()
+    .trim()
+    .max(300)
+    .catch(""),
+  display: z
+    .string()
+    .trim()
+    .max(300)
     .catch(""),
   hargaMin: optionalNonNegativeNumber.catch(undefined),
   hargaMaks: optionalNonNegativeNumber.catch(undefined),
@@ -64,6 +89,11 @@ export function parseCatalogSearchParams(
     q: firstValue(raw.q) ?? "",
     kategori: firstValue(raw.kategori) ?? "",
     brand: firstValue(raw.brand) ?? "",
+    tipe: firstValue(raw.tipe) ?? "",
+    cpu: firstValue(raw.cpu) ?? "",
+    ram: firstValue(raw.ram) ?? "",
+    storage: firstValue(raw.storage) ?? "",
+    display: firstValue(raw.display) ?? "",
     hargaMin: firstValue(raw.hargaMin),
     hargaMaks: firstValue(raw.hargaMaks),
     stok: (firstValue(raw.stok) ?? "semua") as StockFilterOption,
