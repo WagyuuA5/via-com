@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { RegisterForm } from "@/features/auth/components/register-form";
+import { Link } from "@/lib/i18n/navigation";
 
 export default async function RegisterPage() {
   const t = await getTranslations("auth");
